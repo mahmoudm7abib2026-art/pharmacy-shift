@@ -4,10 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f766e" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="صيدلية معاذ" />
   <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
   <title>نظام إدارة وتقفيلة الصيدلية | صيدلية معاذ</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -65,7 +68,29 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .install-btn {
+      background: #ffffff;
+      color: var(--primary-dark);
+      border: none;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
     }
 
     .brand-title {
@@ -89,6 +114,20 @@
       font-size: 0.78rem;
       font-weight: 700;
       white-space: nowrap;
+    }
+
+    .install-banner {
+      background: #ecfeff;
+      border: 1px solid #67e8f9;
+      color: #164e63;
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.84rem;
     }
 
     .container {
@@ -453,7 +492,7 @@
     }
 
     @media print {
-      .app-header, .bottom-nav, .no-print, .btn, .btn-row, .filter-bar, .page-dropdown-bar {
+      .app-header, .bottom-nav, .no-print, .btn, .btn-row, .filter-bar, .page-dropdown-bar, .install-banner {
         display: none !important;
       }
       body {
@@ -488,11 +527,18 @@
         <div class="brand-title">💊 <span id="hdrBranchName">صيدلية معاذ</span></div>
         <div class="brand-sub" id="hdrBranchSub">نظام التقفيلة اليومية وإدارة الورديات</div>
       </div>
-      <div class="custody-badge">العهدة الثابتة: <span id="hdrCustody">500</span> ر.س</div>
+      <div class="header-actions">
+        <button class="install-btn" id="headerInstallBtn" onclick="triggerAppInstall()">📲 تثبيت التطبيق</button>
+        <div class="custody-badge">العهدة الثابتة: <span id="hdrCustody">500</span> ر.س</div>
+      </div>
     </div>
   </header>
 
   <main class="container">
+    <div class="install-banner" id="installHelpBanner">
+      <div id="installHelpText">لتثبيت التطبيق على الهاتف: افتح قائمة المتصفح (⋮ أو مشاركة) واختر <strong>إضافة إلى الشاشة الرئيسية</strong>.</div>
+      <button class="btn btn-sm btn-outline" onclick="dismissInstallBanner()">إخفاء</button>
+    </div>
 
     <section id="page-1" class="page active">
       <div class="page-dropdown-bar">
@@ -1194,6 +1240,8 @@
       { label: '5 هللات', val: 0.05 },
       { label: '1 هللة', val: 0.01 }
     ];
+
+    let deferredInstallPrompt = null;
 
     let state = {
       settings: {
@@ -1971,10 +2019,85 @@
       XLSX.writeFile(wb, `${fileNamePrefix}_${todayISO()}.xlsx`);
     }
 
+    function isStandaloneApp() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    function isIosDevice() {
+      return /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+    }
+
+    function updateInstallUi() {
+      const btn = document.getElementById('headerInstallBtn');
+      const banner = document.getElementById('installHelpBanner');
+      const helpText = document.getElementById('installHelpText');
+
+      if (isStandaloneApp()) {
+        if (btn) btn.style.display = 'none';
+        if (banner) banner.style.display = 'none';
+        return;
+      }
+
+      if (btn) btn.style.display = 'inline-flex';
+      if (banner && !sessionStorage.getItem('install_banner_dismissed')) {
+        banner.style.display = 'flex';
+        if (isIosDevice()) {
+          helpText.innerHTML = 'لتثبيت التطبيق على آيفون: اضغط زر <strong>المشاركة</strong> في سفاري ثم اختر <strong>إضافة إلى الشاشة الرئيسية</strong>.';
+        } else {
+          helpText.innerHTML = 'لتثبيت التطبيق على الهاتف: اضغط <strong>تثبيت التطبيق</strong> بالأعلى أو اختر <strong>إضافة إلى الشاشة الرئيسية</strong> من قائمة المتصفح.';
+        }
+      }
+    }
+
+    function dismissInstallBanner() {
+      sessionStorage.setItem('install_banner_dismissed', '1');
+      document.getElementById('installHelpBanner').style.display = 'none';
+    }
+
+    async function triggerAppInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        if (outcome === 'accepted') {
+          document.getElementById('headerInstallBtn').style.display = 'none';
+          document.getElementById('installHelpBanner').style.display = 'none';
+        }
+        return;
+      }
+
+      if (isIosDevice()) {
+        alert('على آيفون/سفاري: اضغط أيقونة المشاركة (مربع وبداخله سهم للأعلى) ثم اختر "إضافة إلى الشاشة الرئيسية".');
+      } else {
+        alert('إذا لم تظهر نافذة التثبيت تلقائياً: افتح قائمة المتصفح (⋮) واختر "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية" (تأكد من فتح الصفحة عبر رابط HTTPS).');
+      }
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      updateInstallUi();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      updateInstallUi();
+    });
+
     function registerServiceWorker() {
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./sw.js').catch(() => {});
+          navigator.serviceWorker.register('./sw.js', { scope: './' }).then((reg) => {
+            reg.addEventListener('updatefound', () => {
+              const newWorker = reg.installing;
+              if (!newWorker) return;
+              newWorker.addEventListener('statechange', () => {
+                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                  newWorker.postMessage({ type: 'SKIP_WAITING' });
+                }
+              });
+            });
+          }).catch(() => {});
         });
       }
     }
@@ -1983,6 +2106,7 @@
       loadState();
       buildDenomInputs();
       renderSettings();
+      updateInstallUi();
       registerServiceWorker();
 
       const t = todayISO();
