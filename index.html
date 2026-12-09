@@ -442,10 +442,26 @@
     .chip button {
       background: none;
       border: none;
-      color: var(--danger);
       font-weight: 800;
       cursor: pointer;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
+      padding: 0 2px;
+    }
+    .chip button.edit-chip-btn {
+      color: var(--info);
+    }
+    .chip button.del-chip-btn {
+      color: var(--danger);
+      font-size: 1rem;
+    }
+
+    .edit-staff-box {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 12px;
+      display: none;
     }
 
     .backup-status-box {
@@ -586,6 +602,7 @@
         <label for="page1Switcher">📂 اختر القسم المطلوب عرضه في هذه الصفحة:</label>
         <select id="page1Switcher" onchange="switchPage1Sub(this.value)">
           <option value="schedule">📅 جدول دوام الصيادلة والورديات (وتصدير Excel)</option>
+          <option value="petty">💸 مصروفات وتوريدات من الدرج (تُخصم من التقفيلة تلقائياً)</option>
           <option value="settings">⚙️ إعدادات الصيدلية، العهدة الافتتاحية (500 ر.س)، والطاقم الطبي</option>
         </select>
       </div>
@@ -656,6 +673,98 @@
         </div>
       </div>
 
+      <div id="sub-petty" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">💸 تسجيل مصروفات وتوريدات من الدرج</div>
+            <span class="badge badge-amber">يُخصم تلقائياً من كاش التقفيلة</span>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>التاريخ</label>
+              <input type="date" id="pettyDate" />
+            </div>
+            <div class="form-group">
+              <label>نوع الحركة</label>
+              <select id="pettyCategory">
+                <option value="مصروفات نثرية">مصروفات نثرية (ماء، أكياس، مستلزمات...)</option>
+                <option value="صيانة وخدمات">صيانة سريعة / خدمات</option>
+                <option value="توريد جزئي للإدارة">توريد جزئي للإدارة / الخزينة</option>
+                <option value="أخرى">مصروف أخرى</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>المبلغ المصروف / المورّد (ر.س)</label>
+              <input type="number" id="pettyAmount" step="0.01" min="0" placeholder="0.00" />
+            </div>
+            <div class="form-group">
+              <label>المستلم / الجهة المستفيدة</label>
+              <input type="text" id="pettyRecipient" placeholder="مثال: مندوب التوصيل، الإدارة، بقالة..." />
+            </div>
+            <div class="form-group">
+              <label>الصيدلي / الموظف المسؤول</label>
+              <select id="pettyPharm" class="pharm-select"></select>
+            </div>
+            <div class="form-group full">
+              <label>سبب الصرف / التفاصيل</label>
+              <input type="text" id="pettyReason" placeholder="مثال: شراء أكياس صيدلية + كرتون ماء / توريد نقدي للإدارة" />
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="addPettyCash()">➕ حفظ المصروف / التوريد</button>
+            <button class="btn btn-excel" onclick="exportPettyExcel()">📊 تصدير Excel</button>
+            <button class="btn btn-pdf" onclick="window.print()">🖨️ طباعة PDF</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📑 سجل مصروفات وتوريدات الدرج</div>
+            <span class="badge badge-blue" id="pettyFilteredTotalBadge">الإجمالي: 0.00 ر.س</span>
+          </div>
+          <div class="filter-bar">
+            <div class="form-group">
+              <label>فلتر بالتاريخ</label>
+              <input type="date" id="fltPettyDate" onchange="renderPettyTable()" />
+            </div>
+            <div class="form-group">
+              <label>فلتر بالصيدلي / الموظف</label>
+              <select id="fltPettyPharm" onchange="renderPettyTable()"></select>
+            </div>
+            <div class="form-group">
+              <label>فلتر بنوع الحركة</label>
+              <select id="fltPettyCat" onchange="renderPettyTable()">
+                <option value="">الكل</option>
+                <option value="مصروفات نثرية">مصروفات نثرية</option>
+                <option value="صيانة وخدمات">صيانة وخدمات</option>
+                <option value="توريد جزئي للإدارة">توريد جزئي للإدارة</option>
+                <option value="أخرى">أخرى</option>
+              </select>
+            </div>
+            <div class="form-group" style="justify-content:flex-end;">
+              <button class="btn btn-outline" onclick="clearPettyFilters()">مسح الفلتر</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>وقت التوثيق</th>
+                  <th>التاريخ</th>
+                  <th>نوع الحركة</th>
+                  <th>المبلغ (ر.س)</th>
+                  <th>المستلم</th>
+                  <th>سبب الصرف</th>
+                  <th>الصيدلي المسؤول</th>
+                  <th class="no-print">حذف</th>
+                </tr>
+              </thead>
+              <tbody id="pettyTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
       <div id="sub-settings" style="display:none;">
         <div class="card">
           <div class="card-header">
@@ -682,7 +791,7 @@
 
         <div class="card">
           <div class="card-header">
-            <div class="card-title">👨‍⚕️ الطاقم الطبي (الاسم والوظيفة)</div>
+            <div class="card-title">👨‍⚕️ الطاقم الطبي (إضافة وتعديل الاسم والوظيفة)</div>
           </div>
           <div class="form-grid">
             <div class="form-group">
@@ -706,6 +815,25 @@
             <button class="btn btn-primary" onclick="addPharmacist()">➕ إضافة للطاقم</button>
           </div>
           <div class="chip-list" id="pharmList"></div>
+
+          <div class="edit-staff-box" id="editStaffBox">
+            <div style="font-weight:800; font-size:0.86rem; color:var(--primary-dark); margin-bottom:8px;">✏️ تعديل بيانات عضو الطاقم مباشرة:</div>
+            <input type="hidden" id="editStaffIndex" />
+            <div class="form-grid">
+              <div class="form-group">
+                <label>الاسم الجديد</label>
+                <input type="text" id="editStaffName" />
+              </div>
+              <div class="form-group">
+                <label>الوظيفة الجديدة</label>
+                <input type="text" id="editStaffRole" list="staffRolesList" />
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary btn-sm" onclick="saveEditedPharmacist()">💾 حفظ التعديل</button>
+              <button class="btn btn-outline btn-sm" onclick="cancelEditPharmacist()">إلغاء</button>
+            </div>
+          </div>
         </div>
 
         <div class="card">
@@ -1261,8 +1389,9 @@
             <div class="kpi-val" id="dNetCash">0.00 ر.س</div>
           </div>
           <div class="kpi-box">
-            <div class="kpi-label">مبيعات الكاش بالنظام (POS)</div>
+            <div class="kpi-label">صافي الكاش المتوقع (بعد خصم المصروفات)</div>
             <div class="kpi-val" id="dPosCash">0.00 ر.س</div>
+            <div style="font-size:0.72rem; color:var(--muted); font-weight:700;" id="dPosSubNote">مبيعات POS: 0.00 | مصروفات: 0.00</div>
           </div>
           <div class="kpi-box">
             <div class="kpi-label">حالة المطابقة والفرق</div>
@@ -1279,9 +1408,14 @@
 
       <div class="card">
         <div class="card-header">
-          <div class="card-title">🔍 تفصيل بنود الوردية (المرتجعات، التأمين، مدى وسداد)</div>
+          <div class="card-title">🔍 تفصيل بنود الوردية (المصروفات، المرتجعات، التأمين، مدى وسداد)</div>
         </div>
         <div class="kpi-grid">
+          <div class="kpi-box">
+            <div class="kpi-label">مصروفات وتوريدات من الدرج</div>
+            <div class="kpi-val" style="color:var(--warning);" id="dPettyAll">0.00 ر.س</div>
+            <div style="font-size:0.75rem; color:var(--muted); font-weight:700;">مخصومة تلقائياً من الكاش المتوقع</div>
+          </div>
           <div class="kpi-box">
             <div class="kpi-label">إجمالي المرتجعات (نقدي + مدى)</div>
             <div class="kpi-val" id="dRetAll">0.00 ر.س</div>
@@ -1388,6 +1522,7 @@
           notes: 'شيفت كامل'
         }
       ],
+      pettyCash: [],
       cashLogs: [],
       epays: [],
       returns: [],
@@ -1428,6 +1563,7 @@
           pharmacists: normalizePharmacists(parsed && parsed.settings && parsed.settings.pharmacists)
         },
         schedules: Array.isArray(parsed && parsed.schedules) ? parsed.schedules : state.schedules,
+        pettyCash: Array.isArray(parsed && parsed.pettyCash) ? parsed.pettyCash : [],
         cashLogs: Array.isArray(parsed && parsed.cashLogs) ? parsed.cashLogs.map(c => ({
           ...c,
           entryType: c.entryType === 'snapshot' ? 'snapshot' : 'closing'
@@ -1517,6 +1653,7 @@
           saveState();
           renderSettings();
           renderScheduleTable();
+          renderPettyTable();
           renderCashTable();
           renderEpayTable();
           renderReturnsTable();
@@ -1540,7 +1677,7 @@
       const lastSaved = (state.meta && state.meta.lastSavedAt) ? state.meta.lastSavedAt : 'حفظ تلقائي نشط';
       const lastBackup = (state.meta && state.meta.lastBackupAt) ? state.meta.lastBackupAt : 'لم يُثبّت يدوياً بعد';
       const staffCount = state.settings.pharmacists.length;
-      const logsCount = state.cashLogs.length + state.epays.length + state.returns.length + state.insurances.length + state.schedules.length;
+      const logsCount = state.cashLogs.length + state.epays.length + state.returns.length + state.insurances.length + state.schedules.length + state.pettyCash.length;
 
       if (badge) {
         badge.textContent = 'علامة الحفظ مفعّلة';
@@ -1549,7 +1686,7 @@
       box.innerHTML = `
         <div><strong>✅ علامة أمان الإعدادات والبيانات مفعّلة:</strong> يتم حفظ إعدادات الفرع والعهدة والطاقم الطبي تلقائياً مع نسخ احتياطي داخلي موازٍ لحمايتها من الفقد.</div>
         <div>• <strong>الفرع والعهدة:</strong> ${state.settings.branchName} — العهدة الثابتة ${fmtMoney(state.settings.custody)} ر.س — عدد الطاقم: ${staffCount}</div>
-        <div>• <strong>إجمالي السجلات المحفوظة:</strong> ${logsCount} سجل (دوام، كاش، مدى/سداد، مرتجعات، تعاقدات)</div>
+        <div>• <strong>إجمالي السجلات المحفوظة:</strong> ${logsCount} سجل (دوام، مصروفات، كاش، مدى/سداد، مرتجعات، تعاقدات)</div>
         <div>• <strong>آخر حفظ تلقائي:</strong> ${lastSaved} | <strong>آخر تثبيت نسخة احتياطية:</strong> ${lastBackup}</div>
       `;
     }
@@ -1565,6 +1702,7 @@
 
     function switchPage1Sub(val) {
       document.getElementById('sub-schedule').style.display = val === 'schedule' ? 'block' : 'none';
+      document.getElementById('sub-petty').style.display = val === 'petty' ? 'block' : 'none';
       document.getElementById('sub-settings').style.display = val === 'settings' ? 'block' : 'none';
     }
 
@@ -1592,6 +1730,21 @@
       return (Number(n) || 0).toFixed(2);
     }
 
+    function getArabicDayName(isoDate) {
+      const days = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+      const d = new Date(isoDate + 'T00:00:00');
+      return days[d.getDay()];
+    }
+
+    function addDaysISO(isoDate, daysToAdd) {
+      const d = new Date(isoDate + 'T00:00:00');
+      d.setDate(d.getDate() + daysToAdd);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
     function syncPharmacistDropdowns() {
       const list = state.settings.pharmacists;
       document.querySelectorAll('.pharm-select').forEach(sel => {
@@ -1603,15 +1756,17 @@
         if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
       });
 
-      const fltCash = document.getElementById('fltCashPharm');
-      if (fltCash) {
-        const curFlt = fltCash.value;
-        fltCash.innerHTML = `<option value="">جميع الطاقم</option>` + list.map(p => {
-          const label = formatStaffLabel(p);
-          return `<option value="${label}">${label}</option>`;
-        }).join('');
-        if ([...fltCash.options].some(o => o.value === curFlt)) fltCash.value = curFlt;
-      }
+      ['fltCashPharm', 'fltPettyPharm'].forEach(fltId => {
+        const fltEl = document.getElementById(fltId);
+        if (fltEl) {
+          const curFlt = fltEl.value;
+          fltEl.innerHTML = `<option value="">جميع الطاقم</option>` + list.map(p => {
+            const label = formatStaffLabel(p);
+            return `<option value="${label}">${label}</option>`;
+          }).join('');
+          if ([...fltEl.options].some(o => o.value === curFlt)) fltEl.value = curFlt;
+        }
+      });
     }
 
     function renderSettings() {
@@ -1628,7 +1783,8 @@
       chipList.innerHTML = state.settings.pharmacists.map((p, idx) => `
         <div class="chip">
           <span><strong>${p.name}</strong> <small style="opacity:0.85;">(${p.role || 'بدون وظيفة'})</small></span>
-          ${state.settings.pharmacists.length > 1 ? `<button onclick="removePharmacist(${idx})" title="حذف">×</button>` : ''}
+          <button class="edit-chip-btn" onclick="openEditPharmacist(${idx})" title="تعديل الاسم أو الوظيفة">✏️</button>
+          ${state.settings.pharmacists.length > 1 ? `<button class="del-chip-btn" onclick="removePharmacist(${idx})" title="حذف">×</button>` : ''}
         </div>
       `).join('');
 
@@ -1665,8 +1821,57 @@
       roleInp.value = '';
     }
 
+    function openEditPharmacist(idx) {
+      const staff = state.settings.pharmacists[idx];
+      if (!staff) return;
+      document.getElementById('editStaffIndex').value = idx;
+      document.getElementById('editStaffName').value = staff.name;
+      document.getElementById('editStaffRole').value = staff.role || '';
+      document.getElementById('editStaffBox').style.display = 'block';
+    }
+
+    function cancelEditPharmacist() {
+      document.getElementById('editStaffBox').style.display = 'none';
+    }
+
+    function saveEditedPharmacist() {
+      const idx = parseInt(document.getElementById('editStaffIndex').value, 10);
+      const oldStaff = state.settings.pharmacists[idx];
+      if (!oldStaff) return;
+
+      const newName = document.getElementById('editStaffName').value.trim();
+      const newRole = document.getElementById('editStaffRole').value.trim() || 'صيدلي';
+      if (!newName) return alert('يرجى إدخال الاسم');
+
+      const oldLabel = formatStaffLabel(oldStaff);
+      const newLabel = formatStaffLabel({ name: newName, role: newRole });
+
+      state.settings.pharmacists[idx] = { name: newName, role: newRole };
+
+      if (oldLabel !== newLabel) {
+        state.schedules.forEach(s => { if (s.pharmacist === oldLabel) s.pharmacist = newLabel; });
+        state.pettyCash.forEach(p => { if (p.pharmacist === oldLabel) p.pharmacist = newLabel; });
+        state.cashLogs.forEach(c => { if (c.pharmacist === oldLabel) c.pharmacist = newLabel; });
+        state.epays.forEach(e => { if (e.pharmacist === oldLabel) e.pharmacist = newLabel; });
+        state.returns.forEach(r => { if (r.cashier === oldLabel) r.cashier = newLabel; });
+        state.insurances.forEach(i => { if (i.cashier === oldLabel) i.cashier = newLabel; });
+      }
+
+      saveState();
+      cancelEditPharmacist();
+      renderSettings();
+      renderScheduleTable();
+      renderPettyTable();
+      renderCashTable();
+      renderEpayTable();
+      renderReturnsTable();
+      renderInsTable();
+      alert('✅ تم تعديل بيانات عضو الطاقم وتحديثها في السجلات بنجاح');
+    }
+
     function removePharmacist(idx) {
       state.settings.pharmacists.splice(idx, 1);
+      cancelEditPharmacist();
       saveState();
       renderSettings();
     }
@@ -1674,9 +1879,7 @@
     function updateDayName() {
       const val = document.getElementById('schDate').value;
       if (!val) return;
-      const days = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
-      const d = new Date(val + 'T00:00:00');
-      document.getElementById('schDay').value = days[d.getDay()];
+      document.getElementById('schDay').value = getArabicDayName(val);
     }
 
     function calcShiftHours() {
@@ -1719,6 +1922,26 @@
       document.getElementById('schNotes').value = '';
     }
 
+    function duplicateScheduleNextDay(id) {
+      const src = state.schedules.find(x => x.id === id);
+      if (!src) return;
+      const nextDate = addDaysISO(src.date, 1);
+      const nextDay = getArabicDayName(nextDate);
+
+      state.schedules.unshift({
+        id: Date.now(),
+        day: nextDay,
+        date: nextDate,
+        pharmacist: src.pharmacist,
+        start: src.start,
+        end: src.end,
+        hours: src.hours,
+        notes: src.notes
+      });
+      saveState();
+      renderScheduleTable();
+    }
+
     function deleteSchedule(id) {
       state.schedules = state.schedules.filter(x => x.id !== id);
       saveState();
@@ -1736,7 +1959,10 @@
           <td>${format12h(s.end)}</td>
           <td><span class="badge badge-blue">${s.hours}</span></td>
           <td>${s.notes || '-'}</td>
-          <td class="no-print"><button class="btn btn-danger btn-sm" onclick="deleteSchedule(${s.id})">حذف</button></td>
+          <td class="no-print" style="white-space:nowrap;">
+            <button class="btn btn-info btn-sm" onclick="duplicateScheduleNextDay(${s.id})" title="نسخ نفس الوردية لليوم التالي">📋 لليوم التالي</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteSchedule(${s.id})">حذف</button>
+          </td>
         </tr>
       `).join('');
     }
@@ -1752,6 +1978,90 @@
         'الملاحظات': s.notes
       }));
       exportToXlsx(rows, 'جدول_دوام_الصيادلة');
+    }
+
+    function addPettyCash() {
+      const amount = parseFloat(document.getElementById('pettyAmount').value);
+      const reason = document.getElementById('pettyReason').value.trim();
+      const recipient = document.getElementById('pettyRecipient').value.trim();
+      if (!amount || amount <= 0) return alert('يرجى إدخال مبلغ صحيح');
+      if (!reason && !recipient) return alert('يرجى توضيح سبب الصرف أو المستلم');
+
+      state.pettyCash.unshift({
+        id: Date.now(),
+        timestamp: nowFullTimestamp(),
+        date: document.getElementById('pettyDate').value || todayISO(),
+        category: document.getElementById('pettyCategory').value,
+        amount,
+        recipient,
+        reason,
+        pharmacist: document.getElementById('pettyPharm').value
+      });
+
+      saveState();
+      renderPettyTable();
+      ['pettyAmount', 'pettyRecipient', 'pettyReason'].forEach(id => document.getElementById(id).value = '');
+      alert('✅ تم تسجيل المصروف / التوريد وسيُخصم تلقائياً من الكاش المتوقع في التقفيلة');
+    }
+
+    function getFilteredPettyCash() {
+      const fDate = document.getElementById('fltPettyDate').value;
+      const fPharm = document.getElementById('fltPettyPharm').value;
+      const fCat = document.getElementById('fltPettyCat').value;
+
+      return state.pettyCash.filter(p => {
+        if (fDate && p.date !== fDate) return false;
+        if (fPharm && p.pharmacist !== fPharm) return false;
+        if (fCat && p.category !== fCat) return false;
+        return true;
+      });
+    }
+
+    function clearPettyFilters() {
+      document.getElementById('fltPettyDate').value = '';
+      document.getElementById('fltPettyPharm').value = '';
+      document.getElementById('fltPettyCat').value = '';
+      renderPettyTable();
+    }
+
+    function deletePettyCash(id) {
+      state.pettyCash = state.pettyCash.filter(x => x.id !== id);
+      saveState();
+      renderPettyTable();
+    }
+
+    function renderPettyTable() {
+      const rows = getFilteredPettyCash();
+      const total = rows.reduce((a, b) => a + (Number(b.amount) || 0), 0);
+      const badgeEl = document.getElementById('pettyFilteredTotalBadge');
+      if (badgeEl) badgeEl.textContent = `الإجمالي: ${fmtMoney(total)} ر.س`;
+
+      const tbody = document.getElementById('pettyTbody');
+      tbody.innerHTML = rows.map(p => `
+        <tr>
+          <td>${p.timestamp}</td>
+          <td>${p.date}</td>
+          <td><span class="badge badge-amber">${p.category}</span></td>
+          <td><strong style="color:var(--danger);">${fmtMoney(p.amount)}</strong></td>
+          <td>${p.recipient || '-'}</td>
+          <td>${p.reason || '-'}</td>
+          <td>${p.pharmacist}</td>
+          <td class="no-print"><button class="btn btn-danger btn-sm" onclick="deletePettyCash(${p.id})">حذف</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function exportPettyExcel() {
+      const rows = getFilteredPettyCash().map(p => ({
+        'وقت التوثيق': p.timestamp,
+        'التاريخ': p.date,
+        'نوع الحركة': p.category,
+        'المبلغ (ر.س)': p.amount,
+        'المستلم': p.recipient,
+        'سبب الصرف': p.reason,
+        'الصيدلي المسؤول': p.pharmacist
+      }));
+      exportToXlsx(rows, 'سجل_مصروفات_وتوريدات_الدرج');
     }
 
     function buildDenomInputs() {
@@ -2271,9 +2581,13 @@
       const netCash = latestLog ? latestLog.net : 0;
 
       const manualPosInput = document.getElementById('dashPosCash').value;
-      const posCash = manualPosInput !== '' ? (parseFloat(manualPosInput) || 0) : (latestLog ? latestLog.pos : 0);
+      const rawPosCash = manualPosInput !== '' ? (parseFloat(manualPosInput) || 0) : (latestLog ? latestLog.pos : 0);
 
-      const diff = netCash - posCash;
+      const shiftPetty = state.pettyCash.filter(p => p.pharmacist === pharm && p.date === date);
+      const pettySum = shiftPetty.reduce((a, b) => a + (Number(b.amount) || 0), 0);
+
+      const expectedNetCash = rawPosCash - pettySum;
+      const diff = netCash - expectedNetCash;
 
       const shiftEpays = state.epays.filter(e => e.pharmacist === pharm && e.date === date);
       const shiftReturns = state.returns.filter(r => r.cashier === pharm && r.date === date);
@@ -2290,8 +2604,10 @@
       const insCash = shiftIns.filter(i => i.payMethod === 'نقدي').reduce((a, b) => a + b.copay, 0);
 
       document.getElementById('dNetCash').textContent = fmtMoney(netCash) + ' ر.س';
-      document.getElementById('dPosCash').textContent = fmtMoney(posCash) + ' ر.س';
+      document.getElementById('dPosCash').textContent = fmtMoney(expectedNetCash) + ' ر.س';
+      document.getElementById('dPosSubNote').textContent = `مبيعات POS: ${fmtMoney(rawPosCash)} | مصروفات/توريد: -${fmtMoney(pettySum)}`;
       document.getElementById('dEpayTotal').textContent = fmtMoney(epayTotal) + ' ر.س';
+      document.getElementById('dPettyAll').textContent = fmtMoney(pettySum) + ' ر.س';
       document.getElementById('dRetAll').textContent = fmtMoney(retAll) + ' ر.س';
       document.getElementById('dRetCash').textContent = fmtMoney(retCash);
       document.getElementById('dInsAll').textContent = fmtMoney(insAll) + ' ر.س';
@@ -2323,11 +2639,16 @@
       }
 
       if (absDiff < 0.01) {
-        diagBox.innerHTML = `<div class="diag-box diag-ok"><strong>✅ التقفيلة مطابقة 100%:</strong> صافي النقد بالدرج يطابق مبيعات الكاش المسجلة على النظام بعد استبعاد العهدة الثابتة (${state.settings.custody} ر.س).</div>`;
+        const pettyNote = pettySum > 0 ? ` وخصم مصروفات وتوريدات الدرج (${fmtMoney(pettySum)} ر.س)` : '';
+        diagBox.innerHTML = `<div class="diag-box diag-ok"><strong>✅ التقفيلة مطابقة 100%:</strong> صافي النقد بالدرج يطابق مبيعات الكاش المسجلة على النظام بعد استبعاد العهدة الثابتة (${state.settings.custody} ر.س)${pettyNote}.</div>`;
         return;
       }
 
       let clues = [];
+      if (pettySum > 0) {
+        clues.push(`💸 تم خصم مصروفات وتوريدات الدرج المسجلة تلقائياً بقيمة <strong>${fmtMoney(pettySum)} ر.س</strong> من مبيعات POS (${fmtMoney(rawPosCash)} ر.س).`);
+      }
+
       if (diff < 0 && retCash > 0 && Math.abs(absDiff - retCash) < 0.05) {
         clues.push(`🎯 <strong>تطابق تام مع المرتجعات النقدية:</strong> قيمة العجز (${fmtMoney(absDiff)} ر.س) تساوي بالضبط قيمة المرتجعات النقدية التي صُرفت للعملاء من الخزينة ولم تُخصم من تقرير مبيعات الكاش.`);
       } else if (diff < 0 && retCash > 0) {
@@ -2476,7 +2797,7 @@
 
       const t = todayISO();
       const tm = nowTimeISO();
-      ['schDate', 'cashStartDate', 'cashEndDate', 'epayDate', 'retDate', 'insDate', 'dashDate'].forEach(id => {
+      ['schDate', 'pettyDate', 'cashStartDate', 'cashEndDate', 'epayDate', 'retDate', 'insDate', 'dashDate'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = t;
       });
@@ -2491,6 +2812,7 @@
       calcCustomerChange();
 
       renderScheduleTable();
+      renderPettyTable();
       renderCashTable();
       renderEpayTable();
       renderReturnsTable();
