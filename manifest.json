@@ -1,10 +1,12 @@
 {
+  "id": "./index.html",
   "name": "نظام إدارة وتقفيلة الصيدلية | صيدلية معاذ",
   "short_name": "صيدلية معاذ",
   "description": "تطبيق ويب لإدارة الدوام وعدّاد الكاش ومدى وسداد والمرتجعات والتعاقدات وتشخيص العجز",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait-primary",
   "background_color": "#f1f5f9",
   "theme_color": "#0f766e",
@@ -12,15 +14,15 @@
   "lang": "ar",
   "icons": [
     {
-      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='36' fill='%230f766e'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-size='96'>💊</text></svg>",
+      "src": "./icon-192.png",
       "sizes": "192x192",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='96' fill='%230f766e'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-size='256'>💊</text></svg>",
+      "src": "./icon-512.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]
