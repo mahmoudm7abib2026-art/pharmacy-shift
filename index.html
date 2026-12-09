@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="صيدلية معاذ" />
+  <link rel="manifest" href="./manifest.json" />
   <title>نظام إدارة وتقفيلة الصيدلية | صيدلية معاذ</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -46,7 +51,6 @@
       line-height: 1.5;
     }
 
-    /* Header */
     .app-header {
       background: linear-gradient(135deg, var(--primary-dark), var(--primary));
       color: #fff;
@@ -87,14 +91,12 @@
       white-space: nowrap;
     }
 
-    /* Container */
     .container {
-      max-width: 1100px;
+      max-width: 1140px;
       margin: 0 auto;
       padding: 14px;
     }
 
-    /* Page Sections */
     .page {
       display: none;
       animation: fadeIn 0.2s ease;
@@ -107,7 +109,6 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Cards & Panels */
     .card {
       background: var(--card);
       border-radius: var(--radius);
@@ -137,7 +138,6 @@
       gap: 8px;
     }
 
-    /* Dropdown Switcher for Page 1 */
     .page-dropdown-bar {
       background: #fff;
       padding: 12px 14px;
@@ -164,7 +164,6 @@
       color: var(--secondary);
     }
 
-    /* Forms */
     .form-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
@@ -210,7 +209,6 @@
       color: #475569;
     }
 
-    /* Buttons */
     .btn-row {
       display: flex;
       flex-wrap: wrap;
@@ -241,7 +239,6 @@
     .btn-warning { background: var(--warning-bg); color: var(--warning); }
     .btn-sm { padding: 5px 9px; font-size: 0.76rem; border-radius: 8px; }
 
-    /* Tables */
     .table-wrap {
       width: 100%;
       overflow-x: auto;
@@ -275,7 +272,6 @@
 
     tr:hover td { background: #f8fafc; }
 
-    /* Badges */
     .badge {
       display: inline-block;
       padding: 3px 8px;
@@ -289,7 +285,6 @@
     .badge-amber { background: var(--warning-bg); color: var(--warning); }
     .badge-blue { background: var(--info-bg); color: var(--info); }
 
-    /* Cash Counter Grid */
     .denom-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
@@ -322,7 +317,6 @@
       text-align: left;
     }
 
-    /* Summary Boxes */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -350,7 +344,6 @@
       color: var(--secondary);
     }
 
-    /* Diagnosis Alert Box */
     .diag-box {
       border-radius: 12px;
       padding: 14px;
@@ -361,7 +354,6 @@
     .diag-err { background: var(--danger-bg); border-color: #fca5a5; color: #7f1d1d; }
     .diag-warn { background: var(--warning-bg); border-color: #fcd34d; color: #78350f; }
 
-    /* Pharmacist Chips */
     .chip-list {
       display: flex;
       flex-wrap: wrap;
@@ -388,7 +380,6 @@
       font-size: 0.95rem;
     }
 
-    /* Bottom Navigation */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -428,7 +419,6 @@
       border-top: 3px solid var(--primary);
     }
 
-    /* Filter Bar */
     .filter-bar {
       background: #f8fafc;
       padding: 10px;
@@ -440,7 +430,28 @@
       margin-bottom: 10px;
     }
 
-    /* Print Styles */
+    @media (min-width: 768px) {
+      body { padding-bottom: 24px; }
+      .bottom-nav {
+        position: sticky;
+        top: 62px;
+        bottom: auto;
+        border-top: none;
+        border-bottom: 1px solid var(--border);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      }
+      .nav-btn {
+        flex-direction: row;
+        gap: 6px;
+        padding: 11px 8px;
+        font-size: 0.82rem;
+      }
+      .nav-btn.active {
+        border-top: none;
+        border-bottom: 3px solid var(--primary);
+      }
+    }
+
     @media print {
       .app-header, .bottom-nav, .no-print, .btn, .btn-row, .filter-bar, .page-dropdown-bar {
         display: none !important;
@@ -471,7 +482,6 @@
 </head>
 <body>
 
-  <!-- Header -->
   <header class="app-header">
     <div class="header-top">
       <div>
@@ -484,7 +494,6 @@
 
   <main class="container">
 
-    <!-- ==================== PAGE 1: BRANCH & SCHEDULE (WITH DROPDOWN) ==================== -->
     <section id="page-1" class="page active">
       <div class="page-dropdown-bar">
         <label for="page1Switcher">📂 اختر القسم المطلوب عرضه في هذه الصفحة:</label>
@@ -494,7 +503,6 @@
         </select>
       </div>
 
-      <!-- Sub-view 1A: Schedule -->
       <div id="sub-schedule">
         <div class="card">
           <div class="card-header">
@@ -561,7 +569,6 @@
         </div>
       </div>
 
-      <!-- Sub-view 1B: Settings & Staff -->
       <div id="sub-settings" style="display:none;">
         <div class="card">
           <div class="card-header">
@@ -604,7 +611,6 @@
       </div>
     </section>
 
-    <!-- ==================== PAGE 2: CASH COUNTER & LOG ==================== -->
     <section id="page-2" class="page">
       <div class="card">
         <div class="card-header">
@@ -663,7 +669,6 @@
         </div>
       </div>
 
-      <!-- Structured Table Log with Midnight-Spanning Filter -->
       <div class="card">
         <div class="card-header">
           <div class="card-title">📑 سجل جرد الكاش (يدعم الورديات الممتدة عبر يومين)</div>
@@ -711,7 +716,6 @@
       </div>
     </section>
 
-    <!-- ==================== PAGE 3: MADA & SADAD ==================== -->
     <section id="page-3" class="page">
       <div class="card">
         <div class="card-header">
@@ -831,7 +835,6 @@
       </div>
     </section>
 
-    <!-- ==================== PAGE 4: RETURNS ==================== -->
     <section id="page-4" class="page">
       <div class="card">
         <div class="card-header">
@@ -945,7 +948,6 @@
       </div>
     </section>
 
-    <!-- ==================== PAGE 5: INSURANCE CONTRACTS ==================== -->
     <section id="page-5" class="page">
       <div class="card">
         <div class="card-header">
@@ -1063,7 +1065,6 @@
       </div>
     </section>
 
-    <!-- ==================== PAGE 6: DASHBOARD & DEFICIT DIAGNOSIS ==================== -->
     <section id="page-6" class="page">
       <div class="card">
         <div class="card-header">
@@ -1085,7 +1086,6 @@
           </div>
         </div>
 
-        <!-- KPIs -->
         <div class="kpi-grid" style="margin-top:14px;">
           <div class="kpi-box">
             <div class="kpi-label">صافي تقفيلة الكاش (بعد خصم العهدة)</div>
@@ -1105,11 +1105,9 @@
           </div>
         </div>
 
-        <!-- Smart Deficit Diagnosis Box -->
         <div id="diagnosisContainer"></div>
       </div>
 
-      <!-- Dedicated Breakdown Sections -->
       <div class="card">
         <div class="card-header">
           <div class="card-title">🔍 تفصيل بنود الوردية (المرتجعات، التأمين، مدى وسداد)</div>
@@ -1133,7 +1131,6 @@
         </div>
       </div>
 
-      <!-- Reset Rules Card -->
       <div class="card">
         <div class="card-header">
           <div class="card-title">🔄 قواعد ومواعيد التصفير (امتى الـ Reset؟)</div>
@@ -1152,7 +1149,6 @@
 
   </main>
 
-  <!-- Bottom Navigation -->
   <nav class="bottom-nav no-print">
     <button class="nav-btn active" onclick="goPage(1, this)">
       <span class="ico">📅</span>
@@ -1181,7 +1177,6 @@
   </nav>
 
   <script>
-    // ==================== STATE & STORAGE ====================
     const STORAGE_KEY = 'muath_pharmacy_pos_v1';
     const DENOMS = [
       { label: '500 ر.س', val: 500 },
@@ -1238,7 +1233,6 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    // ==================== NAVIGATION ====================
     function goPage(num, btn) {
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
       document.getElementById('page-' + num).classList.add('active');
@@ -1253,7 +1247,6 @@
       document.getElementById('sub-settings').style.display = val === 'settings' ? 'block' : 'none';
     }
 
-    // ==================== HELPERS ====================
     function todayISO() {
       const d = new Date();
       return d.toISOString().split('T')[0];
@@ -1287,7 +1280,6 @@
       }
     }
 
-    // ==================== PAGE 1: SETTINGS & SCHEDULE ====================
     function renderSettings() {
       document.getElementById('setBranchName').value = state.settings.branchName;
       document.getElementById('setBranchCode').value = state.settings.branchCode || '';
@@ -1352,7 +1344,7 @@
       const [sh, sm] = s.split(':').map(Number);
       const [eh, em] = e.split(':').map(Number);
       let mins = (eh * 60 + em) - (sh * 60 + sm);
-      if (mins < 0) mins += 24 * 60; // midnight crossing
+      if (mins < 0) mins += 24 * 60;
       const hrs = (mins / 60).toFixed(1).replace('.0', '');
       document.getElementById('schHours').value = hrs + ' ساعة';
     }
@@ -1420,7 +1412,6 @@
       exportToXlsx(rows, 'جدول_دوام_الصيادلة');
     }
 
-    // ==================== PAGE 2: CASH COUNTER ====================
     function buildDenomInputs() {
       const cont = document.getElementById('denomContainer');
       cont.innerHTML = DENOMS.map((d, i) => `
@@ -1505,7 +1496,6 @@
       const fDate = document.getElementById('fltCashDate').value;
       const fPharm = document.getElementById('fltCashPharm').value;
       return state.cashLogs.filter(item => {
-        // Midnight-spanning support: matches if fDate equals startDate OR endDate
         const dateMatch = !fDate || item.startDate === fDate || item.endDate === fDate;
         const pharmMatch = !fPharm || item.pharmacist === fPharm;
         return dateMatch && pharmMatch;
@@ -1567,7 +1557,6 @@
       exportToXlsx(rows, 'سجل_جرد_الكاش');
     }
 
-    // ==================== PAGE 3: MADA & SADAD ====================
     function toggleEpayFields() {
       const t = document.getElementById('epayType').value;
       document.querySelectorAll('.mada-only').forEach(el => el.style.display = t === 'Mada' ? 'flex' : 'none');
@@ -1592,7 +1581,7 @@
         card4: document.getElementById('epayCard4').value.trim(),
         pharmacist: document.getElementById('epayPharm').value,
         notes: document.getElementById('epayNotes').value.trim(),
-        auditStatus: 'pending' // pending | verified | mismatch
+        auditStatus: 'pending'
       };
 
       state.epays.unshift(entry);
@@ -1677,7 +1666,6 @@
       exportToXlsx(rows, 'سجل_مدى_وسداد');
     }
 
-    // ==================== PAGE 4: RETURNS ====================
     function calcReturnRem() {
       const rVal = parseFloat(document.getElementById('retVal').value) || 0;
       const oVal = parseFloat(document.getElementById('retOrigVal').value) || 0;
@@ -1769,7 +1757,6 @@
       exportToXlsx(rows, 'سجل_المرتجعات');
     }
 
-    // ==================== PAGE 5: INSURANCE ====================
     function calcInsuranceCopay() {
       const tot = parseFloat(document.getElementById('insTotal').value) || 0;
       const cov = parseFloat(document.getElementById('insCoverage').value) || 0;
@@ -1859,12 +1846,10 @@
       exportToXlsx(rows, 'سجل_التعاقدات_التأمينية');
     }
 
-    // ==================== PAGE 6: DASHBOARD & DEFICIT DIAGNOSIS ====================
     function runDashboard() {
       const pharm = document.getElementById('dashPharm').value;
       const date = document.getElementById('dashDate').value || todayISO();
 
-      // Match cash log for pharmacist & date (supports midnight-spanning start or end date)
       const matchedLogs = state.cashLogs.filter(c =>
         c.pharmacist === pharm && (c.startDate === date || c.endDate === date)
       );
@@ -1877,7 +1862,6 @@
 
       const diff = netCash - posCash;
 
-      // Filter shift transactions
       const shiftEpays = state.epays.filter(e => e.pharmacist === pharm && e.date === date);
       const shiftReturns = state.returns.filter(r => r.cashier === pharm && r.date === date);
       const shiftIns = state.insurances.filter(i => i.cashier === pharm && i.date === date);
@@ -1892,7 +1876,6 @@
       const insAll = shiftIns.reduce((a, b) => a + b.copay, 0);
       const insCash = shiftIns.filter(i => i.payMethod === 'نقدي').reduce((a, b) => a + b.copay, 0);
 
-      // Update KPIs
       document.getElementById('dNetCash').textContent = fmtMoney(netCash) + ' ر.س';
       document.getElementById('dPosCash').textContent = fmtMoney(posCash) + ' ر.س';
       document.getElementById('dEpayTotal').textContent = fmtMoney(epayTotal) + ' ر.س';
@@ -1901,7 +1884,7 @@
       document.getElementById('dInsAll').textContent = fmtMoney(insAll) + ' ر.س';
       document.getElementById('dInsCash').textContent = fmtMoney(insCash);
       document.getElementById('dMadaOnly').textContent = 'مدى: ' + fmtMoney(madaSum);
-      document.getElementById('dSadadOnly').textContent = fmtMoney(sadadSum);
+      document.getElementById('dSadadOnly').textContent = 'سداد: ' + fmtMoney(sadadSum);
 
       const dDiffEl = document.getElementById('dDiffVal');
       if (!latestLog && manualPosInput === '') {
@@ -1918,7 +1901,6 @@
         dDiffEl.style.color = 'var(--warning)';
       }
 
-      // Smart Deficit / Variance Root-Cause Diagnosis
       const diagBox = document.getElementById('diagnosisContainer');
       const absDiff = Math.abs(diff);
 
@@ -1933,26 +1915,22 @@
       }
 
       let clues = [];
-      // 1. Check if deficit equals cash returns taken by customer from drawer
       if (diff < 0 && retCash > 0 && Math.abs(absDiff - retCash) < 0.05) {
         clues.push(`🎯 <strong>تطابق تام مع المرتجعات النقدية:</strong> قيمة العجز (${fmtMoney(absDiff)} ر.س) تساوي بالضبط قيمة المرتجعات النقدية التي صُرفت للعملاء من الخزينة ولم تُخصم من تقرير مبيعات الكاش.`);
       } else if (diff < 0 && retCash > 0) {
         clues.push(`↩️ يوجد مرتجعات نقدية مسجلة بقيمة <strong>${fmtMoney(retCash)} ر.س</strong> (قد تفسر جزءاً من العجز إذا لم يخصمها النظام تلقائياً).`);
       }
 
-      // 2. Check if variance equals cash insurance copay
       if (insCash > 0 && Math.abs(absDiff - insCash) < 0.05) {
         clues.push(`🎯 <strong>تطابق تام مع التحمل النقدي للتأمين:</strong> قيمة الفرق (${fmtMoney(absDiff)} ر.س) تساوي تماماً قيمة التحمل النقدي لفواتير التعاقدات التأمينية (${fmtMoney(insCash)} ر.س) — راجع ترحيل فواتير التأمين على النظام.`);
       } else if (insCash > 0) {
         clues.push(`🏥 إجمالي التحمل النقدي للتعاقدات التأمينية في هذا الشيفت هو <strong>${fmtMoney(insCash)} ر.س</strong>.`);
       }
 
-      // 3. Check combined (Cash Returns - Cash Insurance Copay)
       if (diff < 0 && retCash > 0 && insCash > 0 && Math.abs(absDiff - Math.abs(retCash - insCash)) < 0.05) {
         clues.push(`🧩 <strong>تطابق مركب:</strong> الفرق يساوي صافي الحركة بين المرتجعات النقدية (${fmtMoney(retCash)}) والتحمل النقدي للتأمين (${fmtMoney(insCash)}).`);
       }
 
-      // 4. Check unverified or mismatched Mada/SADAD transactions
       const unverifiedEpay = shiftEpays.filter(e => e.auditStatus !== 'verified');
       if (unverifiedEpay.length > 0) {
         const unvSum = unverifiedEpay.reduce((a, b) => a + b.amount, 0);
@@ -1983,7 +1961,6 @@
       alert('✅ تم تصفير عداد الوردية بنجاح، والعهدة الافتتاحية (' + state.settings.custody + ' ر.س) جاهزة للوردية التالية.');
     }
 
-    // ==================== EXCEL EXPORT HELPER ====================
     function exportToXlsx(rows, fileNamePrefix) {
       if (!rows || rows.length === 0) {
         return alert('لا توجد بيانات لتصديرها حالياً');
@@ -1994,13 +1971,20 @@
       XLSX.writeFile(wb, `${fileNamePrefix}_${todayISO()}.xlsx`);
     }
 
-    // ==================== INIT ====================
+    function registerServiceWorker() {
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+    }
+
     function init() {
       loadState();
       buildDenomInputs();
       renderSettings();
+      registerServiceWorker();
 
-      // Default dates & times
       const t = todayISO();
       const tm = nowTimeISO();
       ['schDate', 'cashStartDate', 'cashEndDate', 'epayDate', 'retDate', 'insDate', 'dashDate'].forEach(id => {
