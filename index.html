@@ -3,1903 +3,2032 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#0f4c3a" />
-  <title>مساعد الصيدلي الذكي — إدارة الورديات والكاش والتقفيلة</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <title>نظام إدارة وتقفيلة الصيدلية | صيدلية معاذ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <style>
-    body {
-      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
-      background-color: #f4f7f6;
-      color: #1e293b;
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #ccfbf1;
+      --secondary: #1e293b;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --info: #0284c7;
+      --info-bg: #e0f2fe;
+      --radius: 14px;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
-    .tab-active {
-      background-color: #0f4c3a;
-      color: #ffffff;
-      box-shadow: 0 2px 8px rgba(15, 76, 58, 0.25);
-    }
-    .card {
-      background: #ffffff;
-      border-radius: 14px;
-      border: 1px solid #e2e8f0;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
-    }
-    input, select, textarea {
-      font-size: 14px !important;
-    }
-    /* Hide scrollbar for horizontal mobile nav */
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 86px;
+      line-height: 1.5;
+    }
+
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      opacity: 0.9;
+    }
+
+    .custody-badge {
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* Container */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    /* Page Sections */
+    .page {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+    .page.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Panels */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Dropdown Switcher for Page 1 */
+    .page-dropdown-bar {
+      background: #fff;
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      margin-bottom: 14px;
+      border: 2px solid var(--primary);
+      box-shadow: var(--shadow);
+    }
+    .page-dropdown-bar label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 6px;
+    }
+    .page-dropdown-bar select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+      font-weight: 700;
+      background: #f8fafc;
+      color: var(--secondary);
+    }
+
+    /* Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 10px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      background: #fff;
+      color: var(--text);
+      transition: border-color 0.15s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+
+    input[readonly] {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn {
+      padding: 9px 14px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary { background: var(--secondary); color: #fff; }
+    .btn-excel { background: #15803d; color: #fff; }
+    .btn-pdf { background: #b91c1c; color: #fff; }
+    .btn-outline { background: #fff; color: var(--secondary); border: 1px solid #cbd5e1; }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); }
+    .btn-warning { background: var(--warning-bg); color: var(--warning); }
+    .btn-sm { padding: 5px 9px; font-size: 0.76rem; border-radius: 8px; }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-top: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      min-width: 650px;
+    }
+
+    th {
+      background: #f8fafc;
+      color: #334155;
+      font-weight: 800;
+      text-align: right;
+      padding: 10px 9px;
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 9px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tr:hover td { background: #f8fafc; }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-green { background: var(--success-bg); color: var(--success); }
+    .badge-red { background: var(--danger-bg); color: var(--danger); }
+    .badge-amber { background: var(--warning-bg); color: var(--warning); }
+    .badge-blue { background: var(--info-bg); color: var(--info); }
+
+    /* Cash Counter Grid */
+    .denom-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 9px;
+    }
+
+    .denom-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .denom-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: var(--secondary);
+    }
+
+    .denom-sub {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-align: left;
+    }
+
+    /* Summary Boxes */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .kpi-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .kpi-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .kpi-val {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-top: 3px;
+      color: var(--secondary);
+    }
+
+    /* Diagnosis Alert Box */
+    .diag-box {
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 12px;
+      border: 1px solid;
+    }
+    .diag-ok { background: var(--success-bg); border-color: #86efac; color: #14532d; }
+    .diag-err { background: var(--danger-bg); border-color: #fca5a5; color: #7f1d1d; }
+    .diag-warn { background: var(--warning-bg); border-color: #fcd34d; color: #78350f; }
+
+    /* Pharmacist Chips */
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .chip {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .chip button {
+      background: none;
+      border: none;
+      color: var(--danger);
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      z-index: 60;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      padding: 8px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--muted);
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-btn span.ico {
+      font-size: 1.15rem;
+      line-height: 1;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+      background: #f0fdfa;
+      border-top: 3px solid var(--primary);
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      background: #f8fafc;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    /* Print Styles */
     @media print {
-      body * { visibility: hidden !important; }
-      #printArea, #printArea * { visibility: visible !important; }
-      #printArea {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-        background: #fff;
-        padding: 16px;
+      .app-header, .bottom-nav, .no-print, .btn, .btn-row, .filter-bar, .page-dropdown-bar {
+        display: none !important;
       }
-      .no-print { display: none !important; }
+      body {
+        background: #fff;
+        padding: 0;
+      }
+      .card {
+        box-shadow: none;
+        border: 1px solid #ccc;
+        break-inside: avoid;
+      }
+      .table-wrap {
+        overflow: visible;
+        border: none;
+      }
+      table {
+        min-width: 100%;
+        font-size: 11px;
+      }
+      th, td {
+        border: 1px solid #999;
+        padding: 5px;
+      }
     }
   </style>
-  <link rel="manifest" href="./manifest.json">
-  <meta name="theme-color" content="#0f766e">
-  <meta name="apple-mobile-web-app-capable" content="yes">
 </head>
-<body class="min-h-screen pb-20">
+<body>
 
-  <!-- Top App Header -->
-  <header class="bg-[#0f4c3a] text-white sticky top-0 z-30 shadow-md no-print">
-    <div class="max-w-5xl mx-auto px-3 py-3 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-300/30 flex items-center justify-center shrink-0">
-          <i data-lucide="pill" class="w-5 h-5 text-emerald-200"></i>
-        </div>
-        <div class="min-w-0">
-          <h1 id="headerBranchName" class="font-bold text-sm sm:text-base truncate">صيدلية الشفاء المجتمعية — فرع الرياض</h1>
-          <p class="text-[11px] text-emerald-200 truncate">العهدة الثابتة: <span id="headerFloat">500.00</span> ر.س</p>
-        </div>
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-top">
+      <div>
+        <div class="brand-title">💊 <span id="hdrBranchName">صيدلية معاذ</span></div>
+        <div class="brand-sub" id="hdrBranchSub">نظام التقفيلة اليومية وإدارة الورديات</div>
       </div>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button id="btnExportBackup" title="نسخة احتياطية JSON" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs flex items-center gap-1">
-          <i data-lucide="download" class="w-4 h-4"></i>
-          <span class="hidden sm:inline">نسخة احتياطية</span>
-        </button>
-        <label title="استيراد نسخة JSON" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs flex items-center gap-1 cursor-pointer">
-          <i data-lucide="upload" class="w-4 h-4"></i>
-          <span class="hidden sm:inline">استيراد</span>
-          <input type="file" id="inputImportBackup" accept=".json" class="hidden" />
-        </label>
-      </div>
+      <div class="custody-badge">العهدة الثابتة: <span id="hdrCustody">500</span> ر.س</div>
     </div>
-
-    <!-- Navigation Tabs -->
-    <nav class="bg-white text-slate-700 border-b border-slate-200">
-      <div class="max-w-5xl mx-auto px-2 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-        <button data-tab="tab-branch" class="nav-btn tab-active shrink-0 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
-          <i data-lucide="building-2" class="w-4 h-4"></i>
-          <span>الفرع والدوام</span>
-        </button>
-        <button data-tab="tab-cash" class="nav-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition hover:bg-slate-100">
-          <i data-lucide="banknote" class="w-4 h-4"></i>
-          <span>عدّاد الكاش</span>
-        </button>
-        <button data-tab="tab-mada" class="nav-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition hover:bg-slate-100">
-          <i data-lucide="credit-card" class="w-4 h-4"></i>
-          <span>مدى وسداد</span>
-        </button>
-        <button data-tab="tab-returns" class="nav-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition hover:bg-slate-100">
-          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-          <span>المرتجعات</span>
-        </button>
-        <button data-tab="tab-insurance" class="nav-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition hover:bg-slate-100">
-          <i data-lucide="shield-check" class="w-4 h-4"></i>
-          <span>التعاقدات التأمينية</span>
-        </button>
-        <button data-tab="tab-dashboard" class="nav-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition hover:bg-slate-100">
-          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
-          <span>التقفيلة والداشبورد</span>
-        </button>
-      </div>
-    </nav>
   </header>
 
-  <!-- Main Content -->
-  <main class="max-w-5xl mx-auto px-3 py-4 space-y-4 no-print">
+  <main class="container">
 
-    <!-- ==================== TAB 1: BRANCH & ROSTER ==================== -->
-    <section id="tab-branch" class="tab-panel space-y-4">
-      <!-- Dropdown Switcher -->
-      <div class="card p-4">
-        <label for="branchSubSelect" class="block text-xs font-bold text-slate-500 mb-1.5">اختر القسم المطلوب:</label>
-        <select id="branchSubSelect" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600">
-          <option value="roster">جدول دوام الصيادلة (تسجيل الشيفتات وتصدير Excel)</option>
-          <option value="settings">إعدادات الصيدلية والطاقم الطبي (بيانات الفرع والعهدة)</option>
+    <!-- ==================== PAGE 1: BRANCH & SCHEDULE (WITH DROPDOWN) ==================== -->
+    <section id="page-1" class="page active">
+      <div class="page-dropdown-bar">
+        <label for="page1Switcher">📂 اختر القسم المطلوب عرضه في هذه الصفحة:</label>
+        <select id="page1Switcher" onchange="switchPage1Sub(this.value)">
+          <option value="schedule">📅 جدول دوام الصيادلة والورديات (وتصدير Excel)</option>
+          <option value="settings">⚙️ إعدادات الصيدلية، العهدة الافتتاحية (500 ر.س)، والطاقم الطبي</option>
         </select>
       </div>
 
-      <!-- Sub-panel A: Settings & Staff -->
-      <div id="subpanel-settings" class="hidden space-y-4">
-        <div class="card p-4 space-y-3">
-          <h2 class="font-bold text-base text-[#0f4c3a] flex items-center gap-2">
-            <i data-lucide="settings" class="w-5 h-5"></i>
-            إعدادات الفرع والعهدة الافتتاحية
-          </h2>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">اسم الصيدلية / الفرع</label>
-              <input id="setBranchName" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+      <!-- Sub-view 1A: Schedule -->
+      <div id="sub-schedule">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📅 تسجيل جدول دوام الصيادلة</div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>التاريخ</label>
+              <input type="date" id="schDate" onchange="updateDayName()" />
             </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">رقم الفرع / المدينة</label>
-              <input id="setBranchCode" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+            <div class="form-group">
+              <label>اليوم</label>
+              <input type="text" id="schDay" readonly placeholder="يُحدد تلقائياً" />
             </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">العهدة الافتتاحية الثابتة (ر.س)</label>
-              <input id="setFloatAmount" type="number" step="0.01" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold text-emerald-700" />
+            <div class="form-group">
+              <label>اسم الصيدلي</label>
+              <select id="schPharmacist" class="pharm-select"></select>
+            </div>
+            <div class="form-group">
+              <label>وقت بدء الشيفت</label>
+              <input type="time" id="schStart" value="09:00" onchange="calcShiftHours()" />
+            </div>
+            <div class="form-group">
+              <label>وقت انتهاء الشيفت</label>
+              <input type="time" id="schEnd" value="22:00" onchange="calcShiftHours()" />
+            </div>
+            <div class="form-group">
+              <label>ساعات العمل</label>
+              <input type="text" id="schHours" readonly value="13 ساعة" />
+            </div>
+            <div class="form-group full">
+              <label>ملاحظات الوردية</label>
+              <input type="text" id="schNotes" placeholder="مثال: شيفت كامل / تغطية مسائية..." />
             </div>
           </div>
-          <button id="btnSaveBranchSettings" class="px-4 py-2.5 rounded-xl bg-[#0f4c3a] text-white text-xs font-bold hover:bg-emerald-800 transition">
-            حفظ إعدادات الفرع
-          </button>
-        </div>
-
-        <div class="card p-4 space-y-3">
-          <h3 class="font-bold text-sm text-[#0f4c3a] flex items-center gap-2">
-            <i data-lucide="users" class="w-4 h-4"></i>
-            الطاقم الطبي (أسماء الصيادلة بالفرع)
-          </h3>
-          <div class="flex gap-2">
-            <input id="newPharmacistName" type="text" placeholder="مثال: د. أحمد علي" class="flex-1 rounded-xl border border-slate-300 px-3 py-2" />
-            <button id="btnAddPharmacist" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 shrink-0">
-              + إضافة صيدلي
-            </button>
-          </div>
-          <div id="pharmacistList" class="flex flex-wrap gap-2 pt-1"></div>
-        </div>
-      </div>
-
-      <!-- Sub-panel B: Roster -->
-      <div id="subpanel-roster" class="space-y-4">
-        <div class="card p-4 space-y-3">
-          <h2 class="font-bold text-base text-[#0f4c3a] flex items-center gap-2">
-            <i data-lucide="calendar-clock" class="w-5 h-5"></i>
-            تسجيل دوام صيدلي جديد
-          </h2>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">التاريخ</label>
-              <input id="rosterDate" type="date" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">اليوم</label>
-              <input id="rosterDay" type="text" readonly class="w-full rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 font-semibold" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">اسم الصيدلي</label>
-              <select id="rosterPharmacist" class="w-full rounded-xl border border-slate-300 px-3 py-2"></select>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">وقت بدء الشيفت</label>
-              <input id="rosterStart" type="time" value="09:00" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">وقت انتهاء الشيفت</label>
-              <input id="rosterEnd" type="time" value="22:00" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">ساعات العمل (تلقائي)</label>
-              <input id="rosterHours" type="text" readonly class="w-full rounded-xl border border-slate-200 bg-emerald-50 text-emerald-800 font-bold px-3 py-2" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">ملاحظات</label>
-            <input id="rosterNotes" type="text" placeholder="مثال: شيفت كامل / تغطية مسائية..." class="w-full rounded-xl border border-slate-300 px-3 py-2" />
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button id="btnAddRoster" class="px-4 py-2.5 rounded-xl bg-[#0f4c3a] text-white text-xs font-bold hover:bg-emerald-800">
-              + حفظ في جدول الدوام
-            </button>
-            <button id="btnExportRosterExcel" class="px-4 py-2.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold hover:bg-emerald-100 flex items-center gap-1.5">
-              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
-              تصدير جدول الدوام Excel (.xlsx)
-            </button>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="addSchedule()">➕ إضافة للجدول</button>
+            <button class="btn btn-excel" onclick="exportScheduleExcel()">📊 تصدير الجدول Excel (.xlsx)</button>
+            <button class="btn btn-pdf" onclick="window.print()">🖨️ طباعة PDF</button>
           </div>
         </div>
 
-        <div class="card p-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="font-bold text-sm text-slate-800">سجل جدول دوام الصيادلة</h3>
-            <div class="flex flex-wrap gap-2">
-              <input id="filterRosterDate" type="date" class="rounded-lg border border-slate-300 px-2 py-1 text-xs" />
-              <select id="filterRosterPharm" class="rounded-lg border border-slate-300 px-2 py-1 text-xs"></select>
-              <button id="btnClearRosterFilter" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs">الكل</button>
-            </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📋 سجل دوام الصيادلة</div>
           </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs text-right border-collapse">
+          <div class="table-wrap">
+            <table id="scheduleTable">
               <thead>
-                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
-                  <th class="p-2.5">اليوم</th>
-                  <th class="p-2.5">التاريخ</th>
-                  <th class="p-2.5">اسم الصيدلي</th>
-                  <th class="p-2.5">من</th>
-                  <th class="p-2.5">إلى</th>
-                  <th class="p-2.5">الساعات</th>
-                  <th class="p-2.5">ملاحظات</th>
-                  <th class="p-2.5">إجراء</th>
+                <tr>
+                  <th>اليوم</th>
+                  <th>التاريخ</th>
+                  <th>اسم الصيدلي</th>
+                  <th>من</th>
+                  <th>إلى</th>
+                  <th>ساعات العمل</th>
+                  <th>الملاحظات</th>
+                  <th class="no-print">إجراء</th>
                 </tr>
               </thead>
-              <tbody id="rosterTableBody" class="divide-y divide-slate-100"></tbody>
+              <tbody id="scheduleTbody"></tbody>
             </table>
           </div>
         </div>
       </div>
+
+      <!-- Sub-view 1B: Settings & Staff -->
+      <div id="sub-settings" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🏥 بيانات الفرع والعهدة الافتتاحية</div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>اسم الصيدلية / الفرع</label>
+              <input type="text" id="setBranchName" value="صيدلية معاذ" />
+            </div>
+            <div class="form-group">
+              <label>رقم الفرع / المدينة</label>
+              <input type="text" id="setBranchCode" placeholder="مثال: فرع 01 - الرياض" />
+            </div>
+            <div class="form-group">
+              <label>العهدة الافتتاحية الثابتة (ر.س)</label>
+              <input type="number" id="setCustody" value="500" step="0.01" />
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="saveSettings()">💾 حفظ الإعدادات</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">👨‍⚕️ الطاقم الطبي (أسماء الصيادلة)</div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>إضافة اسم صيدلي جديد</label>
+              <input type="text" id="newPharmName" placeholder="مثال: د. محمود حبيب" />
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="addPharmacist()">➕ إضافة صيدلي</button>
+          </div>
+          <div class="chip-list" id="pharmList"></div>
+        </div>
+      </div>
     </section>
 
-    <!-- ==================== TAB 2: CASH COUNTER & LOG ==================== -->
-    <section id="tab-cash" class="tab-panel hidden space-y-4">
-      <div class="card p-4 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="font-bold text-base text-[#0f4c3a] flex items-center gap-2">
-            <i data-lucide="calculator" class="w-5 h-5"></i>
-            عدّاد الكاش الفوري وتوثيق الجرد
-          </h2>
-          <button id="btnResetCashCounter" class="px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold hover:bg-amber-100">
-            تصفير يدوي للعداد
-          </button>
+    <!-- ==================== PAGE 2: CASH COUNTER & LOG ==================== -->
+    <section id="page-2" class="page">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">💵 عدّاد الكاش وفئات النقد</div>
+          <span class="badge badge-blue" id="cashLiveTime">--:--</span>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">اسم الصيدلي</label>
-            <select id="cashPharmacist" class="w-full rounded-xl border border-slate-300 px-3 py-2"></select>
+        <div class="form-grid" style="margin-bottom:12px;">
+          <div class="form-group">
+            <label>الصيدلي المستلم / المسلّم</label>
+            <select id="cashPharm" class="pharm-select"></select>
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">تاريخ بدء الشيفت</label>
-            <input id="cashShiftStartDate" type="date" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          <div class="form-group">
+            <label>تاريخ بدء الشيفت</label>
+            <input type="date" id="cashStartDate" />
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">تاريخ الانصراف (يدعم ما بعد منتصف الليل)</label>
-            <input id="cashShiftEndDate" type="date" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          <div class="form-group">
+            <label>تاريخ انتهاء الشيفت (للورديات الممتدة)</label>
+            <input type="date" id="cashEndDate" />
           </div>
-        </div>
-
-        <!-- Denominations Grid -->
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
-            <label class="block text-xs font-bold text-purple-800 mb-1">فئة 500 ر.س</label>
-            <input data-denom="500" type="number" min="0" value="0" class="denom-input w-full rounded-lg border border-slate-300 px-2 py-1.5 text-center font-bold" />
-          </div>
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
-            <label class="block text-xs font-bold text-slate-700 mb-1">فئة 200 ر.س</label>
-            <input data-denom="200" type="number" min="0" value="0" class="denom-input w-full rounded-lg border border-slate-300 px-2 py-1.5 text-center font-bold" />
-          </div>
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
-            <label class="block text-xs font-bold text-rose-800 mb-1">فئة 100 ر.س</label>
-            <input data-denom="100" type="number" min="0" value="0" class="denom-input w-full rounded-lg border border-slate-300 px-2 py-1.5 text-center font-bold" />
-          </div>
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
-            <label class="block text-xs font-bold text-emerald-800 mb-1">فئة 50 ر.س</label>
-            <input data-denom="50" type="number" min="0" value="0" class="denom-input w-full rounded-lg border border-slate-300 px-2 py-1.5 text-center font-bold" />
-          </div>
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
-            <label class="block text-xs font-bold text-lime-800 mb-1">فئة 20 ر.س</label>
-            <input data-denom="20" type="number" min="0" value="0" class="denom-input w-full rounded-lg border border-slate-300 px-2 py-1.5 text-center font-bold" />
-          </div>
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
-            <label class="block text-xs font-bold text-amber-800 mb-1">فئة 10 ر.س</label>
-            <input data-denom="10" type="number" min="0" value="0" class="denom-input w-full rounded-lg border border-slate-300 px-2 py-1.5 text-center font-bold" />
-          </div>
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
-            <label class="block text-xs font-bold text-indigo-800 mb-1">فئة 5 ر.س</label>
-            <input data-denom="5" type="number" min="0" value="0" class="denom-input w-full rounded-lg border border-slate-300 px-2 py-1.5 text-center font-bold" />
-          </div>
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
-            <label class="block text-xs font-bold text-slate-700 mb-1">معدني 2 ر.س</label>
-            <input data-denom="2" type="number" min="0" value="0" class="denom-input w-full rounded-lg border border-slate-300 px-2 py-1.5 text-center font-bold" />
-          </div>
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
-            <label class="block text-xs font-bold text-slate-700 mb-1">معدني 1 ر.س</label>
-            <input data-denom="1" type="number" min="0" value="0" class="denom-input w-full rounded-lg border border-slate-300 px-2 py-1.5 text-center font-bold" />
-          </div>
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
-            <label class="block text-xs font-bold text-sky-800 mb-1">الهللات (إجمالي بالر.س)</label>
-            <input id="denomHalalas" type="number" min="0" step="0.05" value="0" placeholder="مثال: 3.75" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-center font-bold" />
+          <div class="form-group">
+            <label>مبيعات الكاش بالنظام (POS) ر.س</label>
+            <input type="number" id="cashPosExpected" placeholder="0.00" step="0.01" oninput="calcCash()" />
           </div>
         </div>
 
-        <!-- Totals Bar -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-emerald-50 border border-emerald-200 rounded-xl p-3">
-          <div>
-            <span class="text-xs text-emerald-700 block">إجمالي النقد المعدود بالدرج</span>
-            <span id="cashTotalDisplay" class="text-xl font-extrabold text-[#0f4c3a]">0.00 ر.س</span>
+        <div class="denom-grid" id="denomContainer"></div>
+
+        <div class="kpi-grid" style="margin-top:14px;">
+          <div class="kpi-box">
+            <div class="kpi-label">إجمالي النقد الفعلي بالدرج</div>
+            <div class="kpi-val" id="cashGrossTotal">0.00 ر.س</div>
           </div>
-          <div>
-            <span class="text-xs text-slate-600 block">العهدة الثابتة (تُستبعد ولا تُصفّر)</span>
-            <span id="cashFloatDisplay" class="text-lg font-bold text-slate-700">500.00 ر.س</span>
+          <div class="kpi-box">
+            <div class="kpi-label">العهدة الثابتة المستبعدة</div>
+            <div class="kpi-val" style="color:var(--info);" id="cashCustodyDeduct">500.00 ر.س</div>
           </div>
-          <div>
-            <span class="text-xs text-emerald-700 block">صافي كاش الوردية (بعد خصم العهدة)</span>
-            <span id="cashNetDisplay" class="text-xl font-extrabold text-emerald-700">0.00 ر.س</span>
+          <div class="kpi-box">
+            <div class="kpi-label">صافي كاش المبيعات (للتوريد)</div>
+            <div class="kpi-val" style="color:var(--success);" id="cashNetSales">0.00 ر.س</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">الفرق عن النظام (عجز / زيادة)</div>
+            <div class="kpi-val" id="cashLiveDiff">0.00 ر.س</div>
           </div>
         </div>
 
-        <div class="flex flex-wrap gap-2 items-center">
-          <input id="cashNotes" type="text" placeholder="ملاحظات الجرد (اختياري)" class="flex-1 min-w-[200px] rounded-xl border border-slate-300 px-3 py-2" />
-          <button id="btnSaveCashRecord" class="px-4 py-2.5 rounded-xl bg-[#0f4c3a] text-white text-xs font-bold hover:bg-emerald-800">
-            حفظ الجرد وتوثيق الوقت
-          </button>
+        <div class="form-group">
+          <label>ملاحظات الجرد</label>
+          <input type="text" id="cashNotes" placeholder="مثال: تقفيلة وردية ليلية ممتدة..." />
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="saveCashLog()">💾 حفظ في سجل الجرد</button>
+          <button class="btn btn-warning" onclick="resetCounterOnly()">🔄 تصفير العداد يدوياً (مع بقاء العهدة 500)</button>
         </div>
       </div>
 
-      <!-- Tabular Cash History Log -->
-      <div class="card p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="font-bold text-sm text-slate-800">سجل جرد الكاش (يدعم البحث بيوم البدء أو يوم الانصراف)</h3>
-          <div class="flex flex-wrap gap-2">
-            <input id="filterCashDate" type="date" class="rounded-lg border border-slate-300 px-2 py-1 text-xs" />
-            <select id="filterCashPharm" class="rounded-lg border border-slate-300 px-2 py-1 text-xs"></select>
-            <button id="btnClearCashFilter" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs">الكل</button>
-            <button id="btnExportCashExcel" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">Excel</button>
-            <button id="btnPrintCashPDF" class="px-2.5 py-1 rounded-lg bg-slate-800 text-white text-xs font-bold">PDF طباعة</button>
+      <!-- Structured Table Log with Midnight-Spanning Filter -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📑 سجل جرد الكاش (يدعم الورديات الممتدة عبر يومين)</div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="form-group">
+            <label>فلتر باليوم (تاريخ البدء أو الانصراف)</label>
+            <input type="date" id="fltCashDate" onchange="renderCashTable()" />
+          </div>
+          <div class="form-group">
+            <label>فلتر باسم الصيدلي</label>
+            <select id="fltCashPharm" onchange="renderCashTable()"></select>
+          </div>
+          <div class="form-group" style="justify-content:flex-end;">
+            <button class="btn btn-outline" onclick="clearCashFilters()">مسح الفلتر</button>
           </div>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-xs text-right border-collapse">
+
+        <div class="btn-row" style="margin-bottom:10px;">
+          <button class="btn btn-excel" onclick="exportCashExcel()">📊 تصدير السجل المفلتر Excel</button>
+          <button class="btn btn-pdf" onclick="window.print()">🖨️ طباعة تقرير PDF</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
             <thead>
-              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
-                <th class="p-2">وقت التوثيق</th>
-                <th class="p-2">الصيدلي</th>
-                <th class="p-2">بدء الشيفت</th>
-                <th class="p-2">الانصراف</th>
-                <th class="p-2">الإجمالي</th>
-                <th class="p-2">العهدة</th>
-                <th class="p-2">الصافي</th>
-                <th class="p-2">ملاحظات</th>
-                <th class="p-2">حذف</th>
+              <tr>
+                <th>وقت التوثيق التلقائي</th>
+                <th>الصيدلي</th>
+                <th>تاريخ بدء الشيفت</th>
+                <th>تاريخ الانصراف</th>
+                <th>إجمالي الدرج</th>
+                <th>العهدة</th>
+                <th>صافي الكاش</th>
+                <th>مبيعات النظام</th>
+                <th>الفرق</th>
+                <th>ملاحظات</th>
+                <th class="no-print">حذف</th>
               </tr>
             </thead>
-            <tbody id="cashTableBody" class="divide-y divide-slate-100"></tbody>
+            <tbody id="cashTbody"></tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- ==================== TAB 3: MADA & SADAD ==================== -->
-    <section id="tab-mada" class="tab-panel hidden space-y-4">
-      <div class="card p-4 space-y-3">
-        <h2 class="font-bold text-base text-[#0f4c3a] flex items-center gap-2">
-          <i data-lucide="credit-card" class="w-5 h-5"></i>
-          تسجيل عمليات الفيزا ومدى وسداد (Mada / SADAD)
-        </h2>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">1. تاريخ العملية</label>
-            <input id="madaDate" type="date" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+    <!-- ==================== PAGE 3: MADA & SADAD ==================== -->
+    <section id="page-3" class="page">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">💳 تسجيل عمليات مدى وسداد (Mada / SADAD)</div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>1. تاريخ العملية</label>
+            <input type="date" id="epayDate" />
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">2. وقت العملية</label>
-            <input id="madaTime" type="time" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          <div class="form-group">
+            <label>2. وقت العملية</label>
+            <input type="time" id="epayTime" />
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">3. نوع العملية</label>
-            <select id="madaType" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold">
-              <option value="Mada">مدى / فيزا (Mada / Visa)</option>
+          <div class="form-group">
+            <label>3. نوع العملية</label>
+            <select id="epayType" onchange="toggleEpayFields()">
+              <option value="Mada">مدى (Mada)</option>
               <option value="SADAD">سداد (SADAD)</option>
             </select>
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">4. المبلغ (SAR)</label>
-            <input id="madaAmount" type="number" step="0.01" min="0" placeholder="0.00" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold text-emerald-700" />
+          <div class="form-group">
+            <label>4. المبلغ (SAR)</label>
+            <input type="number" id="epayAmount" step="0.01" placeholder="0.00" />
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">5. رقم العملية / المرجع</label>
-            <input id="madaRef" type="text" placeholder="RRN / Ref" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          <div class="form-group">
+            <label>5. رقم العملية / المرجع (RRN)</label>
+            <input type="text" id="epayRef" placeholder="رقم المرجع" />
           </div>
-          <div id="wrapMadaAuth">
-            <label class="block text-xs font-semibold text-slate-600 mb-1">6. رقم التفويض (لمدى)</label>
-            <input id="madaAuth" type="text" placeholder="Auth Code" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          <div class="form-group mada-only">
+            <label>6. رقم التفويض (لمدى)</label>
+            <input type="text" id="epayAuth" placeholder="Auth Code" />
           </div>
-          <div id="wrapSadadBill" class="hidden">
-            <label class="block text-xs font-semibold text-slate-600 mb-1">7. رقم فاتورة سداد</label>
-            <input id="sadadBillNo" type="text" placeholder="رقم الفاتورة" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          <div class="form-group sadad-only" style="display:none;">
+            <label>7. رقم فاتورة سداد</label>
+            <input type="text" id="epaySadadBill" placeholder="رقم الفاتورة" />
           </div>
-          <div id="wrapSadadBiller" class="hidden">
-            <label class="block text-xs font-semibold text-slate-600 mb-1">8. رمز المفوتر (لسداد)</label>
-            <input id="sadadBillerCode" type="text" placeholder="Biller Code" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          <div class="form-group sadad-only" style="display:none;">
+            <label>8. رمز المفوتر (لسداد)</label>
+            <input type="text" id="epayBillerCode" placeholder="Biller Code" />
           </div>
-          <div id="wrapMadaLast4">
-            <label class="block text-xs font-semibold text-slate-600 mb-1">9. آخر 4 أرقام من البطاقة (لمدى)</label>
-            <input id="madaLast4" type="text" maxlength="4" placeholder="1234" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          <div class="form-group mada-only">
+            <label>9. آخر 4 أرقام من البطاقة (لمدى)</label>
+            <input type="text" id="epayCard4" maxlength="4" placeholder="1234" />
           </div>
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-600 mb-1">10. الملاحظات</label>
-            <input id="madaNotes" type="text" placeholder="أي ملاحظات أو رقم فاتورة الصيدلية" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          <div class="form-group">
+            <label>الصيدلي</label>
+            <select id="epayPharm" class="pharm-select"></select>
+          </div>
+          <div class="form-group full">
+            <label>10. الملاحظات</label>
+            <input type="text" id="epayNotes" placeholder="أي ملاحظات إضافية..." />
           </div>
         </div>
-        <button id="btnAddMada" class="px-4 py-2.5 rounded-xl bg-[#0f4c3a] text-white text-xs font-bold hover:bg-emerald-800">
-          + تسجيل العملية (بتوثيق الوقت الفعلي)
-        </button>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="addEpay()">➕ حفظ العملية</button>
+        </div>
       </div>
 
-      <!-- Mada Log & Audit -->
-      <div class="card p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="font-bold text-sm text-slate-800">سجل مدى وسداد والتدقيق اليدوي مع الإيصالات</h3>
-            <p class="text-xs text-slate-500">إجمالي المفلتر: <span id="madaFilteredSum" class="font-bold text-emerald-700">0.00 ر.س</span> | مطابق: <span id="madaAuditedCount" class="font-bold text-blue-700">0</span></p>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🧾 سجل مدى وسداد (مع التدقيق اليدوي للإيصالات)</div>
+        </div>
+        <div class="filter-bar">
+          <div class="form-group">
+            <label>فلتر بالتاريخ</label>
+            <input type="date" id="fltEpayDate" onchange="renderEpayTable()" />
           </div>
-          <div class="flex flex-wrap gap-2">
-            <input id="filterMadaDate" type="date" class="rounded-lg border border-slate-300 px-2 py-1 text-xs" />
-            <select id="filterMadaType" class="rounded-lg border border-slate-300 px-2 py-1 text-xs">
-              <option value="">كل الأنواع</option>
-              <option value="Mada">Mada</option>
-              <option value="SADAD">SADAD</option>
+          <div class="form-group">
+            <label>نوع العملية</label>
+            <select id="fltEpayType" onchange="renderEpayTable()">
+              <option value="">الكل (مدى + سداد)</option>
+              <option value="Mada">مدى (Mada)</option>
+              <option value="SADAD">سداد (SADAD)</option>
             </select>
-            <select id="filterMadaAudit" class="rounded-lg border border-slate-300 px-2 py-1 text-xs">
-              <option value="">كل حالات التدقيق</option>
-              <option value="audited">تمت المطابقة</option>
-              <option value="pending">قيد المراجعة</option>
+          </div>
+          <div class="form-group">
+            <label>حالة التدقيق اليدوي</label>
+            <select id="fltEpayAudit" onchange="renderEpayTable()">
+              <option value="">الكل</option>
+              <option value="verified">✅ مطابق للإيصال</option>
+              <option value="pending">⏳ بانتظار التدقيق</option>
+              <option value="mismatch">⚠️ يوجد فرق</option>
             </select>
-            <button id="btnClearMadaFilter" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs">الكل</button>
-            <button id="btnExportMadaExcel" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">Excel</button>
-            <button id="btnPrintMadaPDF" class="px-2.5 py-1 rounded-lg bg-slate-800 text-white text-xs font-bold">PDF طباعة</button>
+          </div>
+          <div class="form-group">
+            <label>بحث برقم المرجع / التفويض</label>
+            <input type="text" id="fltEpaySearch" placeholder="بحث..." oninput="renderEpayTable()" />
           </div>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-xs text-right border-collapse">
+
+        <div class="btn-row" style="margin-bottom:10px;">
+          <button class="btn btn-excel" onclick="exportEpayExcel()">📊 تصدير Excel</button>
+          <button class="btn btn-pdf" onclick="window.print()">🖨️ طباعة PDF</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
             <thead>
-              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
-                <th class="p-2">التاريخ والوقت</th>
-                <th class="p-2">الإدخال الفعلي</th>
-                <th class="p-2">النوع</th>
-                <th class="p-2">المبلغ</th>
-                <th class="p-2">المرجع / التفويض</th>
-                <th class="p-2">بطاقة / سداد</th>
-                <th class="p-2">الملاحظات</th>
-                <th class="p-2">تدقيق الإيصال</th>
-                <th class="p-2">حذف</th>
+              <tr>
+                <th>وقت الإدخال الفعلي</th>
+                <th>تاريخ/وقت العملية</th>
+                <th>النوع</th>
+                <th>المبلغ (SAR)</th>
+                <th>المرجع</th>
+                <th>تفويض / بطاقة</th>
+                <th>فاتورة / مفوتر سداد</th>
+                <th>الصيدلي</th>
+                <th>التدقيق اليدوي</th>
+                <th>ملاحظات</th>
+                <th class="no-print">حذف</th>
               </tr>
             </thead>
-            <tbody id="madaTableBody" class="divide-y divide-slate-100"></tbody>
+            <tbody id="epayTbody"></tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- ==================== TAB 4: RETURNS ==================== -->
-    <section id="tab-returns" class="tab-panel hidden space-y-4">
-      <div class="card p-4 space-y-3">
-        <h2 class="font-bold text-base text-[#0f4c3a] flex items-center gap-2">
-          <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
-          تسجيل فاتورة مرتجع (ZATCA Credit Note)
-        </h2>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">1. تاريخ المرتجع</label>
-            <input id="retDate" type="date" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+    <!-- ==================== PAGE 4: RETURNS ==================== -->
+    <section id="page-4" class="page">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">↩️ تسجيل مرتجعات العملاء</div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>1. تاريخ المرتجع</label>
+            <input type="date" id="retDate" />
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">2. وقت العملية</label>
-            <input id="retTime" type="time" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          <div class="form-group">
+            <label>2. وقت العملية</label>
+            <input type="time" id="retTime" />
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">3. رقم فاتورة المرتجع</label>
-            <input id="retInvNo" type="text" placeholder="CN-10045" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          <div class="form-group">
+            <label>3. رقم فاتورة المرتجع</label>
+            <input type="text" id="retInvNo" placeholder="RET-001" />
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">4. رقم الفاتورة الأصلية</label>
-            <input id="retOrigInvNo" type="text" placeholder="INV-9821" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          <div class="form-group">
+            <label>4. رقم الفاتورة الأصلية</label>
+            <input type="text" id="retOrigInvNo" placeholder="INV-100" />
           </div>
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-600 mb-1">5. تفاصيل المرتجع وكميته</label>
-            <input id="retDetails" type="text" placeholder="مثال: غسول لاروش إيفاكلار × 1 علبة" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          <div class="form-group full">
+            <label>5. تفاصيل المرتجع وكميته</label>
+            <input type="text" id="retDetails" placeholder="مثال: بنادول إكسترا - عدد 2 علبة" />
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">6. إجمالي قيمة المرتجع (ر.س)</label>
-            <input id="retAmount" type="number" step="0.01" min="0" placeholder="0.00" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold text-rose-700" />
+          <div class="form-group">
+            <label>6. إجمالي قيمة المرتجع (ر.س)</label>
+            <input type="number" id="retVal" step="0.01" placeholder="0.00" oninput="calcReturnRem()" />
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">7. إجمالي قيمة الفاتورة الأصلية (ر.س)</label>
-            <input id="retOrigAmount" type="number" step="0.01" min="0" placeholder="0.00" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          <div class="form-group">
+            <label>7. إجمالي قيمة الفاتورة الأصلية (ر.س)</label>
+            <input type="number" id="retOrigVal" step="0.01" placeholder="0.00" oninput="calcReturnRem()" />
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">8. الباقي من الفاتورة (تلقائي)</label>
-            <input id="retRemaining" type="text" readonly class="w-full rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 font-bold text-slate-700" />
+          <div class="form-group">
+            <label>8. الباقي من الفاتورة (تلقائي)</label>
+            <input type="text" id="retRemaining" readonly value="0.00" />
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">9. طريقة رد المبلغ</label>
-            <select id="retMethod" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold">
+          <div class="form-group">
+            <label>9. طريقة رد المبلغ</label>
+            <select id="retMethod">
               <option value="نقدي">نقدي (من الخزينة)</option>
-              <option value="مدى">مدى (استرداد للبطاقة)</option>
+              <option value="مدى">مدى (استرجاع شبكة)</option>
             </select>
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">10. رقم العملية / المرجع الإلكتروني</label>
-            <input id="retElecRef" type="text" placeholder="إن وجد" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          <div class="form-group">
+            <label>10. رقم العملية / المرجع الإلكتروني (إن وجد)</label>
+            <input type="text" id="retRef" placeholder="اختياري لمدى" />
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">11. سبب المرتجع</label>
-            <input id="retReason" type="text" placeholder="تبديل صنف / خطأ صرف / غير مفتوح" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          <div class="form-group">
+            <label>11. سبب المرتجع</label>
+            <input type="text" id="retReason" placeholder="مثال: تغيير وصفة / خطأ صرف" />
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">12. اسم أو رقم الكاشير</label>
-            <select id="retCashier" class="w-full rounded-xl border border-slate-300 px-3 py-2"></select>
-          </div>
-        </div>
-        <button id="btnAddReturn" class="px-4 py-2.5 rounded-xl bg-[#0f4c3a] text-white text-xs font-bold hover:bg-emerald-800">
-          + حفظ المرتجع
-        </button>
-      </div>
-
-      <!-- Returns Table -->
-      <div class="card p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="font-bold text-sm text-slate-800">سجل المرتجعات</h3>
-            <p class="text-xs text-slate-500">إجمالي المرتجع: <span id="retFilteredSum" class="font-bold text-rose-700">0.00 ر.س</span></p>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <input id="filterRetDate" type="date" class="rounded-lg border border-slate-300 px-2 py-1 text-xs" />
-            <select id="filterRetMethod" class="rounded-lg border border-slate-300 px-2 py-1 text-xs">
-              <option value="">كل طرق الرد</option>
-              <option value="نقدي">نقدي</option>
-              <option value="مدى">مدى</option>
-            </select>
-            <select id="filterRetCashier" class="rounded-lg border border-slate-300 px-2 py-1 text-xs"></select>
-            <button id="btnClearRetFilter" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs">الكل</button>
-            <button id="btnExportRetExcel" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">Excel</button>
-            <button id="btnPrintRetPDF" class="px-2.5 py-1 rounded-lg bg-slate-800 text-white text-xs font-bold">PDF طباعة</button>
+          <div class="form-group">
+            <label>12. اسم أو رقم الكاشير</label>
+            <select id="retCashier" class="pharm-select"></select>
           </div>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-xs text-right border-collapse">
-            <thead>
-              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
-                <th class="p-2">التاريخ/الوقت</th>
-                <th class="p-2">فاتورة المرتجع/الأصل</th>
-                <th class="p-2">التفاصيل</th>
-                <th class="p-2">المرتجع</th>
-                <th class="p-2">الأصلية</th>
-                <th class="p-2">الباقي</th>
-                <th class="p-2">الرد</th>
-                <th class="p-2">السبب</th>
-                <th class="p-2">الكاشير</th>
-                <th class="p-2">حذف</th>
-              </tr>
-            </thead>
-            <tbody id="retTableBody" class="divide-y divide-slate-100"></tbody>
-          </table>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="addReturn()">➕ حفظ المرتجع</button>
         </div>
       </div>
-    </section>
 
-    <!-- ==================== TAB 5: INSURANCE CONTRACTS ==================== -->
-    <section id="tab-insurance" class="tab-panel hidden space-y-4">
-      <div class="card p-4 space-y-3">
-        <h2 class="font-bold text-base text-[#0f4c3a] flex items-center gap-2">
-          <i data-lucide="shield-check" class="w-5 h-5"></i>
-          تسجيل فواتير التعاقدات التأمينية (NPHIES)
-        </h2>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">1. تاريخ الفاتورة</label>
-            <input id="insDate" type="date" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📋 سجل المرتجعات</div>
+        </div>
+        <div class="filter-bar">
+          <div class="form-group">
+            <label>فلتر بالتاريخ</label>
+            <input type="date" id="fltRetDate" onchange="renderReturnsTable()" />
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">2. رقم فاتورة التعاقد</label>
-            <input id="insInvNo" type="text" placeholder="INS-4420" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">3. اسم جهة التعاقد</label>
-            <select id="insCompany" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold">
-              <option value="بوبا العربية (Bupa)">بوبا العربية (Bupa)</option>
-              <option value="التعاونية (Tawuniya)">التعاونية (Tawuniya)</option>
-              <option value="ميدغلف (Medgulf)">ميدغلف (Medgulf)</option>
-              <option value="ملاذ للتأمين">ملاذ للتأمين</option>
-              <option value="بروج للتأمين">بروج للتأمين</option>
-              <option value="تعاقد شركة / جهة أخرى">تعاقد شركة / جهة أخرى</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">4. رقم العضوية / بطاقة المستفيد</label>
-            <input id="insMemberId" type="text" placeholder="رقم البطاقة" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">5. اسم المستفيد</label>
-            <input id="insPatientName" type="text" placeholder="الاسم الكامل" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">6. إجمالي قيمة الفاتورة (ر.س)</label>
-            <input id="insTotal" type="number" step="0.01" min="0" placeholder="0.00" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">7. التغطية التعاقدية / الخصم (ر.س)</label>
-            <input id="insCoverage" type="number" step="0.01" min="0" placeholder="0.00" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">8. المدفوع من العميل — التحمل (تلقائي)</label>
-            <input id="insCopay" type="number" step="0.01" min="0" placeholder="0.00" class="w-full rounded-xl border border-slate-300 bg-emerald-50 px-3 py-2 font-bold text-emerald-800" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">9. طريقة دفع التحمل</label>
-            <select id="insMethod" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold">
+          <div class="form-group">
+            <label>طريقة الرد</label>
+            <select id="fltRetMethod" onchange="renderReturnsTable()">
+              <option value="">الكل</option>
               <option value="نقدي">نقدي</option>
               <option value="مدى">مدى</option>
             </select>
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">10. رقم العملية الإلكترونية إن وجد</label>
-            <input id="insElecRef" type="text" placeholder="إن وجد" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">11. رقم / اسم الكاشير</label>
-            <select id="insCashier" class="w-full rounded-xl border border-slate-300 px-3 py-2"></select>
+          <div class="form-group">
+            <label>بحث برقم الفاتورة / الصنف</label>
+            <input type="text" id="fltRetSearch" placeholder="بحث..." oninput="renderReturnsTable()" />
           </div>
         </div>
-        <button id="btnAddIns" class="px-4 py-2.5 rounded-xl bg-[#0f4c3a] text-white text-xs font-bold hover:bg-emerald-800">
-          + حفظ فاتورة التعاقد
-        </button>
-      </div>
-
-      <!-- Insurance Log -->
-      <div class="card p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="font-bold text-sm text-slate-800">سجل التعاقدات التأمينية</h3>
-            <p class="text-xs text-slate-500">إجمالي التحمل المفلتر: <span id="insFilteredCopay" class="font-bold text-emerald-700">0.00 ر.س</span> | التغطية: <span id="insFilteredCov" class="font-bold text-blue-700">0.00 ر.س</span></p>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <input id="filterInsDate" type="date" class="rounded-lg border border-slate-300 px-2 py-1 text-xs" />
-            <input id="filterInsCompany" type="text" placeholder="بحث بالجهة..." class="rounded-lg border border-slate-300 px-2 py-1 text-xs w-28" />
-            <select id="filterInsCashier" class="rounded-lg border border-slate-300 px-2 py-1 text-xs"></select>
-            <button id="btnClearInsFilter" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs">الكل</button>
-            <button id="btnExportInsExcel" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">Excel</button>
-            <button id="btnPrintInsPDF" class="px-2.5 py-1 rounded-lg bg-slate-800 text-white text-xs font-bold">PDF طباعة</button>
-          </div>
+        <div class="btn-row" style="margin-bottom:10px;">
+          <button class="btn btn-excel" onclick="exportReturnsExcel()">📊 تصدير Excel</button>
+          <button class="btn btn-pdf" onclick="window.print()">🖨️ طباعة PDF</button>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-xs text-right border-collapse">
+        <div class="table-wrap">
+          <table>
             <thead>
-              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
-                <th class="p-2">التاريخ</th>
-                <th class="p-2">الفاتورة</th>
-                <th class="p-2">الجهة</th>
-                <th class="p-2">المستفيد / العضوية</th>
-                <th class="p-2">الإجمالي</th>
-                <th class="p-2">التغطية</th>
-                <th class="p-2">التحمل</th>
-                <th class="p-2">الدفع</th>
-                <th class="p-2">الكاشير</th>
-                <th class="p-2">حذف</th>
+              <tr>
+                <th>التاريخ والوقت</th>
+                <th>فاتورة المرتجع</th>
+                <th>الفاتورة الأصلية</th>
+                <th>التفاصيل والكمية</th>
+                <th>قيمة المرتجع</th>
+                <th>قيمة الأصلية</th>
+                <th>الباقي</th>
+                <th>طريقة الرد</th>
+                <th>المرجع</th>
+                <th>السبب</th>
+                <th>الكاشير</th>
+                <th class="no-print">حذف</th>
               </tr>
             </thead>
-            <tbody id="insTableBody" class="divide-y divide-slate-100"></tbody>
+            <tbody id="retTbody"></tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- ==================== TAB 6: DASHBOARD & RECONCILIATION ==================== -->
-    <section id="tab-dashboard" class="tab-panel hidden space-y-4">
-      <!-- Shift Selection & System Cash Input -->
-      <div class="card p-4 space-y-3">
-        <h2 class="font-bold text-base text-[#0f4c3a] flex items-center gap-2">
-          <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
-          الداشبورد والتقفيلة الشاملة للوردية
-        </h2>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">اختيار الصيدلي</label>
-            <select id="dashPharmacist" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold"></select>
+    <!-- ==================== PAGE 5: INSURANCE CONTRACTS ==================== -->
+    <section id="page-5" class="page">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🏥 تسجيل التعاقدات التأمينية</div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>1. تاريخ الفاتورة</label>
+            <input type="date" id="insDate" />
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">تاريخ الشيفت (يومي / ممتد)</label>
-            <input id="dashDate" type="date" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          <div class="form-group">
+            <label>2. رقم فاتورة التعاقد</label>
+            <input type="text" id="insInvNo" placeholder="INS-2026-01" />
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">تقفيلة الكاش المطلوبة من السيستم (ر.س)</label>
-            <input id="dashSystemCash" type="number" step="0.01" min="0" placeholder="أدخل رقم مبيعات الكاش في النظام" class="w-full rounded-xl border border-slate-300 bg-amber-50 px-3 py-2 font-bold text-amber-900" />
+          <div class="form-group">
+            <label>3. اسم جهة التعاقد</label>
+            <input type="text" id="insCompany" list="insCompaniesList" placeholder="بوبا، التعاونية، ميدغلف..." />
+            <datalist id="insCompaniesList">
+              <option value="بوبا العربية (Bupa)">
+              <option value="التعاونية (Tawuniya)">
+              <option value="ميدغلف (Medgulf)">
+              <option value="تكافل الراجحي">
+              <option value="ملاذ للتأمين">
+              <option value="ولاء للتأمين">
+            </datalist>
           </div>
+          <div class="form-group">
+            <label>4. رقم العضوية / بطاقة المستفيد</label>
+            <input type="text" id="insMemberId" placeholder="رقم البطاقة" />
+          </div>
+          <div class="form-group">
+            <label>5. اسم المستفيد</label>
+            <input type="text" id="insPatient" placeholder="اسم المريض" />
+          </div>
+          <div class="form-group">
+            <label>6. إجمالي قيمة الفاتورة (ر.س)</label>
+            <input type="number" id="insTotal" step="0.01" placeholder="0.00" oninput="calcInsuranceCopay()" />
+          </div>
+          <div class="form-group">
+            <label>7. قيمة الخصم أو التغطية التعاقدية</label>
+            <input type="number" id="insCoverage" step="0.01" placeholder="0.00" oninput="calcInsuranceCopay()" />
+          </div>
+          <div class="form-group">
+            <label>8. المبلغ المدفوع من العميل (التحمل)</label>
+            <input type="number" id="insCopay" step="0.01" placeholder="0.00" />
+          </div>
+          <div class="form-group">
+            <label>9. طريقة دفع التحمل</label>
+            <select id="insPayMethod">
+              <option value="نقدي">نقدي</option>
+              <option value="مدى">مدى</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>10. رقم العملية الإلكترونية (إن وجد)</label>
+            <input type="text" id="insEpayRef" placeholder="اختياري لمدى" />
+          </div>
+          <div class="form-group">
+            <label>11. رقم / اسم الكاشير</label>
+            <select id="insCashier" class="pharm-select"></select>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="addInsurance()">➕ حفظ فاتورة التعاقد</button>
         </div>
       </div>
 
-      <!-- Summary KPI Cards -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div class="card p-3.5 border-r-4 border-r-emerald-600">
-          <span class="text-[11px] text-slate-500 block">صافي كاش عدّاد التقفيلة</span>
-          <span id="dashCountedNetCash" class="text-lg font-extrabold text-[#0f4c3a]">0.00 ر.س</span>
-          <span class="text-[10px] text-slate-400 block">بعد استبعاد عهدة <span id="dashFloatNote">500</span> ر.س</span>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📑 سجل التعاقدات التأمينية</div>
         </div>
-        <div class="card p-3.5 border-r-4 border-r-blue-600">
-          <span class="text-[11px] text-slate-500 block">إجمالي مدى / سداد</span>
-          <span id="dashMadaTotal" class="text-lg font-extrabold text-blue-800">0.00 ر.س</span>
-          <span id="dashMadaBreakdown" class="text-[10px] text-slate-400 block">مدى: 0 | سداد: 0</span>
-        </div>
-        <div class="card p-3.5 border-r-4 border-r-rose-600">
-          <span class="text-[11px] text-slate-500 block">إجمالي المرتجعات</span>
-          <span id="dashRetTotal" class="text-lg font-extrabold text-rose-700">0.00 ر.س</span>
-          <span id="dashRetBreakdown" class="text-[10px] text-slate-400 block">نقدي: 0 | مدى: 0</span>
-        </div>
-        <div class="card p-3.5 border-r-4 border-r-purple-600">
-          <span class="text-[11px] text-slate-500 block">تحمل التعاقدات التأمينية</span>
-          <span id="dashInsCopayTotal" class="text-lg font-extrabold text-purple-800">0.00 ر.س</span>
-          <span id="dashInsBreakdown" class="text-[10px] text-slate-400 block">نقدي: 0 | مدى: 0</span>
-        </div>
-      </div>
-
-      <!-- Variance Diagnostic Box -->
-      <div id="dashDiagnosticBox" class="card p-4 space-y-2 border-2 border-slate-200">
-        <div class="flex items-center justify-between flex-wrap gap-2">
-          <h3 class="font-bold text-sm flex items-center gap-2">
-            <i data-lucide="search-check" class="w-4 h-4"></i>
-            تشخيص الفروقات وقيم التعجيز ومصدره
-          </h3>
-          <span id="dashMatchBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">في انتظار إدخال رقم السيستم</span>
-        </div>
-        <div id="dashVarianceDetails" class="text-xs text-slate-700 space-y-1.5 leading-relaxed"></div>
-      </div>
-
-      <!-- Reset Rules & Shift Closure Action -->
-      <div class="card p-4 space-y-3 bg-slate-50">
-        <h3 class="font-bold text-sm text-[#0f4c3a] flex items-center gap-2">
-          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-          قواعد التصفير (امتى الـ Reset؟) وتسليم الوردية
-        </h3>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-          <div class="bg-white p-3 rounded-xl border border-slate-200">
-            <p class="font-bold text-emerald-800 mb-1">1. العهدة الثابتة (500 ر.س)</p>
-            <p class="text-slate-600">تبقى ثابتة بالدرج دائماً <strong>بدون تصفير</strong>، ويُخصم مبلغها تلقائياً من إجمالي الجرد لحساب صافي المبيعات.</p>
+        <div class="filter-bar">
+          <div class="form-group">
+            <label>فلتر بالتاريخ</label>
+            <input type="date" id="fltInsDate" onchange="renderInsTable()" />
           </div>
-          <div class="bg-white p-3 rounded-xl border border-slate-200">
-            <p class="font-bold text-blue-800 mb-1">2. التصفير الدوري عند تسليم الوردية</p>
-            <p class="text-slate-600">بعد مطابقة التقفيلة، اضغط زر "إغلاق وتصفير الوردية" لحفظ التقرير في الأرشيف وتصفير العدّاد للزميل المستلم.</p>
+          <div class="form-group">
+            <label>طريقة الدفع</label>
+            <select id="fltInsMethod" onchange="renderInsTable()">
+              <option value="">الكل</option>
+              <option value="نقدي">نقدي</option>
+              <option value="مدى">مدى</option>
+            </select>
           </div>
-          <div class="bg-white p-3 rounded-xl border border-slate-200">
-            <p class="font-bold text-amber-800 mb-1">3. التصفير اليدوي للعداد</p>
-            <p class="text-slate-600">يُستخدم من صفحة عدّاد الكاش لإعادة عدّ الفئات من الصفر دون المساس بسجلات الأرشيف المحفوظة.</p>
+          <div class="form-group">
+            <label>بحث بالجهة / المستفيد / الفاتورة</label>
+            <input type="text" id="fltInsSearch" placeholder="بحث..." oninput="renderInsTable()" />
           </div>
         </div>
-        <div class="flex flex-wrap gap-2 pt-1">
-          <button id="btnCloseShiftReset" class="px-4 py-2.5 rounded-xl bg-[#0f4c3a] text-white text-xs font-bold hover:bg-emerald-800">
-            اعتماد التقفيلة وتصفير العداد لتسليم الوردية
-          </button>
-          <button id="btnPrintFullDashboard" class="px-4 py-2.5 rounded-xl bg-slate-800 text-white text-xs font-bold hover:bg-slate-900">
-            طباعة تقرير التقفيلة الشامل PDF
-          </button>
+        <div class="btn-row" style="margin-bottom:10px;">
+          <button class="btn btn-excel" onclick="exportInsExcel()">📊 تصدير Excel</button>
+          <button class="btn btn-pdf" onclick="window.print()">🖨️ طباعة PDF</button>
         </div>
-      </div>
-
-      <!-- Closed Shifts Archive -->
-      <div class="card p-4 space-y-3">
-        <h3 class="font-bold text-sm text-slate-800">أرشيف التقفيلات المعتمدة</h3>
-        <div class="overflow-x-auto">
-          <table class="w-full text-xs text-right border-collapse">
+        <div class="table-wrap">
+          <table>
             <thead>
-              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
-                <th class="p-2">التاريخ</th>
-                <th class="p-2">الصيدلي</th>
-                <th class="p-2">صافي العدّاد</th>
-                <th class="p-2">السيستم</th>
-                <th class="p-2">الفرق</th>
-                <th class="p-2">مدى/سداد</th>
-                <th class="p-2">مرتجع نقدي</th>
-                <th class="p-2">تحمل نقدي</th>
-                <th class="p-2">التشخيص</th>
+              <tr>
+                <th>التاريخ</th>
+                <th>فاتورة التعاقد</th>
+                <th>جهة التعاقد</th>
+                <th>رقم العضوية</th>
+                <th>المستفيد</th>
+                <th>إجمالي الفاتورة</th>
+                <th>التغطية</th>
+                <th>التحمل</th>
+                <th>طريقة الدفع</th>
+                <th>رقم العملية</th>
+                <th>الكاشير</th>
+                <th class="no-print">حذف</th>
               </tr>
             </thead>
-            <tbody id="closureTableBody" class="divide-y divide-slate-100"></tbody>
+            <tbody id="insTbody"></tbody>
           </table>
         </div>
       </div>
     </section>
+
+    <!-- ==================== PAGE 6: DASHBOARD & DEFICIT DIAGNOSIS ==================== -->
+    <section id="page-6" class="page">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📊 الداشبورد والتقفيلة الشاملة وتشخيص العجز</div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>اختر الصيدلي</label>
+            <select id="dashPharm" class="pharm-select" onchange="runDashboard()"></select>
+          </div>
+          <div class="form-group">
+            <label>تاريخ الشيفت (يُطابق بدء أو انتهاء الوردية)</label>
+            <input type="date" id="dashDate" onchange="runDashboard()" />
+          </div>
+          <div class="form-group">
+            <label>إجمالي مبيعات الكاش بالنظام (POS) ر.س</label>
+            <input type="number" id="dashPosCash" step="0.01" placeholder="أدخل رقم النظام أو سيُسحب من الجرد" oninput="runDashboard()" />
+          </div>
+        </div>
+
+        <!-- KPIs -->
+        <div class="kpi-grid" style="margin-top:14px;">
+          <div class="kpi-box">
+            <div class="kpi-label">صافي تقفيلة الكاش (بعد خصم العهدة)</div>
+            <div class="kpi-val" id="dNetCash">0.00 ر.س</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">مبيعات الكاش بالنظام (POS)</div>
+            <div class="kpi-val" id="dPosCash">0.00 ر.س</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">حالة المطابقة والفرق</div>
+            <div class="kpi-val" id="dDiffVal">0.00 ر.س</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">إجمالي الشبكة (مدى + سداد)</div>
+            <div class="kpi-val" style="color:var(--info);" id="dEpayTotal">0.00 ر.س</div>
+          </div>
+        </div>
+
+        <!-- Smart Deficit Diagnosis Box -->
+        <div id="diagnosisContainer"></div>
+      </div>
+
+      <!-- Dedicated Breakdown Sections -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🔍 تفصيل بنود الوردية (المرتجعات، التأمين، مدى وسداد)</div>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div class="kpi-label">إجمالي المرتجعات (نقدي + مدى)</div>
+            <div class="kpi-val" id="dRetAll">0.00 ر.س</div>
+            <div style="font-size:0.75rem; color:var(--danger); font-weight:700;">منها مرتجع نقدي من الخزينة: <span id="dRetCash">0.00</span> ر.س</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">تحملات التعاقدات التأمينية</div>
+            <div class="kpi-val" id="dInsAll">0.00 ر.س</div>
+            <div style="font-size:0.75rem; color:var(--primary); font-weight:700;">منها تحمل نقدي: <span id="dInsCash">0.00</span> ر.س</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">تفصيل مدى وسداد</div>
+            <div class="kpi-val" id="dMadaOnly">مدى: 0.00</div>
+            <div style="font-size:0.75rem; color:var(--muted); font-weight:700;">سداد: <span id="dSadadOnly">0.00</span> ر.س</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reset Rules Card -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🔄 قواعد ومواعيد التصفير (امتى الـ Reset؟)</div>
+        </div>
+        <ul style="padding-right:18px; font-size:0.85rem; line-height:1.8; color:#334155;">
+          <li><strong>1. العهدة الافتتاحية (<span id="ruleCustody">500</span> ر.س) ثابتة بدون تصفير:</strong> تظل في الدرج بصفة دائمة ولا تُصفّر أو تُسحب عند تسليم الوردية، ويقوم التطبيق بخصمها تلقائياً من إجمالي الجرد لاستخراج صافي المبيعات.</li>
+          <li><strong>2. التصفير الدوري عند تسليم الوردية (End-of-Shift Reset):</strong> يتم بعد حفظ سجل الجرد واعتماد التقفيلة في الداشبورد؛ حيث يُصفّر عداد الفئات لبدء الوردية التالية مع بقاء السجلات التاريخية محفوظة في الجداول.</li>
+          <li><strong>3. التصفير اليدوي للعداد (Manual Counter Reset):</strong> يُستخدم أثناء الجرد في حال الرغبة بإعادة عد الفئات من الصفر دون المساس بالسجلات المحفوظة أو قيمة العهدة الثابتة.</li>
+        </ul>
+        <div class="btn-row">
+          <button class="btn btn-danger" onclick="endOfShiftReset()">✅ اعتماد التقفيلة وتصفير عداد الوردية الحالية</button>
+          <button class="btn btn-pdf" onclick="window.print()">🖨️ طباعة التقرير الشامل PDF</button>
+        </div>
+      </div>
+    </section>
+
   </main>
 
-  <!-- Hidden Printable Report Area -->
-  <div id="printArea" class="hidden"></div>
-
-  <!-- In-page Toast Notification -->
-  <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold shadow-lg"></div>
-
-  <!-- In-page Confirmation Modal (Replaces native confirm/alert) -->
-  <div id="modalOverlay" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4 no-print">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-xl">
-      <h3 id="modalTitle" class="font-bold text-base text-slate-800">تأكيد الإجراء</h3>
-      <p id="modalMsg" class="text-xs text-slate-600 leading-relaxed"></p>
-      <div class="flex justify-end gap-2">
-        <button id="modalCancel" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">إلغاء</button>
-        <button id="modalConfirm" class="px-4 py-2 rounded-xl bg-[#0f4c3a] text-white text-xs font-bold">تأكيد</button>
-      </div>
-    </div>
-  </div>
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav no-print">
+    <button class="nav-btn active" onclick="goPage(1, this)">
+      <span class="ico">📅</span>
+      <span>الدوام/الفرع</span>
+    </button>
+    <button class="nav-btn" onclick="goPage(2, this)">
+      <span class="ico">💵</span>
+      <span>عدّاد الكاش</span>
+    </button>
+    <button class="nav-btn" onclick="goPage(3, this)">
+      <span class="ico">💳</span>
+      <span>مدى/سداد</span>
+    </button>
+    <button class="nav-btn" onclick="goPage(4, this)">
+      <span class="ico">↩️</span>
+      <span>المرتجعات</span>
+    </button>
+    <button class="nav-btn" onclick="goPage(5, this)">
+      <span class="ico">🏥</span>
+      <span>التعاقدات</span>
+    </button>
+    <button class="nav-btn" onclick="goPage(6, this)">
+      <span class="ico">📊</span>
+      <span>التقفيلة</span>
+    </button>
+  </nav>
 
   <script>
     // ==================== STATE & STORAGE ====================
-    const STORAGE_KEY = 'ksa_pharmacy_shift_app_v1';
-    const AR_DAYS = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+    const STORAGE_KEY = 'muath_pharmacy_pos_v1';
+    const DENOMS = [
+      { label: '500 ر.س', val: 500 },
+      { label: '200 ر.س', val: 200 },
+      { label: '100 ر.س', val: 100 },
+      { label: '50 ر.س', val: 50 },
+      { label: '20 ر.س', val: 20 },
+      { label: '10 ر.س', val: 10 },
+      { label: '5 ر.س', val: 5 },
+      { label: '2 ر.س (معدني)', val: 2 },
+      { label: '1 ر.س (معدني)', val: 1 },
+      { label: '50 هللة', val: 0.50 },
+      { label: '25 هللة', val: 0.25 },
+      { label: '10 هللات', val: 0.10 },
+      { label: '5 هللات', val: 0.05 },
+      { label: '1 هللة', val: 0.01 }
+    ];
 
-    function todayISO() {
-      const d = new Date();
-      return d.toISOString().slice(0, 10);
-    }
-    function nowTime() {
-      const d = new Date();
-      return d.toTimeString().slice(0, 5);
-    }
-    function nowStamp() {
-      const d = new Date();
-      return d.toLocaleString('ar-EG', { hour12: true });
-    }
-    function formatNum(n) {
-      const num = parseFloat(n);
-      return Number.isFinite(num) ? num.toFixed(2) : '0.00';
-    }
-    function getDayName(dateStr) {
-      if (!dateStr) return '';
-      const d = new Date(dateStr + 'T12:00:00');
-      return Number.isNaN(d.getTime()) ? '' : AR_DAYS[d.getDay()];
-    }
-    function calcHours(start, end) {
-      if (!start || !end) return '0.0';
-      const [sh, sm] = start.split(':').map(Number);
-      const [eh, em] = end.split(':').map(Number);
-      let mins = (eh * 60 + em) - (sh * 60 + sm);
-      if (mins < 0) mins += 24 * 60; // overnight shift support
-      return (mins / 60).toFixed(1);
-    }
-
-    const DEFAULT_STATE = {
+    let state = {
       settings: {
-        branchName: 'صيدلية الشفاء المجتمعية — فرع الرياض',
-        branchCode: 'RYD-04',
-        floatAmount: 500
+        branchName: 'صيدلية معاذ',
+        branchCode: 'الفرع الرئيسي',
+        custody: 500,
+        pharmacists: ['د. محمود حبيب', 'صيدلي الفترة الصباحية', 'صيدلي الفترة المسائية']
       },
-      pharmacists: ['د. محمود حبيب', 'د. أحمد منصور', 'د. سارة العتيبي'],
-      roster: [
+      schedules: [
         {
-          id: 'r1',
-          date: '2026-09-11',
+          id: 1726000001,
           day: 'الخميس',
+          date: '2026-09-11',
           pharmacist: 'د. محمود حبيب',
           start: '09:00',
           end: '22:00',
-          hours: '13.0',
+          hours: '13 ساعة',
           notes: 'شيفت كامل'
-        },
-        {
-          id: 'r2',
-          date: todayISO(),
-          day: getDayName(todayISO()),
-          pharmacist: 'د. أحمد منصور',
-          start: '16:00',
-          end: '01:00',
-          hours: '9.0',
-          notes: 'وردية مسائية ممتدة بعد منتصف الليل'
         }
       ],
-      cashRecords: [
-        {
-          id: 'c1',
-          timestamp: nowStamp(),
-          pharmacist: 'د. محمود حبيب',
-          shiftStartDate: todayISO(),
-          shiftEndDate: todayISO(),
-          totalCash: 3450.00,
-          floatUsed: 500.00,
-          netCash: 2950.00,
-          notes: 'جرد نهاية الوردية'
-        }
-      ],
-      madaRecords: [
-        {
-          id: 'm1',
-          createdAt: nowStamp(),
-          date: todayISO(),
-          time: '14:30',
-          type: 'Mada',
-          amount: 1250.00,
-          ref: 'RRN884210',
-          auth: '451209',
-          billNo: '',
-          billerCode: '',
-          last4: '4821',
-          notes: 'تقفيلة جهاز مدى 1',
-          audited: true
-        },
-        {
-          id: 'm2',
-          createdAt: nowStamp(),
-          date: todayISO(),
-          time: '18:15',
-          type: 'SADAD',
-          amount: 320.00,
-          ref: 'SAD99210',
-          auth: '',
-          billNo: '77012345',
-          billerCode: '009',
-          last4: '',
-          notes: 'سداد فاتورة شركة',
-          audited: false
-        }
-      ],
-      returns: [
-        {
-          id: 'ret1',
-          date: todayISO(),
-          time: '15:10',
-          invNo: 'CN-2041',
-          origInvNo: 'INV-8810',
-          details: 'سيروم فيتامين سي × 1',
-          amount: 150.00,
-          origAmount: 420.00,
-          remaining: 270.00,
-          method: 'نقدي',
-          elecRef: '',
-          reason: 'تبديل لمنتج آخر (مختوم)',
-          cashier: 'د. محمود حبيب'
-        }
-      ],
-      insurance: [
-        {
-          id: 'ins1',
-          date: todayISO(),
-          invNo: 'INS-5512',
-          company: 'بوبا العربية (Bupa)',
-          memberId: '109284711',
-          patientName: 'فهد عبد الله القحطاني',
-          total: 500.00,
-          coverage: 400.00,
-          copay: 100.00,
-          method: 'نقدي',
-          elecRef: '',
-          cashier: 'د. محمود حبيب'
-        }
-      ],
-      closures: []
+      cashLogs: [],
+      epays: [],
+      returns: [],
+      insurances: []
     };
 
-    let state = loadState();
     function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          return { ...DEFAULT_STATE, ...parsed };
-        }
-      } catch (e) {}
-      return JSON.parse(JSON.stringify(DEFAULT_STATE));
-    }
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
-    }
-
-    // ==================== UI HELPERS ====================
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      setTimeout(() => el.classList.add('hidden'), 2600);
-    }
-
-    let pendingModalAction = null;
-    function openModal(title, msg, onConfirm) {
-      document.getElementById('modalTitle').textContent = title;
-      document.getElementById('modalMsg').textContent = msg;
-      pendingModalAction = onConfirm;
-      document.getElementById('modalOverlay').classList.remove('hidden');
-    }
-    document.getElementById('modalCancel').addEventListener('click', () => {
-      document.getElementById('modalOverlay').classList.add('hidden');
-      pendingModalAction = null;
-    });
-    document.getElementById('modalConfirm').addEventListener('click', () => {
-      document.getElementById('modalOverlay').classList.add('hidden');
-      if (pendingModalAction) pendingModalAction();
-      pendingModalAction = null;
-    });
-
-    function exportToExcel(rows, sheetName, filename) {
-      if (typeof XLSX === 'undefined') {
-        showToast('مكتبة Excel غير محملة — تحقق من الاتصال');
-        return;
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          state = JSON.parse(saved);
+        } catch (e) { console.error(e); }
       }
-      const ws = XLSX.utils.json_to_sheet(rows);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, sheetName);
-      XLSX.writeFile(wb, filename);
-      showToast('تم تصدير ملف Excel بنجاح');
     }
 
-    function printReportHTML(title, headers, rowsHTML, summaryText) {
-      const printArea = document.getElementById('printArea');
-      printArea.innerHTML = `
-        <div style="direction:rtl;font-family:'Cairo',sans-serif;">
-          <h2 style="margin:0 0 4px 0;color:#0f4c3a;">${state.settings.branchName} (${state.settings.branchCode})</h2>
-          <h3 style="margin:0 0 8px 0;color:#334155;">${title}</h3>
-          <p style="font-size:12px;color:#64748b;margin:0 0 12px 0;">تاريخ الطباعة: ${nowStamp()} | ${summaryText}</p>
-          <table style="width:100%;border-collapse:collapse;font-size:11px;">
-            <thead>
-              <tr style="background:#f1f5f9;">${headers.map(h => `<th style="border:1px solid #cbd5e1;padding:6px;text-align:right;">${h}</th>`).join('')}</tr>
-            </thead>
-            <tbody>${rowsHTML}</tbody>
-          </table>
-        </div>
-      `;
-      printArea.classList.remove('hidden');
-      window.print();
-      printArea.classList.add('hidden');
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    // ==================== TAB NAVIGATION ====================
-    document.querySelectorAll('.nav-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('tab-active'));
-        btn.classList.add('tab-active');
-        const target = btn.dataset.tab;
-        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-        document.getElementById(target).classList.remove('hidden');
-        if (target === 'tab-dashboard') renderDashboard();
-      });
-    });
+    // ==================== NAVIGATION ====================
+    function goPage(num, btn) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-' + num).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      if (num === 6) runDashboard();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 
-    // ==================== POPULATE DROPDOWNS ====================
-    function refreshPharmacistSelects() {
-      const selectIds = ['rosterPharmacist', 'cashPharmacist', 'retCashier', 'insCashier', 'dashPharmacist'];
-      selectIds.forEach(id => {
-        const sel = document.getElementById(id);
+    function switchPage1Sub(val) {
+      document.getElementById('sub-schedule').style.display = val === 'schedule' ? 'block' : 'none';
+      document.getElementById('sub-settings').style.display = val === 'settings' ? 'block' : 'none';
+    }
+
+    // ==================== HELPERS ====================
+    function todayISO() {
+      const d = new Date();
+      return d.toISOString().split('T')[0];
+    }
+
+    function nowTimeISO() {
+      const d = new Date();
+      return d.toTimeString().slice(0, 5);
+    }
+
+    function nowFullTimestamp() {
+      const d = new Date();
+      return d.toLocaleDateString('en-GB') + ' ' + d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    function fmtMoney(n) {
+      return (Number(n) || 0).toFixed(2);
+    }
+
+    function syncPharmacistDropdowns() {
+      const list = state.settings.pharmacists;
+      document.querySelectorAll('.pharm-select').forEach(sel => {
         const cur = sel.value;
-        sel.innerHTML = state.pharmacists.map(p => `<option value="${p}">${p}</option>`).join('');
-        if (state.pharmacists.includes(cur)) sel.value = cur;
+        sel.innerHTML = list.map(p => `<option value="${p}">${p}</option>`).join('');
+        if (list.includes(cur)) sel.value = cur;
       });
-      const filterIds = ['filterRosterPharm', 'filterCashPharm', 'filterRetCashier', 'filterInsCashier'];
-      filterIds.forEach(id => {
-        const sel = document.getElementById(id);
-        const cur = sel.value;
-        sel.innerHTML = `<option value="">كل الصيادلة</option>` + state.pharmacists.map(p => `<option value="${p}">${p}</option>`).join('');
-        if (cur) sel.value = cur;
-      });
+
+      const fltCash = document.getElementById('fltCashPharm');
+      if (fltCash) {
+        fltCash.innerHTML = `<option value="">جميع الصيادلة</option>` + list.map(p => `<option value="${p}">${p}</option>`).join('');
+      }
     }
 
-    // ==================== TAB 1: BRANCH & ROSTER ====================
-    document.getElementById('branchSubSelect').addEventListener('change', (e) => {
-      const val = e.target.value;
-      document.getElementById('subpanel-roster').classList.toggle('hidden', val !== 'roster');
-      document.getElementById('subpanel-settings').classList.toggle('hidden', val !== 'settings');
-    });
-
+    // ==================== PAGE 1: SETTINGS & SCHEDULE ====================
     function renderSettings() {
-      document.getElementById('headerBranchName').textContent = `${state.settings.branchName} (${state.settings.branchCode})`;
-      document.getElementById('headerFloat').textContent = formatNum(state.settings.floatAmount);
       document.getElementById('setBranchName').value = state.settings.branchName;
-      document.getElementById('setBranchCode').value = state.settings.branchCode;
-      document.getElementById('setFloatAmount').value = state.settings.floatAmount;
-      document.getElementById('cashFloatDisplay').textContent = `${formatNum(state.settings.floatAmount)} ر.س`;
-      document.getElementById('dashFloatNote').textContent = formatNum(state.settings.floatAmount);
+      document.getElementById('setBranchCode').value = state.settings.branchCode || '';
+      document.getElementById('setCustody').value = state.settings.custody;
+      document.getElementById('hdrBranchName').textContent = state.settings.branchName;
+      document.getElementById('hdrBranchSub').textContent = state.settings.branchCode || 'نظام التقفيلة اليومية';
+      document.getElementById('hdrCustody').textContent = state.settings.custody;
+      document.getElementById('cashCustodyDeduct').textContent = fmtMoney(state.settings.custody) + ' ر.س';
+      document.getElementById('ruleCustody').textContent = state.settings.custody;
 
-      const list = document.getElementById('pharmacistList');
-      list.innerHTML = state.pharmacists.map((p, idx) => `
-        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-900">
-          ${p}
-          <button data-del-pharm="${idx}" class="text-rose-600 hover:text-rose-800 font-bold">×</button>
-        </span>
+      const chipList = document.getElementById('pharmList');
+      chipList.innerHTML = state.settings.pharmacists.map((p, idx) => `
+        <div class="chip">
+          <span>${p}</span>
+          ${state.settings.pharmacists.length > 1 ? `<button onclick="removePharmacist(${idx})" title="حذف">×</button>` : ''}
+        </div>
       `).join('');
-      list.querySelectorAll('[data-del-pharm]').forEach(b => {
-        b.addEventListener('click', () => {
-          if (state.pharmacists.length <= 1) {
-            showToast('يجب بقاء صيدلي واحد على الأقل');
-            return;
-          }
-          state.pharmacists.splice(Number(b.dataset.delPharm), 1);
-          saveState();
-          refreshPharmacistSelects();
-          renderSettings();
-        });
-      });
+
+      syncPharmacistDropdowns();
     }
 
-    document.getElementById('btnSaveBranchSettings').addEventListener('click', () => {
-      state.settings.branchName = document.getElementById('setBranchName').value.trim() || 'الصيدلية';
-      state.settings.branchCode = document.getElementById('setBranchCode').value.trim() || 'BR-01';
-      state.settings.floatAmount = Math.max(0, parseFloat(document.getElementById('setFloatAmount').value) || 0);
+    function saveSettings() {
+      state.settings.branchName = document.getElementById('setBranchName').value.trim() || 'صيدلية معاذ';
+      state.settings.branchCode = document.getElementById('setBranchCode').value.trim();
+      state.settings.custody = parseFloat(document.getElementById('setCustody').value) || 500;
       saveState();
       renderSettings();
-      recalcCashCounter();
-      showToast('تم حفظ إعدادات الفرع والعهدة');
-    });
+      calcCash();
+      alert('✅ تم حفظ إعدادات الفرع والعهدة بنجاح');
+    }
 
-    document.getElementById('btnAddPharmacist').addEventListener('click', () => {
-      const inp = document.getElementById('newPharmacistName');
+    function addPharmacist() {
+      const inp = document.getElementById('newPharmName');
       const name = inp.value.trim();
       if (!name) return;
-      if (!state.pharmacists.includes(name)) {
-        state.pharmacists.push(name);
+      if (!state.settings.pharmacists.includes(name)) {
+        state.settings.pharmacists.push(name);
         saveState();
-        refreshPharmacistSelects();
         renderSettings();
-        inp.value = '';
-        showToast('تمت إضافة الصيدلي');
       }
-    });
-
-    function updateRosterAutoFields() {
-      const d = document.getElementById('rosterDate').value;
-      document.getElementById('rosterDay').value = getDayName(d);
-      const s = document.getElementById('rosterStart').value;
-      const e = document.getElementById('rosterEnd').value;
-      document.getElementById('rosterHours').value = `${calcHours(s, e)} ساعة`;
-    }
-    ['rosterDate', 'rosterStart', 'rosterEnd'].forEach(id => {
-      document.getElementById(id).addEventListener('change', updateRosterAutoFields);
-    });
-
-    function getFilteredRoster() {
-      const fd = document.getElementById('filterRosterDate').value;
-      const fp = document.getElementById('filterRosterPharm').value;
-      return state.roster.filter(r => (!fd || r.date === fd) && (!fp || r.pharmacist === fp));
+      inp.value = '';
     }
 
-    function renderRosterTable() {
-      const rows = getFilteredRoster();
-      const tbody = document.getElementById('rosterTableBody');
-      if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="8" class="p-4 text-center text-slate-400">لا توجد سجلات دوام مطابقة</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = rows.map(r => `
-        <tr class="hover:bg-slate-50">
-          <td class="p-2.5 font-semibold">${r.day}</td>
-          <td class="p-2.5">${r.date}</td>
-          <td class="p-2.5 font-bold text-[#0f4c3a]">${r.pharmacist}</td>
-          <td class="p-2.5">${r.start}</td>
-          <td class="p-2.5">${r.end}</td>
-          <td class="p-2.5 font-bold">${r.hours} س</td>
-          <td class="p-2.5 text-slate-600">${r.notes || '—'}</td>
-          <td class="p-2.5">
-            <button data-del-roster="${r.id}" class="text-rose-600 font-bold hover:underline">حذف</button>
-          </td>
+    function removePharmacist(idx) {
+      state.settings.pharmacists.splice(idx, 1);
+      saveState();
+      renderSettings();
+    }
+
+    function updateDayName() {
+      const val = document.getElementById('schDate').value;
+      if (!val) return;
+      const days = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+      const d = new Date(val + 'T00:00:00');
+      document.getElementById('schDay').value = days[d.getDay()];
+    }
+
+    function calcShiftHours() {
+      const s = document.getElementById('schStart').value;
+      const e = document.getElementById('schEnd').value;
+      if (!s || !e) return;
+      const [sh, sm] = s.split(':').map(Number);
+      const [eh, em] = e.split(':').map(Number);
+      let mins = (eh * 60 + em) - (sh * 60 + sm);
+      if (mins < 0) mins += 24 * 60; // midnight crossing
+      const hrs = (mins / 60).toFixed(1).replace('.0', '');
+      document.getElementById('schHours').value = hrs + ' ساعة';
+    }
+
+    function format12h(t24) {
+      if (!t24) return '';
+      let [h, m] = t24.split(':').map(Number);
+      const suffix = h >= 12 ? 'م' : 'ص';
+      h = h % 12 || 12;
+      return `${h}:${String(m).padStart(2, '0')} ${suffix}`;
+    }
+
+    function addSchedule() {
+      const date = document.getElementById('schDate').value;
+      const day = document.getElementById('schDay').value;
+      const pharmacist = document.getElementById('schPharmacist').value;
+      const start = document.getElementById('schStart').value;
+      const end = document.getElementById('schEnd').value;
+      const hours = document.getElementById('schHours').value;
+      const notes = document.getElementById('schNotes').value.trim();
+
+      if (!date || !pharmacist) return alert('يرجى تحديد التاريخ واسم الصيدلي');
+
+      state.schedules.unshift({
+        id: Date.now(),
+        day, date, pharmacist, start, end, hours, notes
+      });
+      saveState();
+      renderScheduleTable();
+      document.getElementById('schNotes').value = '';
+    }
+
+    function deleteSchedule(id) {
+      state.schedules = state.schedules.filter(x => x.id !== id);
+      saveState();
+      renderScheduleTable();
+    }
+
+    function renderScheduleTable() {
+      const tbody = document.getElementById('scheduleTbody');
+      tbody.innerHTML = state.schedules.map(s => `
+        <tr>
+          <td><strong>${s.day}</strong></td>
+          <td>${s.date.split('-').reverse().join('/')}</td>
+          <td>${s.pharmacist}</td>
+          <td>${format12h(s.start)}</td>
+          <td>${format12h(s.end)}</td>
+          <td><span class="badge badge-blue">${s.hours}</span></td>
+          <td>${s.notes || '-'}</td>
+          <td class="no-print"><button class="btn btn-danger btn-sm" onclick="deleteSchedule(${s.id})">حذف</button></td>
         </tr>
       `).join('');
-      tbody.querySelectorAll('[data-del-roster]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.roster = state.roster.filter(x => x.id !== btn.dataset.delRoster);
-          saveState();
-          renderRosterTable();
-        });
-      });
     }
 
-    document.getElementById('btnAddRoster').addEventListener('click', () => {
-      const date = document.getElementById('rosterDate').value;
-      const start = document.getElementById('rosterStart').value;
-      const end = document.getElementById('rosterEnd').value;
-      const pharmacist = document.getElementById('rosterPharmacist').value;
-      if (!date || !pharmacist) { showToast('يرجى تحديد التاريخ واسم الصيدلي'); return; }
-      state.roster.unshift({
-        id: 'r_' + Date.now(),
-        date,
-        day: getDayName(date),
-        pharmacist,
-        start,
-        end,
-        hours: calcHours(start, end),
-        notes: document.getElementById('rosterNotes').value.trim()
-      });
-      saveState();
-      document.getElementById('rosterNotes').value = '';
-      renderRosterTable();
-      showToast('تم تسجيل الدوام');
-    });
-
-    ['filterRosterDate', 'filterRosterPharm'].forEach(id => {
-      document.getElementById(id).addEventListener('change', renderRosterTable);
-    });
-    document.getElementById('btnClearRosterFilter').addEventListener('click', () => {
-      document.getElementById('filterRosterDate').value = '';
-      document.getElementById('filterRosterPharm').value = '';
-      renderRosterTable();
-    });
-    document.getElementById('btnExportRosterExcel').addEventListener('click', () => {
-      const rows = getFilteredRoster().map(r => ({
-        'اليوم': r.day,
-        'التاريخ': r.date,
-        'اسم الصيدلي': r.pharmacist,
-        'بدء الشيفت': r.start,
-        'انتهاء الشيفت': r.end,
-        'ساعات العمل': r.hours,
-        'ملاحظات': r.notes
+    function exportScheduleExcel() {
+      const rows = state.schedules.map(s => ({
+        'اليوم': s.day,
+        'التاريخ': s.date.split('-').reverse().join('/'),
+        'اسم الصيدلي': s.pharmacist,
+        'وقت بدء الشيفت': format12h(s.start),
+        'وقت انتهاء الشيفت': format12h(s.end),
+        'ساعات العمل': s.hours,
+        'الملاحظات': s.notes
       }));
-      exportToExcel(rows, 'جدول_الدوام', `جدول_دوام_الصيادلة_${todayISO()}.xlsx`);
-    });
-
-    // ==================== TAB 2: CASH COUNTER ====================
-    function recalcCashCounter() {
-      let total = 0;
-      document.querySelectorAll('.denom-input').forEach(inp => {
-        const denom = parseFloat(inp.dataset.denom) || 0;
-        const count = Math.max(0, parseInt(inp.value, 10) || 0);
-        total += denom * count;
-      });
-      total += Math.max(0, parseFloat(document.getElementById('denomHalalas').value) || 0);
-      const floatAmt = state.settings.floatAmount || 0;
-      const net = total - floatAmt;
-      document.getElementById('cashTotalDisplay').textContent = `${formatNum(total)} ر.س`;
-      document.getElementById('cashNetDisplay').textContent = `${formatNum(net)} ر.س`;
-      return { total, floatAmt, net };
+      exportToXlsx(rows, 'جدول_دوام_الصيادلة');
     }
 
-    document.querySelectorAll('.denom-input, #denomHalalas').forEach(inp => {
-      inp.addEventListener('input', recalcCashCounter);
-    });
+    // ==================== PAGE 2: CASH COUNTER ====================
+    function buildDenomInputs() {
+      const cont = document.getElementById('denomContainer');
+      cont.innerHTML = DENOMS.map((d, i) => `
+        <div class="denom-item">
+          <div class="denom-top">
+            <span>${d.label}</span>
+            <span class="denom-sub" id="dsub-${i}">0.00</span>
+          </div>
+          <input type="number" min="0" id="dinp-${i}" placeholder="العدد" oninput="calcCash()" />
+        </div>
+      `).join('');
+    }
 
-    function clearCashCounterInputs() {
-      document.querySelectorAll('.denom-input').forEach(inp => { inp.value = 0; });
-      document.getElementById('denomHalalas').value = 0;
+    function calcCash() {
+      let gross = 0;
+      DENOMS.forEach((d, i) => {
+        const count = parseFloat(document.getElementById('dinp-' + i).value) || 0;
+        const sub = count * d.val;
+        gross += sub;
+        document.getElementById('dsub-' + i).textContent = fmtMoney(sub);
+      });
+
+      const custody = Number(state.settings.custody) || 500;
+      const net = gross - custody;
+      const pos = parseFloat(document.getElementById('cashPosExpected').value) || 0;
+      const diff = net - pos;
+
+      document.getElementById('cashGrossTotal').textContent = fmtMoney(gross) + ' ر.س';
+      document.getElementById('cashNetSales').textContent = fmtMoney(net) + ' ر.س';
+
+      const diffEl = document.getElementById('cashLiveDiff');
+      diffEl.textContent = (diff > 0 ? '+' : '') + fmtMoney(diff) + ' ر.س';
+      diffEl.style.color = Math.abs(diff) < 0.01 ? 'var(--success)' : (diff < 0 ? 'var(--danger)' : 'var(--warning)');
+    }
+
+    function resetCounterOnly() {
+      DENOMS.forEach((_, i) => {
+        document.getElementById('dinp-' + i).value = '';
+        document.getElementById('dsub-' + i).textContent = '0.00';
+      });
+      document.getElementById('cashPosExpected').value = '';
       document.getElementById('cashNotes').value = '';
-      recalcCashCounter();
+      calcCash();
     }
 
-    document.getElementById('btnResetCashCounter').addEventListener('click', () => {
-      openModal('تصفير يدوي لعدّاد الكاش', 'هل تريد تصفير خانات الفئات النقدية للبدء من الصفر؟ (لن يتم حذف السجلات المحفوظة بالأرشيف، وتبقى العهدة 500 ر.س ثابتة).', () => {
-        clearCashCounterInputs();
-        showToast('تم تصفير عدّاد الكاش يدوياً');
+    function saveCashLog() {
+      let gross = 0;
+      const breakdown = {};
+      DENOMS.forEach((d, i) => {
+        const c = parseFloat(document.getElementById('dinp-' + i).value) || 0;
+        gross += c * d.val;
+        if (c > 0) breakdown[d.label] = c;
       });
-    });
 
-    document.getElementById('btnSaveCashRecord').addEventListener('click', () => {
-      const { total, floatAmt, net } = recalcCashCounter();
-      const pharmacist = document.getElementById('cashPharmacist').value;
-      const shiftStartDate = document.getElementById('cashShiftStartDate').value;
-      const shiftEndDate = document.getElementById('cashShiftEndDate').value || shiftStartDate;
-      if (!pharmacist || !shiftStartDate) { showToast('يرجى اختيار الصيدلي وتاريخ البدء'); return; }
-      state.cashRecords.unshift({
-        id: 'c_' + Date.now(),
-        timestamp: nowStamp(),
-        pharmacist,
-        shiftStartDate,
-        shiftEndDate,
-        totalCash: total,
-        floatUsed: floatAmt,
-        netCash: net,
-        notes: document.getElementById('cashNotes').value.trim()
-      });
+      const custody = Number(state.settings.custody) || 500;
+      const net = gross - custody;
+      const pos = parseFloat(document.getElementById('cashPosExpected').value) || 0;
+      const diff = net - pos;
+
+      const entry = {
+        id: Date.now(),
+        timestamp: nowFullTimestamp(),
+        pharmacist: document.getElementById('cashPharm').value,
+        startDate: document.getElementById('cashStartDate').value || todayISO(),
+        endDate: document.getElementById('cashEndDate').value || document.getElementById('cashStartDate').value || todayISO(),
+        gross,
+        custody,
+        net,
+        pos,
+        diff,
+        notes: document.getElementById('cashNotes').value.trim(),
+        breakdown
+      };
+
+      state.cashLogs.unshift(entry);
       saveState();
       renderCashTable();
-      showToast('تم حفظ جرد الكاش وتوثيق الوقت');
-    });
+      alert('✅ تم حفظ الجرد في السجل بنجاح');
+    }
 
-    function getFilteredCash() {
-      const fd = document.getElementById('filterCashDate').value;
-      const fp = document.getElementById('filterCashPharm').value;
-      return state.cashRecords.filter(c => {
-        // Overnight shift support: matches if fd equals start OR end date!
-        const matchDate = !fd || c.shiftStartDate === fd || c.shiftEndDate === fd;
-        const matchPharm = !fp || c.pharmacist === fp;
-        return matchDate && matchPharm;
+    function getFilteredCashLogs() {
+      const fDate = document.getElementById('fltCashDate').value;
+      const fPharm = document.getElementById('fltCashPharm').value;
+      return state.cashLogs.filter(item => {
+        // Midnight-spanning support: matches if fDate equals startDate OR endDate
+        const dateMatch = !fDate || item.startDate === fDate || item.endDate === fDate;
+        const pharmMatch = !fPharm || item.pharmacist === fPharm;
+        return dateMatch && pharmMatch;
       });
+    }
+
+    function clearCashFilters() {
+      document.getElementById('fltCashDate').value = '';
+      document.getElementById('fltCashPharm').value = '';
+      renderCashTable();
+    }
+
+    function deleteCashLog(id) {
+      state.cashLogs = state.cashLogs.filter(x => x.id !== id);
+      saveState();
+      renderCashTable();
     }
 
     function renderCashTable() {
-      const rows = getFilteredCash();
-      const tbody = document.getElementById('cashTableBody');
-      if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="9" class="p-4 text-center text-slate-400">لا توجد سجلات جرد مطابقة</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = rows.map(c => `
-        <tr class="hover:bg-slate-50">
-          <td class="p-2 text-[11px] text-slate-500">${c.timestamp}</td>
-          <td class="p-2 font-bold text-[#0f4c3a]">${c.pharmacist}</td>
-          <td class="p-2">${c.shiftStartDate}</td>
-          <td class="p-2">${c.shiftEndDate}</td>
-          <td class="p-2 font-bold">${formatNum(c.totalCash)}</td>
-          <td class="p-2 text-slate-500">${formatNum(c.floatUsed)}</td>
-          <td class="p-2 font-extrabold text-emerald-700">${formatNum(c.netCash)}</td>
-          <td class="p-2">${c.notes || '—'}</td>
-          <td class="p-2"><button data-del-cash="${c.id}" class="text-rose-600 font-bold">حذف</button></td>
-        </tr>
-      `).join('');
-      tbody.querySelectorAll('[data-del-cash]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.cashRecords = state.cashRecords.filter(x => x.id !== btn.dataset.delCash);
-          saveState();
-          renderCashTable();
-        });
-      });
+      const rows = getFilteredCashLogs();
+      const tbody = document.getElementById('cashTbody');
+      tbody.innerHTML = rows.map(r => {
+        const diffBadge = Math.abs(r.diff) < 0.01
+          ? `<span class="badge badge-green">مطابق 0.00</span>`
+          : (r.diff < 0
+              ? `<span class="badge badge-red">عجز ${fmtMoney(r.diff)}</span>`
+              : `<span class="badge badge-amber">زيادة +${fmtMoney(r.diff)}</span>`);
+        return `
+          <tr>
+            <td>${r.timestamp}</td>
+            <td><strong>${r.pharmacist}</strong></td>
+            <td>${r.startDate}</td>
+            <td>${r.endDate} ${r.endDate !== r.startDate ? '<span class="badge badge-blue">ممتد</span>' : ''}</td>
+            <td>${fmtMoney(r.gross)}</td>
+            <td>${fmtMoney(r.custody)}</td>
+            <td><strong>${fmtMoney(r.net)}</strong></td>
+            <td>${fmtMoney(r.pos)}</td>
+            <td>${diffBadge}</td>
+            <td>${r.notes || '-'}</td>
+            <td class="no-print"><button class="btn btn-danger btn-sm" onclick="deleteCashLog(${r.id})">حذف</button></td>
+          </tr>
+        `;
+      }).join('');
     }
 
-    ['filterCashDate', 'filterCashPharm'].forEach(id => document.getElementById(id).addEventListener('change', renderCashTable));
-    document.getElementById('btnClearCashFilter').addEventListener('click', () => {
-      document.getElementById('filterCashDate').value = '';
-      document.getElementById('filterCashPharm').value = '';
-      renderCashTable();
-    });
-    document.getElementById('btnExportCashExcel').addEventListener('click', () => {
-      const rows = getFilteredCash().map(c => ({
-        'وقت التوثيق': c.timestamp,
-        'الصيدلي': c.pharmacist,
-        'تاريخ البدء': c.shiftStartDate,
-        'تاريخ الانصراف': c.shiftEndDate,
-        'إجمالي النقد': c.totalCash,
-        'العهدة الثابتة': c.floatUsed,
-        'صافي كاش الوردية': c.netCash,
-        'ملاحظات': c.notes
+    function exportCashExcel() {
+      const rows = getFilteredCashLogs().map(r => ({
+        'وقت التوثيق': r.timestamp,
+        'الصيدلي': r.pharmacist,
+        'تاريخ بدء الشيفت': r.startDate,
+        'تاريخ انتهاء الشيفت': r.endDate,
+        'إجمالي الدرج': r.gross,
+        'العهدة المستبعدة': r.custody,
+        'صافي كاش المبيعات': r.net,
+        'مبيعات النظام POS': r.pos,
+        'الفرق': r.diff,
+        'ملاحظات': r.notes
       }));
-      exportToExcel(rows, 'سجل_الكاش', `سجل_جرد_الكاش_${todayISO()}.xlsx`);
-    });
-    document.getElementById('btnPrintCashPDF').addEventListener('click', () => {
-      const rows = getFilteredCash();
-      const sumNet = rows.reduce((a, b) => a + b.netCash, 0);
-      const html = rows.map(c => `<tr>
-        <td style="border:1px solid #cbd5e1;padding:5px;">${c.timestamp}</td>
-        <td style="border:1px solid #cbd5e1;padding:5px;">${c.pharmacist}</td>
-        <td style="border:1px solid #cbd5e1;padding:5px;">${c.shiftStartDate} -> ${c.shiftEndDate}</td>
-        <td style="border:1px solid #cbd5e1;padding:5px;">${formatNum(c.totalCash)}</td>
-        <td style="border:1px solid #cbd5e1;padding:5px;">${formatNum(c.netCash)}</td>
-      </tr>`).join('');
-      printReportHTML('تقرير سجل جرد الكاش', ['وقت التوثيق', 'الصيدلي', 'الشيفت', 'الإجمالي', 'الصافي'], html, `إجمالي الصافي: ${formatNum(sumNet)} ر.س`);
-    });
+      exportToXlsx(rows, 'سجل_جرد_الكاش');
+    }
 
-    // ==================== TAB 3: MADA & SADAD ====================
-    document.getElementById('madaType').addEventListener('change', (e) => {
-      const isSadad = e.target.value === 'SADAD';
-      document.getElementById('wrapMadaAuth').classList.toggle('hidden', isSadad);
-      document.getElementById('wrapMadaLast4').classList.toggle('hidden', isSadad);
-      document.getElementById('wrapSadadBill').classList.toggle('hidden', !isSadad);
-      document.getElementById('wrapSadadBiller').classList.toggle('hidden', !isSadad);
-    });
+    // ==================== PAGE 3: MADA & SADAD ====================
+    function toggleEpayFields() {
+      const t = document.getElementById('epayType').value;
+      document.querySelectorAll('.mada-only').forEach(el => el.style.display = t === 'Mada' ? 'flex' : 'none');
+      document.querySelectorAll('.sadad-only').forEach(el => el.style.display = t === 'SADAD' ? 'flex' : 'none');
+    }
 
-    document.getElementById('btnAddMada').addEventListener('click', () => {
-      const date = document.getElementById('madaDate').value;
-      const time = document.getElementById('madaTime').value;
-      const type = document.getElementById('madaType').value;
-      const amount = parseFloat(document.getElementById('madaAmount').value) || 0;
-      if (!date || amount <= 0) { showToast('يرجى إدخال التاريخ والمبلغ الصحيح'); return; }
-      state.madaRecords.unshift({
-        id: 'm_' + Date.now(),
-        createdAt: nowStamp(),
-        date,
-        time,
-        type,
+    function addEpay() {
+      const amount = parseFloat(document.getElementById('epayAmount').value);
+      if (!amount || amount <= 0) return alert('يرجى إدخال مبلغ صحيح');
+
+      const entry = {
+        id: Date.now(),
+        entryTimestamp: nowFullTimestamp(),
+        date: document.getElementById('epayDate').value || todayISO(),
+        time: document.getElementById('epayTime').value || nowTimeISO(),
+        type: document.getElementById('epayType').value,
         amount,
-        ref: document.getElementById('madaRef').value.trim(),
-        auth: document.getElementById('madaAuth').value.trim(),
-        billNo: document.getElementById('sadadBillNo').value.trim(),
-        billerCode: document.getElementById('sadadBillerCode').value.trim(),
-        last4: document.getElementById('madaLast4').value.trim(),
-        notes: document.getElementById('madaNotes').value.trim(),
-        audited: false
-      });
+        ref: document.getElementById('epayRef').value.trim(),
+        auth: document.getElementById('epayAuth').value.trim(),
+        sadadBill: document.getElementById('epaySadadBill').value.trim(),
+        billerCode: document.getElementById('epayBillerCode').value.trim(),
+        card4: document.getElementById('epayCard4').value.trim(),
+        pharmacist: document.getElementById('epayPharm').value,
+        notes: document.getElementById('epayNotes').value.trim(),
+        auditStatus: 'pending' // pending | verified | mismatch
+      };
+
+      state.epays.unshift(entry);
       saveState();
-      ['madaAmount', 'madaRef', 'madaAuth', 'sadadBillNo', 'sadadBillerCode', 'madaLast4', 'madaNotes'].forEach(id => {
-        document.getElementById(id).value = '';
-      });
-      renderMadaTable();
-      showToast('تم تسجيل العملية بنجاح');
-    });
+      renderEpayTable();
+      ['epayAmount', 'epayRef', 'epayAuth', 'epaySadadBill', 'epayBillerCode', 'epayCard4', 'epayNotes'].forEach(id => document.getElementById(id).value = '');
+    }
 
-    function getFilteredMada() {
-      const fd = document.getElementById('filterMadaDate').value;
-      const ft = document.getElementById('filterMadaType').value;
-      const fa = document.getElementById('filterMadaAudit').value;
-      return state.madaRecords.filter(m => {
-        const matchD = !fd || m.date === fd;
-        const matchT = !ft || m.type === ft;
-        const matchA = !fa || (fa === 'audited' ? m.audited : !m.audited);
-        return matchD && matchT && matchA;
+    function cycleAuditStatus(id) {
+      const item = state.epays.find(x => x.id === id);
+      if (!item) return;
+      const order = ['pending', 'verified', 'mismatch'];
+      item.auditStatus = order[(order.indexOf(item.auditStatus) + 1) % order.length];
+      saveState();
+      renderEpayTable();
+    }
+
+    function getFilteredEpays() {
+      const fDate = document.getElementById('fltEpayDate').value;
+      const fType = document.getElementById('fltEpayType').value;
+      const fAudit = document.getElementById('fltEpayAudit').value;
+      const q = document.getElementById('fltEpaySearch').value.trim().toLowerCase();
+
+      return state.epays.filter(e => {
+        if (fDate && e.date !== fDate) return false;
+        if (fType && e.type !== fType) return false;
+        if (fAudit && e.auditStatus !== fAudit) return false;
+        if (q && !`${e.ref} ${e.auth} ${e.sadadBill} ${e.card4} ${e.notes}`.toLowerCase().includes(q)) return false;
+        return true;
       });
     }
 
-    function renderMadaTable() {
-      const rows = getFilteredMada();
-      const sum = rows.reduce((a, b) => a + b.amount, 0);
-      const auditedCnt = rows.filter(r => r.audited).length;
-      document.getElementById('madaFilteredSum').textContent = `${formatNum(sum)} ر.س`;
-      document.getElementById('madaAuditedCount').textContent = `${auditedCnt} من ${rows.length}`;
-      const tbody = document.getElementById('madaTableBody');
-      if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="9" class="p-4 text-center text-slate-400">لا توجد عمليات مطابقة</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = rows.map(m => `
-        <tr class="hover:bg-slate-50 ${m.audited ? 'bg-emerald-50/40' : ''}">
-          <td class="p-2">${m.date}<br/><span class="text-[10px] text-slate-400">${m.time}</span></td>
-          <td class="p-2 text-[10px] text-slate-500">${m.createdAt}</td>
-          <td class="p-2 font-bold">${m.type}</td>
-          <td class="p-2 font-extrabold text-emerald-700">${formatNum(m.amount)}</td>
-          <td class="p-2">${m.ref || '—'}${m.auth ? ' / ' + m.auth : ''}</td>
-          <td class="p-2">${m.type === 'Mada' ? (m.last4 ? '****' + m.last4 : '—') : (`فاتورة: ${m.billNo || '—'} | مفوتر: ${m.billerCode || '—'}`)}</td>
-          <td class="p-2">${m.notes || '—'}</td>
-          <td class="p-2">
-            <button data-toggle-audit="${m.id}" class="px-2 py-1 rounded-lg text-[11px] font-bold ${m.audited ? 'bg-emerald-600 text-white' : 'bg-amber-100 text-amber-800'}">
-              ${m.audited ? '✓ مطابق للإيصال' : 'قيد المراجعة'}
-            </button>
-          </td>
-          <td class="p-2"><button data-del-mada="${m.id}" class="text-rose-600 font-bold">حذف</button></td>
-        </tr>
-      `).join('');
-      tbody.querySelectorAll('[data-toggle-audit]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const item = state.madaRecords.find(x => x.id === btn.dataset.toggleAudit);
-          if (item) { item.audited = !item.audited; saveState(); renderMadaTable(); }
-        });
-      });
-      tbody.querySelectorAll('[data-del-mada]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.madaRecords = state.madaRecords.filter(x => x.id !== btn.dataset.delMada);
-          saveState();
-          renderMadaTable();
-        });
-      });
+    function deleteEpay(id) {
+      state.epays = state.epays.filter(x => x.id !== id);
+      saveState();
+      renderEpayTable();
     }
 
-    ['filterMadaDate', 'filterMadaType', 'filterMadaAudit'].forEach(id => document.getElementById(id).addEventListener('change', renderMadaTable));
-    document.getElementById('btnClearMadaFilter').addEventListener('click', () => {
-      document.getElementById('filterMadaDate').value = '';
-      document.getElementById('filterMadaType').value = '';
-      document.getElementById('filterMadaAudit').value = '';
-      renderMadaTable();
-    });
-    document.getElementById('btnExportMadaExcel').addEventListener('click', () => {
-      const rows = getFilteredMada().map(m => ({
-        'تاريخ العملية': m.date, 'وقت العملية': m.time, 'وقت الإدخال الفعلي': m.createdAt,
-        'النوع': m.type, 'المبلغ (SAR)': m.amount, 'المرجع': m.ref, 'التفويض': m.auth,
-        'فاتورة سداد': m.billNo, 'رمز المفوتر': m.billerCode, 'آخر 4 أرقام': m.last4,
-        'حالة التدقيق': m.audited ? 'مطابق' : 'قيد المراجعة', 'الملاحظات': m.notes
+    function renderEpayTable() {
+      const rows = getFilteredEpays();
+      const tbody = document.getElementById('epayTbody');
+      tbody.innerHTML = rows.map(e => {
+        const auditBtn = e.auditStatus === 'verified'
+          ? `<button class="btn btn-sm badge-green" onclick="cycleAuditStatus(${e.id})">✅ مطابق للإيصال</button>`
+          : (e.auditStatus === 'mismatch'
+              ? `<button class="btn btn-sm badge-red" onclick="cycleAuditStatus(${e.id})">⚠️ يوجد فرق</button>`
+              : `<button class="btn btn-sm badge-amber" onclick="cycleAuditStatus(${e.id})">⏳ اضغط للتدقيق</button>`);
+        return `
+          <tr>
+            <td>${e.entryTimestamp}</td>
+            <td>${e.date}<br><small>${e.time}</small></td>
+            <td><span class="badge ${e.type === 'Mada' ? 'badge-blue' : 'badge-amber'}">${e.type}</span></td>
+            <td><strong>${fmtMoney(e.amount)}</strong></td>
+            <td>${e.ref || '-'}</td>
+            <td>${e.type === 'Mada' ? `تفويض: ${e.auth || '-'}<br>بطاقة: ****${e.card4 || '----'}` : '-'}</td>
+            <td>${e.type === 'SADAD' ? `فاتورة: ${e.sadadBill || '-'}<br>مفوتر: ${e.billerCode || '-'}` : '-'}</td>
+            <td>${e.pharmacist}</td>
+            <td>${auditBtn}</td>
+            <td>${e.notes || '-'}</td>
+            <td class="no-print"><button class="btn btn-danger btn-sm" onclick="deleteEpay(${e.id})">حذف</button></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportEpayExcel() {
+      const rows = getFilteredEpays().map(e => ({
+        'وقت الإدخال الفعلي': e.entryTimestamp,
+        'تاريخ العملية': e.date,
+        'وقت العملية': e.time,
+        'نوع العملية': e.type,
+        'المبلغ (SAR)': e.amount,
+        'رقم المرجع': e.ref,
+        'رقم التفويض (مدى)': e.auth,
+        'آخر 4 أرقام': e.card4,
+        'رقم فاتورة سداد': e.sadadBill,
+        'رمز المفوتر': e.billerCode,
+        'الصيدلي': e.pharmacist,
+        'حالة التدقيق': e.auditStatus === 'verified' ? 'مطابق للإيصال' : (e.auditStatus === 'mismatch' ? 'يوجد فرق' : 'بانتظار التدقيق'),
+        'الملاحظات': e.notes
       }));
-      exportToExcel(rows, 'مدى_وسداد', `عمليات_مدى_وسداد_${todayISO()}.xlsx`);
-    });
-    document.getElementById('btnPrintMadaPDF').addEventListener('click', () => {
-      const rows = getFilteredMada();
-      const sum = rows.reduce((a, b) => a + b.amount, 0);
-      const html = rows.map(m => `<tr>
-        <td style="border:1px solid #cbd5e1;padding:5px;">${m.date} ${m.time}</td>
-        <td style="border:1px solid #cbd5e1;padding:5px;">${m.type}</td>
-        <td style="border:1px solid #cbd5e1;padding:5px;">${formatNum(m.amount)}</td>
-        <td style="border:1px solid #cbd5e1;padding:5px;">${m.ref} ${m.auth}</td>
-        <td style="border:1px solid #cbd5e1;padding:5px;">${m.audited ? 'مطابق' : 'مراجعة'}</td>
-      </tr>`).join('');
-      printReportHTML('تقرير عمليات مدى وسداد', ['التاريخ', 'النوع', 'المبلغ', 'المرجع/التفويض', 'التدقيق'], html, `الإجمالي: ${formatNum(sum)} ر.س`);
-    });
-
-    // ==================== TAB 4: RETURNS ====================
-    function calcReturnRemaining() {
-      const ret = parseFloat(document.getElementById('retAmount').value) || 0;
-      const orig = parseFloat(document.getElementById('retOrigAmount').value) || 0;
-      document.getElementById('retRemaining').value = formatNum(Math.max(0, orig - ret));
+      exportToXlsx(rows, 'سجل_مدى_وسداد');
     }
-    ['retAmount', 'retOrigAmount'].forEach(id => document.getElementById(id).addEventListener('input', calcReturnRemaining));
 
-    document.getElementById('btnAddReturn').addEventListener('click', () => {
-      const date = document.getElementById('retDate').value;
-      const amount = parseFloat(document.getElementById('retAmount').value) || 0;
-      const origAmount = parseFloat(document.getElementById('retOrigAmount').value) || 0;
-      if (!date || amount <= 0) { showToast('يرجى إدخال تاريخ وقيمة المرتجع'); return; }
-      state.returns.unshift({
-        id: 'ret_' + Date.now(),
-        date,
-        time: document.getElementById('retTime').value,
-        invNo: document.getElementById('retInvNo').value.trim(),
+    // ==================== PAGE 4: RETURNS ====================
+    function calcReturnRem() {
+      const rVal = parseFloat(document.getElementById('retVal').value) || 0;
+      const oVal = parseFloat(document.getElementById('retOrigVal').value) || 0;
+      document.getElementById('retRemaining').value = fmtMoney(Math.max(0, oVal - rVal));
+    }
+
+    function addReturn() {
+      const retVal = parseFloat(document.getElementById('retVal').value) || 0;
+      const origVal = parseFloat(document.getElementById('retOrigVal').value) || 0;
+      if (retVal <= 0) return alert('يرجى إدخال قيمة المرتجع');
+
+      const entry = {
+        id: Date.now(),
+        date: document.getElementById('retDate').value || todayISO(),
+        time: document.getElementById('retTime').value || nowTimeISO(),
+        retInvNo: document.getElementById('retInvNo').value.trim(),
         origInvNo: document.getElementById('retOrigInvNo').value.trim(),
         details: document.getElementById('retDetails').value.trim(),
-        amount,
-        origAmount,
-        remaining: Math.max(0, origAmount - amount),
+        retVal,
+        origVal,
+        remaining: Math.max(0, origVal - retVal),
         method: document.getElementById('retMethod').value,
-        elecRef: document.getElementById('retElecRef').value.trim(),
+        ref: document.getElementById('retRef').value.trim(),
         reason: document.getElementById('retReason').value.trim(),
         cashier: document.getElementById('retCashier').value
-      });
+      };
+
+      state.returns.unshift(entry);
       saveState();
-      ['retInvNo', 'retOrigInvNo', 'retDetails', 'retAmount', 'retOrigAmount', 'retRemaining', 'retElecRef', 'retReason'].forEach(id => {
-        document.getElementById(id).value = '';
-      });
       renderReturnsTable();
-      showToast('تم حفظ المرتجع');
-    });
+      ['retInvNo', 'retOrigInvNo', 'retDetails', 'retVal', 'retOrigVal', 'retRef', 'retReason'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('retRemaining').value = '0.00';
+    }
 
     function getFilteredReturns() {
-      const fd = document.getElementById('filterRetDate').value;
-      const fm = document.getElementById('filterRetMethod').value;
-      const fc = document.getElementById('filterRetCashier').value;
-      return state.returns.filter(r => (!fd || r.date === fd) && (!fm || r.method === fm) && (!fc || r.cashier === fc));
+      const fDate = document.getElementById('fltRetDate').value;
+      const fMethod = document.getElementById('fltRetMethod').value;
+      const q = document.getElementById('fltRetSearch').value.trim().toLowerCase();
+
+      return state.returns.filter(r => {
+        if (fDate && r.date !== fDate) return false;
+        if (fMethod && r.method !== fMethod) return false;
+        if (q && !`${r.retInvNo} ${r.origInvNo} ${r.details} ${r.reason}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+    }
+
+    function deleteReturn(id) {
+      state.returns = state.returns.filter(x => x.id !== id);
+      saveState();
+      renderReturnsTable();
     }
 
     function renderReturnsTable() {
       const rows = getFilteredReturns();
-      const sum = rows.reduce((a, b) => a + b.amount, 0);
-      document.getElementById('retFilteredSum').textContent = `${formatNum(sum)} ر.س`;
-      const tbody = document.getElementById('retTableBody');
-      if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="10" class="p-4 text-center text-slate-400">لا توجد مرتجعات مطابقة</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = rows.map(r => `
-        <tr class="hover:bg-slate-50">
-          <td class="p-2">${r.date}<br/><span class="text-[10px] text-slate-400">${r.time}</span></td>
-          <td class="p-2 font-semibold">${r.invNo || '—'} / ${r.origInvNo || '—'}</td>
-          <td class="p-2">${r.details || '—'}</td>
-          <td class="p-2 font-extrabold text-rose-700">${formatNum(r.amount)}</td>
-          <td class="p-2">${formatNum(r.origAmount)}</td>
-          <td class="p-2 font-bold">${formatNum(r.remaining)}</td>
-          <td class="p-2 font-bold">${r.method}</td>
-          <td class="p-2">${r.reason || '—'}</td>
-          <td class="p-2">${r.cashier}</td>
-          <td class="p-2"><button data-del-ret="${r.id}" class="text-rose-600 font-bold">حذف</button></td>
+      document.getElementById('retTbody').innerHTML = rows.map(r => `
+        <tr>
+          <td>${r.date}<br><small>${r.time}</small></td>
+          <td><strong>${r.retInvNo || '-'}</strong></td>
+          <td>${r.origInvNo || '-'}</td>
+          <td>${r.details || '-'}</td>
+          <td><strong style="color:var(--danger);">${fmtMoney(r.retVal)}</strong></td>
+          <td>${fmtMoney(r.origVal)}</td>
+          <td>${fmtMoney(r.remaining)}</td>
+          <td><span class="badge ${r.method === 'نقدي' ? 'badge-red' : 'badge-blue'}">${r.method}</span></td>
+          <td>${r.ref || '-'}</td>
+          <td>${r.reason || '-'}</td>
+          <td>${r.cashier}</td>
+          <td class="no-print"><button class="btn btn-danger btn-sm" onclick="deleteReturn(${r.id})">حذف</button></td>
         </tr>
       `).join('');
-      tbody.querySelectorAll('[data-del-ret]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.returns = state.returns.filter(x => x.id !== btn.dataset.delRet);
-          saveState();
-          renderReturnsTable();
-        });
-      });
     }
 
-    ['filterRetDate', 'filterRetMethod', 'filterRetCashier'].forEach(id => document.getElementById(id).addEventListener('change', renderReturnsTable));
-    document.getElementById('btnClearRetFilter').addEventListener('click', () => {
-      document.getElementById('filterRetDate').value = '';
-      document.getElementById('filterRetMethod').value = '';
-      document.getElementById('filterRetCashier').value = '';
-      renderReturnsTable();
-    });
-    document.getElementById('btnExportRetExcel').addEventListener('click', () => {
+    function exportReturnsExcel() {
       const rows = getFilteredReturns().map(r => ({
-        'التاريخ': r.date, 'الوقت': r.time, 'فاتورة المرتجع': r.invNo, 'الفاتورة الأصلية': r.origInvNo,
-        'التفاصيل': r.details, 'قيمة المرتجع': r.amount, 'القيمة الأصلية': r.origAmount,
-        'الباقي من الفاتورة': r.remaining, 'طريقة الرد': r.method, 'المرجع الإلكتروني': r.elecRef,
-        'السبب': r.reason, 'الكاشير': r.cashier
+        'تاريخ المرتجع': r.date,
+        'وقت العملية': r.time,
+        'رقم فاتورة المرتجع': r.retInvNo,
+        'رقم الفاتورة الأصلية': r.origInvNo,
+        'تفاصيل المرتجع وكميته': r.details,
+        'إجمالي قيمة المرتجع': r.retVal,
+        'إجمالي قيمة الفاتورة الأصلية': r.origVal,
+        'الباقي من الفاتورة': r.remaining,
+        'طريقة رد المبلغ': r.method,
+        'المرجع الإلكتروني': r.ref,
+        'سبب المرتجع': r.reason,
+        'الكاشير': r.cashier
       }));
-      exportToExcel(rows, 'المرتجعات', `سجل_المرتجعات_${todayISO()}.xlsx`);
-    });
-    document.getElementById('btnPrintRetPDF').addEventListener('click', () => {
-      const rows = getFilteredReturns();
-      const sum = rows.reduce((a, b) => a + b.amount, 0);
-      const html = rows.map(r => `<tr>
-        <td style="border:1px solid #cbd5e1;padding:5px;">${r.date} ${r.time}</td>
-        <td style="border:1px solid #cbd5e1;padding:5px;">${r.invNo} / ${r.origInvNo}</td>
-        <td style="border:1px solid #cbd5e1;padding:5px;">${r.details}</td>
-        <td style="border:1px solid #cbd5e1;padding:5px;">${formatNum(r.amount)}</td>
-        <td style="border:1px solid #cbd5e1;padding:5px;">${r.method}</td>
-        <td style="border:1px solid #cbd5e1;padding:5px;">${r.cashier}</td>
-      </tr>`).join('');
-      printReportHTML('تقرير المرتجعات', ['التاريخ', 'المرتجع/الأصل', 'التفاصيل', 'القيمة', 'الرد', 'الكاشير'], html, `الإجمالي: ${formatNum(sum)} ر.س`);
-    });
+      exportToXlsx(rows, 'سجل_المرتجعات');
+    }
 
-    // ==================== TAB 5: INSURANCE ====================
-    function calcInsCopay() {
+    // ==================== PAGE 5: INSURANCE ====================
+    function calcInsuranceCopay() {
       const tot = parseFloat(document.getElementById('insTotal').value) || 0;
       const cov = parseFloat(document.getElementById('insCoverage').value) || 0;
-      document.getElementById('insCopay').value = formatNum(Math.max(0, tot - cov));
+      document.getElementById('insCopay').value = fmtMoney(Math.max(0, tot - cov));
     }
-    ['insTotal', 'insCoverage'].forEach(id => document.getElementById(id).addEventListener('input', calcInsCopay));
 
-    document.getElementById('btnAddIns').addEventListener('click', () => {
-      const date = document.getElementById('insDate').value;
+    function addInsurance() {
       const total = parseFloat(document.getElementById('insTotal').value) || 0;
       const coverage = parseFloat(document.getElementById('insCoverage').value) || 0;
       const copay = parseFloat(document.getElementById('insCopay').value) || 0;
-      if (!date || total <= 0) { showToast('يرجى إدخال التاريخ وإجمالي الفاتورة'); return; }
-      state.insurance.unshift({
-        id: 'ins_' + Date.now(),
-        date,
+      if (total <= 0) return alert('يرجى إدخال إجمالي الفاتورة');
+
+      const entry = {
+        id: Date.now(),
+        date: document.getElementById('insDate').value || todayISO(),
         invNo: document.getElementById('insInvNo').value.trim(),
-        company: document.getElementById('insCompany').value,
+        company: document.getElementById('insCompany').value.trim(),
         memberId: document.getElementById('insMemberId').value.trim(),
-        patientName: document.getElementById('insPatientName').value.trim(),
+        patient: document.getElementById('insPatient').value.trim(),
         total,
         coverage,
         copay,
-        method: document.getElementById('insMethod').value,
-        elecRef: document.getElementById('insElecRef').value.trim(),
+        payMethod: document.getElementById('insPayMethod').value,
+        epayRef: document.getElementById('insEpayRef').value.trim(),
         cashier: document.getElementById('insCashier').value
-      });
-      saveState();
-      ['insInvNo', 'insMemberId', 'insPatientName', 'insTotal', 'insCoverage', 'insCopay', 'insElecRef'].forEach(id => {
-        document.getElementById(id).value = '';
-      });
-      renderInsTable();
-      showToast('تم حفظ فاتورة التعاقد التأميني');
-    });
+      };
 
-    function getFilteredIns() {
-      const fd = document.getElementById('filterInsDate').value;
-      const fco = document.getElementById('filterInsCompany').value.trim();
-      const fc = document.getElementById('filterInsCashier').value;
-      return state.insurance.filter(i => (!fd || i.date === fd) && (!fco || i.company.includes(fco)) && (!fc || i.cashier === fc));
+      state.insurances.unshift(entry);
+      saveState();
+      renderInsTable();
+      ['insInvNo', 'insCompany', 'insMemberId', 'insPatient', 'insTotal', 'insCoverage', 'insCopay', 'insEpayRef'].forEach(id => document.getElementById(id).value = '');
+    }
+
+    function getFilteredInsurances() {
+      const fDate = document.getElementById('fltInsDate').value;
+      const fMethod = document.getElementById('fltInsMethod').value;
+      const q = document.getElementById('fltInsSearch').value.trim().toLowerCase();
+
+      return state.insurances.filter(i => {
+        if (fDate && i.date !== fDate) return false;
+        if (fMethod && i.payMethod !== fMethod) return false;
+        if (q && !`${i.company} ${i.patient} ${i.invNo} ${i.memberId}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+    }
+
+    function deleteInsurance(id) {
+      state.insurances = state.insurances.filter(x => x.id !== id);
+      saveState();
+      renderInsTable();
     }
 
     function renderInsTable() {
-      const rows = getFilteredIns();
-      const sumCopay = rows.reduce((a, b) => a + b.copay, 0);
-      const sumCov = rows.reduce((a, b) => a + b.coverage, 0);
-      document.getElementById('insFilteredCopay').textContent = `${formatNum(sumCopay)} ر.س`;
-      document.getElementById('insFilteredCov').textContent = `${formatNum(sumCov)} ر.س`;
-      const tbody = document.getElementById('insTableBody');
-      if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="10" class="p-4 text-center text-slate-400">لا توجد فواتير تأمين مطابقة</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = rows.map(i => `
-        <tr class="hover:bg-slate-50">
-          <td class="p-2">${i.date}</td>
-          <td class="p-2 font-semibold">${i.invNo || '—'}</td>
-          <td class="p-2 font-bold text-blue-900">${i.company}</td>
-          <td class="p-2">${i.patientName || '—'}<br/><span class="text-[10px] text-slate-400">${i.memberId || ''}</span></td>
-          <td class="p-2">${formatNum(i.total)}</td>
-          <td class="p-2 text-blue-700 font-bold">${formatNum(i.coverage)}</td>
-          <td class="p-2 text-emerald-700 font-extrabold">${formatNum(i.copay)}</td>
-          <td class="p-2 font-bold">${i.method}</td>
-          <td class="p-2">${i.cashier}</td>
-          <td class="p-2"><button data-del-ins="${i.id}" class="text-rose-600 font-bold">حذف</button></td>
+      const rows = getFilteredInsurances();
+      document.getElementById('insTbody').innerHTML = rows.map(i => `
+        <tr>
+          <td>${i.date}</td>
+          <td><strong>${i.invNo || '-'}</strong></td>
+          <td>${i.company || '-'}</td>
+          <td>${i.memberId || '-'}</td>
+          <td>${i.patient || '-'}</td>
+          <td>${fmtMoney(i.total)}</td>
+          <td>${fmtMoney(i.coverage)}</td>
+          <td><strong>${fmtMoney(i.copay)}</strong></td>
+          <td><span class="badge ${i.payMethod === 'نقدي' ? 'badge-green' : 'badge-blue'}">${i.payMethod}</span></td>
+          <td>${i.epayRef || '-'}</td>
+          <td>${i.cashier}</td>
+          <td class="no-print"><button class="btn btn-danger btn-sm" onclick="deleteInsurance(${i.id})">حذف</button></td>
         </tr>
       `).join('');
-      tbody.querySelectorAll('[data-del-ins]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.insurance = state.insurance.filter(x => x.id !== btn.dataset.delIns);
-          saveState();
-          renderInsTable();
-        });
-      });
     }
 
-    ['filterInsDate', 'filterInsCashier'].forEach(id => document.getElementById(id).addEventListener('change', renderInsTable));
-    document.getElementById('filterInsCompany').addEventListener('input', renderInsTable);
-    document.getElementById('btnClearInsFilter').addEventListener('click', () => {
-      document.getElementById('filterInsDate').value = '';
-      document.getElementById('filterInsCompany').value = '';
-      document.getElementById('filterInsCashier').value = '';
-      renderInsTable();
-    });
-    document.getElementById('btnExportInsExcel').addEventListener('click', () => {
-      const rows = getFilteredIns().map(i => ({
-        'التاريخ': i.date, 'رقم الفاتورة': i.invNo, 'جهة التعاقد': i.company, 'رقم العضوية': i.memberId,
-        'اسم المستفيد': i.patientName, 'الإجمالي': i.total, 'التغطية': i.coverage,
-        'التحمل المدفوع': i.copay, 'طريقة الدفع': i.method, 'المرجع': i.elecRef, 'الكاشير': i.cashier
+    function exportInsExcel() {
+      const rows = getFilteredInsurances().map(i => ({
+        'تاريخ الفاتورة': i.date,
+        'رقم فاتورة التعاقد': i.invNo,
+        'جهة التعاقد': i.company,
+        'رقم العضوية': i.memberId,
+        'اسم المستفيد': i.patient,
+        'إجمالي الفاتورة': i.total,
+        'قيمة التغطية': i.coverage,
+        'المبلغ المدفوع (التحمل)': i.copay,
+        'طريقة الدفع': i.payMethod,
+        'رقم العملية الإلكترونية': i.epayRef,
+        'الكاشير': i.cashier
       }));
-      exportToExcel(rows, 'التعاقدات_التأمينية', `التعاقدات_التأمينية_${todayISO()}.xlsx`);
-    });
-    document.getElementById('btnPrintInsPDF').addEventListener('click', () => {
-      const rows = getFilteredIns();
-      const sumCopay = rows.reduce((a, b) => a + b.copay, 0);
-      const html = rows.map(i => `<tr>
-        <td style="border:1px solid #cbd5e1;padding:5px;">${i.date}</td>
-        <td style="border:1px solid #cbd5e1;padding:5px;">${i.invNo}</td>
-        <td style="border:1px solid #cbd5e1;padding:5px;">${i.company}</td>
-        <td style="border:1px solid #cbd5e1;padding:5px;">${i.patientName}</td>
-        <td style="border:1px solid #cbd5e1;padding:5px;">${formatNum(i.copay)}</td>
-        <td style="border:1px solid #cbd5e1;padding:5px;">${i.method}</td>
-      </tr>`).join('');
-      printReportHTML('تقرير التعاقدات التأمينية', ['التاريخ', 'الفاتورة', 'الجهة', 'المستفيد', 'التحمل', 'الدفع'], html, `إجمالي التحمل: ${formatNum(sumCopay)} ر.س`);
-    });
-
-    // ==================== TAB 6: DASHBOARD & RECONCILIATION ====================
-    function getDashboardData() {
-      const pharm = document.getElementById('dashPharmacist').value;
-      const date = document.getElementById('dashDate').value;
-      const sysCash = parseFloat(document.getElementById('dashSystemCash').value);
-
-      // Matching cash record (supports overnight shifts)
-      const matchingCash = state.cashRecords.filter(c =>
-        c.pharmacist === pharm && (c.shiftStartDate === date || c.shiftEndDate === date)
-      );
-      const countedNet = matchingCash.length > 0 ? matchingCash[0].netCash : recalcCashCounter().net;
-
-      // Mada/SADAD for date
-      const madaRows = state.madaRecords.filter(m => m.date === date);
-      const madaOnly = madaRows.filter(m => m.type === 'Mada').reduce((a, b) => a + b.amount, 0);
-      const sadadOnly = madaRows.filter(m => m.type === 'SADAD').reduce((a, b) => a + b.amount, 0);
-      const madaTotal = madaOnly + sadadOnly;
-
-      // Returns for pharmacist/date
-      const retRows = state.returns.filter(r => r.date === date && r.cashier === pharm);
-      const retCash = retRows.filter(r => r.method === 'نقدي').reduce((a, b) => a + b.amount, 0);
-      const retMada = retRows.filter(r => r.method === 'مدى').reduce((a, b) => a + b.amount, 0);
-      const retTotal = retCash + retMada;
-
-      // Insurance copay for pharmacist/date
-      const insRows = state.insurance.filter(i => i.date === date && i.cashier === pharm);
-      const insCopayCash = insRows.filter(i => i.method === 'نقدي').reduce((a, b) => a + b.copay, 0);
-      const insCopayMada = insRows.filter(i => i.method === 'مدى').reduce((a, b) => a + b.copay, 0);
-      const insCopayTotal = insCopayCash + insCopayMada;
-
-      return { pharm, date, sysCash, countedNet, madaTotal, madaOnly, sadadOnly, retTotal, retCash, retMada, insCopayTotal, insCopayCash, insCopayMada };
+      exportToXlsx(rows, 'سجل_التعاقدات_التأمينية');
     }
 
-    function renderDashboard() {
-      const d = getDashboardData();
-      document.getElementById('dashCountedNetCash').textContent = `${formatNum(d.countedNet)} ر.س`;
-      document.getElementById('dashMadaTotal').textContent = `${formatNum(d.madaTotal)} ر.س`;
-      document.getElementById('dashMadaBreakdown').textContent = `مدى: ${formatNum(d.madaOnly)} | سداد: ${formatNum(d.sadadOnly)}`;
-      document.getElementById('dashRetTotal').textContent = `${formatNum(d.retTotal)} ر.س`;
-      document.getElementById('dashRetBreakdown').textContent = `نقدي: ${formatNum(d.retCash)} | مدى: ${formatNum(d.retMada)}`;
-      document.getElementById('dashInsCopayTotal').textContent = `${formatNum(d.insCopayTotal)} ر.س`;
-      document.getElementById('dashInsBreakdown').textContent = `نقدي: ${formatNum(d.insCopayCash)} | مدى: ${formatNum(d.insCopayMada)}`;
+    // ==================== PAGE 6: DASHBOARD & DEFICIT DIAGNOSIS ====================
+    function runDashboard() {
+      const pharm = document.getElementById('dashPharm').value;
+      const date = document.getElementById('dashDate').value || todayISO();
 
-      const badge = document.getElementById('dashMatchBadge');
-      const details = document.getElementById('dashVarianceDetails');
-      const box = document.getElementById('dashDiagnosticBox');
+      // Match cash log for pharmacist & date (supports midnight-spanning start or end date)
+      const matchedLogs = state.cashLogs.filter(c =>
+        c.pharmacist === pharm && (c.startDate === date || c.endDate === date)
+      );
 
-      if (!Number.isFinite(d.sysCash)) {
-        badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700';
-        badge.textContent = 'أدخل تقفيلة السيستم للمقارنة';
-        details.innerHTML = `<p>بمجرد إدخال مبلغ تقفيلة الكاش من السيستم، سيقوم النظام بفحص التطابق وتشخيص أي عجز أو زيادة مقارنةً بالمرتجعات النقدية وتحمل التعاقدات النقدي.</p>`;
-        renderClosuresTable();
-        return;
+      const latestLog = matchedLogs[0];
+      const netCash = latestLog ? latestLog.net : 0;
+
+      const manualPosInput = document.getElementById('dashPosCash').value;
+      const posCash = manualPosInput !== '' ? (parseFloat(manualPosInput) || 0) : (latestLog ? latestLog.pos : 0);
+
+      const diff = netCash - posCash;
+
+      // Filter shift transactions
+      const shiftEpays = state.epays.filter(e => e.pharmacist === pharm && e.date === date);
+      const shiftReturns = state.returns.filter(r => r.cashier === pharm && r.date === date);
+      const shiftIns = state.insurances.filter(i => i.cashier === pharm && i.date === date);
+
+      const madaSum = shiftEpays.filter(e => e.type === 'Mada').reduce((a, b) => a + b.amount, 0);
+      const sadadSum = shiftEpays.filter(e => e.type === 'SADAD').reduce((a, b) => a + b.amount, 0);
+      const epayTotal = madaSum + sadadSum;
+
+      const retAll = shiftReturns.reduce((a, b) => a + b.retVal, 0);
+      const retCash = shiftReturns.filter(r => r.method === 'نقدي').reduce((a, b) => a + b.retVal, 0);
+
+      const insAll = shiftIns.reduce((a, b) => a + b.copay, 0);
+      const insCash = shiftIns.filter(i => i.payMethod === 'نقدي').reduce((a, b) => a + b.copay, 0);
+
+      // Update KPIs
+      document.getElementById('dNetCash').textContent = fmtMoney(netCash) + ' ر.س';
+      document.getElementById('dPosCash').textContent = fmtMoney(posCash) + ' ر.س';
+      document.getElementById('dEpayTotal').textContent = fmtMoney(epayTotal) + ' ر.س';
+      document.getElementById('dRetAll').textContent = fmtMoney(retAll) + ' ر.س';
+      document.getElementById('dRetCash').textContent = fmtMoney(retCash);
+      document.getElementById('dInsAll').textContent = fmtMoney(insAll) + ' ر.س';
+      document.getElementById('dInsCash').textContent = fmtMoney(insCash);
+      document.getElementById('dMadaOnly').textContent = 'مدى: ' + fmtMoney(madaSum);
+      document.getElementById('dSadadOnly').textContent = fmtMoney(sadadSum);
+
+      const dDiffEl = document.getElementById('dDiffVal');
+      if (!latestLog && manualPosInput === '') {
+        dDiffEl.textContent = 'لا يوجد جرد مسجل';
+        dDiffEl.style.color = 'var(--muted)';
+      } else if (Math.abs(diff) < 0.01) {
+        dDiffEl.textContent = '✅ مطابقة تماماً (0.00)';
+        dDiffEl.style.color = 'var(--success)';
+      } else if (diff < 0) {
+        dDiffEl.textContent = `❌ عجز ${fmtMoney(Math.abs(diff))} ر.س`;
+        dDiffEl.style.color = 'var(--danger)';
+      } else {
+        dDiffEl.textContent = `⚠️ زيادة +${fmtMoney(diff)} ر.س`;
+        dDiffEl.style.color = 'var(--warning)';
       }
 
-      const diff = d.countedNet - d.sysCash; // negative = shortage, positive = surplus
+      // Smart Deficit / Variance Root-Cause Diagnosis
+      const diagBox = document.getElementById('diagnosisContainer');
       const absDiff = Math.abs(diff);
 
-      if (absDiff < 0.5) {
-        box.className = 'card p-4 space-y-2 border-2 border-emerald-400 bg-emerald-50/40';
-        badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-600 text-white';
-        badge.textContent = '✓ مطابقة 100% — لا يوجد عجز أو زيادة';
-        details.innerHTML = `<p class="font-bold text-emerald-800">صافي الكاش المعدود (${formatNum(d.countedNet)} ر.س) يطابق تماماً تقفيلة السيستم (${formatNum(d.sysCash)} ر.س).</p>`;
-      } else {
-        const isShortage = diff < 0;
-        box.className = `card p-4 space-y-2 border-2 ${isShortage ? 'border-rose-400 bg-rose-50/40' : 'border-amber-400 bg-amber-50/40'}`;
-        badge.className = `px-3 py-1 rounded-full text-xs font-bold ${isShortage ? 'bg-rose-600 text-white' : 'bg-amber-600 text-white'}`;
-        badge.textContent = isShortage ? `عجز بمقدار ${formatNum(absDiff)} ر.س` : `زيادة بمقدار ${formatNum(absDiff)} ر.س`;
-
-        let diagLines = [];
-        if (isShortage && d.retCash > 0 && Math.abs(absDiff - d.retCash) < 1) {
-          diagLines.push(`🔍 <strong>تشخيص دقيق:</strong> العجز (${formatNum(absDiff)} ر.س) <strong>يساوي تماماً قيمة المرتجعات النقدية (${formatNum(d.retCash)} ر.س)</strong> التي أخذها العميل من الخزينة ولم تُخصم من تقرير السيستم!`);
-        } else if (!isShortage && d.insCopayCash > 0 && Math.abs(absDiff - d.insCopayCash) < 1) {
-          diagLines.push(`🔍 <strong>تشخيص دقيق:</strong> الزيادة (${formatNum(absDiff)} ر.س) <strong>تساوي تماماً قيمة التحمل النقدي للتعاقدات (${formatNum(d.insCopayCash)} ر.س)</strong> (لم يُجمع في تقفيلة الكاش الأساسية أو فُصل في شاشة التأمين)!`);
-        } else if (isShortage && d.insCopayCash > 0 && Math.abs(absDiff - d.insCopayCash) < 1) {
-          diagLines.push(`🔍 <strong>تشخيص دقيق:</strong> العجز (${formatNum(absDiff)} ر.س) <strong>يساوي قيمة التحمل النقدي للتعاقدات (${formatNum(d.insCopayCash)} ر.س)</strong> — تحقق من تحصيل التحمل من العميل أو قيده بالشبكة!`);
-        } else {
-          const netAdjustment = d.insCopayCash - d.retCash;
-          diagLines.push(`• الفرق الفعلي = <strong>${formatNum(diff)} ر.س</strong>.`);
-          diagLines.push(`• المرتجعات النقدية المسجلة: <strong>${formatNum(d.retCash)} ر.س</strong> | التحمل النقدي للتعاقدات: <strong>${formatNum(d.insCopayCash)} ر.س</strong>.`);
-          if (Math.abs(diff - netAdjustment) < 1 && (d.retCash > 0 || d.insCopayCash > 0)) {
-            diagLines.push(`🔍 <strong>الفرق مفسر بالكامل</strong> بصافي حركات التأمين والمرتجعات النقدية (${formatNum(netAdjustment)} ر.س)!`);
-          } else {
-            diagLines.push(`⚠️ تحقق من فواتير مدى التي قد تكون ضُغطت "كاش" بالخطأ، أو من دقة عدّ فئات النقد.`);
-          }
-        }
-        details.innerHTML = diagLines.map(l => `<p>${l}</p>`).join('');
-      }
-      renderClosuresTable();
-    }
-
-    ['dashPharmacist', 'dashDate', 'dashSystemCash'].forEach(id => {
-      document.getElementById(id).addEventListener('input', renderDashboard);
-      document.getElementById(id).addEventListener('change', renderDashboard);
-    });
-
-    document.getElementById('btnCloseShiftReset').addEventListener('click', () => {
-      const d = getDashboardData();
-      if (!Number.isFinite(d.sysCash)) { showToast('أدخل رقم تقفيلة السيستم أولاً'); return; }
-      openModal('اعتماد التقفيلة وتصفير الوردية', `سيتم حفظ تقفيلة ${d.pharmacist} بتاريخ ${d.date} في الأرشيف، وتصفير عدّاد الكاش لتسليم الوردية (مع بقاء العهدة ${formatNum(state.settings.floatAmount)} ر.س ثابتة).`, () => {
-        const diff = d.countedNet - d.sysCash;
-        let diagText = Math.abs(diff) < 0.5 ? 'مطابق' : (diff < 0 && Math.abs(Math.abs(diff) - d.retCash) < 1 ? 'عجز = مرتجع نقدي' : (Math.abs(Math.abs(diff) - d.insCopayCash) < 1 ? 'فرق = تحمل تأمين' : 'فرق قيد المراجعة'));
-        state.closures.unshift({
-          id: 'cl_' + Date.now(),
-          date: d.date,
-          pharmacist: d.pharmacist,
-          countedNet: d.countedNet,
-          sysCash: d.sysCash,
-          diff,
-          madaTotal: d.madaTotal,
-          retCash: d.retCash,
-          insCopayCash: d.insCopayCash,
-          diag: diagText
-        });
-        saveState();
-        clearCashCounterInputs();
-        document.getElementById('dashSystemCash').value = '';
-        renderDashboard();
-        showToast('تم اعتماد التقفيلة وتصفير العدّاد للوردية الجديدة');
-      });
-    });
-
-    function renderClosuresTable() {
-      const tbody = document.getElementById('closureTableBody');
-      if (!state.closures.length) {
-        tbody.innerHTML = `<tr><td colspan="9" class="p-4 text-center text-slate-400">لا توجد تقفيلات معتمدة بعد</td></tr>`;
+      if (!latestLog && manualPosInput === '') {
+        diagBox.innerHTML = `<div class="diag-box diag-warn"><strong>ℹ️ تنبيه:</strong> لم يتم العثور على جرد كاش محفوظ للصيدلي <strong>${pharm}</strong> في تاريخ <strong>${date}</strong>. يرجى حفظ الجرد من صفحة "عدّاد الكاش" أولاً.</div>`;
         return;
       }
-      tbody.innerHTML = state.closures.map(c => `
-        <tr class="hover:bg-slate-50">
-          <td class="p-2">${c.date}</td>
-          <td class="p-2 font-bold text-[#0f4c3a]">${c.pharmacist}</td>
-          <td class="p-2 font-bold">${formatNum(c.countedNet)}</td>
-          <td class="p-2">${formatNum(c.sysCash)}</td>
-          <td class="p-2 font-bold ${c.diff < -0.5 ? 'text-rose-700' : (c.diff > 0.5 ? 'text-amber-700' : 'text-emerald-700')}">${formatNum(c.diff)}</td>
-          <td class="p-2">${formatNum(c.madaTotal)}</td>
-          <td class="p-2">${formatNum(c.retCash)}</td>
-          <td class="p-2">${formatNum(c.insCopayCash)}</td>
-          <td class="p-2 font-semibold">${c.diag}</td>
-        </tr>
-      `).join('');
+
+      if (absDiff < 0.01) {
+        diagBox.innerHTML = `<div class="diag-box diag-ok"><strong>✅ التقفيلة مطابقة 100%:</strong> صافي النقد بالدرج يطابق مبيعات الكاش المسجلة على النظام بعد استبعاد العهدة الثابتة (${state.settings.custody} ر.س).</div>`;
+        return;
+      }
+
+      let clues = [];
+      // 1. Check if deficit equals cash returns taken by customer from drawer
+      if (diff < 0 && retCash > 0 && Math.abs(absDiff - retCash) < 0.05) {
+        clues.push(`🎯 <strong>تطابق تام مع المرتجعات النقدية:</strong> قيمة العجز (${fmtMoney(absDiff)} ر.س) تساوي بالضبط قيمة المرتجعات النقدية التي صُرفت للعملاء من الخزينة ولم تُخصم من تقرير مبيعات الكاش.`);
+      } else if (diff < 0 && retCash > 0) {
+        clues.push(`↩️ يوجد مرتجعات نقدية مسجلة بقيمة <strong>${fmtMoney(retCash)} ر.س</strong> (قد تفسر جزءاً من العجز إذا لم يخصمها النظام تلقائياً).`);
+      }
+
+      // 2. Check if variance equals cash insurance copay
+      if (insCash > 0 && Math.abs(absDiff - insCash) < 0.05) {
+        clues.push(`🎯 <strong>تطابق تام مع التحمل النقدي للتأمين:</strong> قيمة الفرق (${fmtMoney(absDiff)} ر.س) تساوي تماماً قيمة التحمل النقدي لفواتير التعاقدات التأمينية (${fmtMoney(insCash)} ر.س) — راجع ترحيل فواتير التأمين على النظام.`);
+      } else if (insCash > 0) {
+        clues.push(`🏥 إجمالي التحمل النقدي للتعاقدات التأمينية في هذا الشيفت هو <strong>${fmtMoney(insCash)} ر.س</strong>.`);
+      }
+
+      // 3. Check combined (Cash Returns - Cash Insurance Copay)
+      if (diff < 0 && retCash > 0 && insCash > 0 && Math.abs(absDiff - Math.abs(retCash - insCash)) < 0.05) {
+        clues.push(`🧩 <strong>تطابق مركب:</strong> الفرق يساوي صافي الحركة بين المرتجعات النقدية (${fmtMoney(retCash)}) والتحمل النقدي للتأمين (${fmtMoney(insCash)}).`);
+      }
+
+      // 4. Check unverified or mismatched Mada/SADAD transactions
+      const unverifiedEpay = shiftEpays.filter(e => e.auditStatus !== 'verified');
+      if (unverifiedEpay.length > 0) {
+        const unvSum = unverifiedEpay.reduce((a, b) => a + b.amount, 0);
+        clues.push(`💳 يوجد <strong>${unverifiedEpay.length}</strong> عملية مدى/سداد بإجمالي <strong>${fmtMoney(unvSum)} ر.س</strong> لم تُدقّق يدوياً مع الإيصالات الورقية (قد تكون عملية سُجلت كاش بالخطأ أو العكس).`);
+      }
+
+      if (clues.length === 0) {
+        clues.push(`🔍 لم يتطابق الفرق (${fmtMoney(absDiff)} ر.س) مباشرة مع المرتجعات النقدية أو تحمل التأمين؛ يُرجى مراجعة فئات العدّ، أو فواتير الآجل، أو إيصالات مدى/سداد غير المسجلة.`);
+      }
+
+      diagBox.innerHTML = `
+        <div class="diag-box ${diff < 0 ? 'diag-err' : 'diag-warn'}">
+          <div style="font-weight:800; margin-bottom:6px;">
+            ${diff < 0 ? `🚨 تحليل العجز (${fmtMoney(absDiff)} ر.س):` : `⚠️ تحليل الزيادة (+${fmtMoney(absDiff)} ر.س):`}
+          </div>
+          <ul style="padding-right:18px; font-size:0.84rem; line-height:1.7;">
+            ${clues.map(c => `<li>${c}</li>`).join('')}
+          </ul>
+        </div>
+      `;
     }
 
-    document.getElementById('btnPrintFullDashboard').addEventListener('click', () => {
-      const d = getDashboardData();
-      const html = `
-        <tr><td style="border:1px solid #cbd5e1;padding:6px;">الصيدلي / التاريخ</td><td style="border:1px solid #cbd5e1;padding:6px;">${d.pharmacist} — ${d.date}</td></tr>
-        <tr><td style="border:1px solid #cbd5e1;padding:6px;">صافي كاش العدّاد (بعد عهدة ${formatNum(state.settings.floatAmount)} ر.س)</td><td style="border:1px solid #cbd5e1;padding:6px;">${formatNum(d.countedNet)} ر.س</td></tr>
-        <tr><td style="border:1px solid #cbd5e1;padding:6px;">كاش السيستم المطلوب</td><td style="border:1px solid #cbd5e1;padding:6px;">${Number.isFinite(d.sysCash) ? formatNum(d.sysCash) : '—'} ر.س</td></tr>
-        <tr><td style="border:1px solid #cbd5e1;padding:6px;">إجمالي مدى وسداد</td><td style="border:1px solid #cbd5e1;padding:6px;">${formatNum(d.madaTotal)} ر.س</td></tr>
-        <tr><td style="border:1px solid #cbd5e1;padding:6px;">المرتجعات (نقدي / مدى)</td><td style="border:1px solid #cbd5e1;padding:6px;">${formatNum(d.retCash)} / ${formatNum(d.retMada)} ر.س</td></tr>
-        <tr><td style="border:1px solid #cbd5e1;padding:6px;">تحمل التعاقدات (نقدي / مدى)</td><td style="border:1px solid #cbd5e1;padding:6px;">${formatNum(d.insCopayCash)} / ${formatNum(d.insCopayMada)} ر.س</td></tr>
-      `;
-      printReportHTML('تقرير التقفيلة الشاملة للوردية', ['البند', 'القيمة'], html, `تشخيص الفروقات: ${document.getElementById('dashMatchBadge').textContent}`);
-    });
+    function endOfShiftReset() {
+      if (!confirm('هل تريد اعتماد التقفيلة الحالية وتصفير عداد الفئات لبدء الوردية الجديدة؟ (ستبقى العهدة 500 ر.س وجميع السجلات محفوظة)')) return;
+      resetCounterOnly();
+      document.getElementById('dashPosCash').value = '';
+      runDashboard();
+      alert('✅ تم تصفير عداد الوردية بنجاح، والعهدة الافتتاحية (' + state.settings.custody + ' ر.س) جاهزة للوردية التالية.');
+    }
 
-    // ==================== BACKUP / RESTORE ====================
-    document.getElementById('btnExportBackup').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `pharmacy_backup_${todayISO()}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('تم تحميل النسخة الاحتياطية');
-    });
-
-    document.getElementById('inputImportBackup').addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          state = { ...DEFAULT_STATE, ...parsed };
-          saveState();
-          initApp();
-          showToast('تم استيراد البيانات بنجاح');
-        } catch (err) {
-          showToast('ملف النسخة الاحتياطية غير صالح');
-        }
-      };
-      reader.readAsText(file);
-    });
+    // ==================== EXCEL EXPORT HELPER ====================
+    function exportToXlsx(rows, fileNamePrefix) {
+      if (!rows || rows.length === 0) {
+        return alert('لا توجد بيانات لتصديرها حالياً');
+      }
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'البيانات');
+      XLSX.writeFile(wb, `${fileNamePrefix}_${todayISO()}.xlsx`);
+    }
 
     // ==================== INIT ====================
-    function initApp() {
-      const today = todayISO();
-      const time = nowTime();
-      ['rosterDate', 'cashShiftStartDate', 'cashShiftEndDate', 'madaDate', 'retDate', 'insDate', 'dashDate'].forEach(id => {
-        if (!document.getElementById(id).value) document.getElementById(id).value = today;
-      });
-      ['madaTime', 'retTime'].forEach(id => {
-        if (!document.getElementById(id).value) document.getElementById(id).value = time;
-      });
-      refreshPharmacistSelects();
+    function init() {
+      loadState();
+      buildDenomInputs();
       renderSettings();
-      updateRosterAutoFields();
-      renderRosterTable();
-      recalcCashCounter();
+
+      // Default dates & times
+      const t = todayISO();
+      const tm = nowTimeISO();
+      ['schDate', 'cashStartDate', 'cashEndDate', 'epayDate', 'retDate', 'insDate', 'dashDate'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = t;
+      });
+      ['epayTime', 'retTime'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = tm;
+      });
+
+      updateDayName();
+      calcShiftHours();
+      calcCash();
+
+      renderScheduleTable();
       renderCashTable();
-      renderMadaTable();
+      renderEpayTable();
       renderReturnsTable();
       renderInsTable();
-      renderDashboard();
-      if (typeof lucide !== 'undefined') lucide.createIcons();
+
+      setInterval(() => {
+        const el = document.getElementById('cashLiveTime');
+        if (el) el.textContent = nowFullTimestamp();
+      }, 1000);
     }
 
-    window.addEventListener('DOMContentLoaded', initApp);
+    init();
   </script>
-<script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
-  });
-}
-</script>
 </body>
 </html>
