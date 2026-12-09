@@ -1,0 +1,12 @@
+{
+  "name": "نظام تقفيلة الصيدلية والشيفتات",
+  "short_name": "تقفيلة الصيدلية",
+  "description": "تطبيق خاص لإدارة جدول الدوام، عدّاد الكاش، الفيزا وسداد، المرتجعات، التعاقدات التأمينية، والتقفيلة الشاملة للصيدلي المجتمعي.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f766e",
+  "dir": "rtl",
+  "lang": "ar",
+  "orientation": "portrait-primary"
+}
