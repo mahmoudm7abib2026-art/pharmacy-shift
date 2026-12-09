@@ -1,12 +1,27 @@
 {
-  "name": "نظام تقفيلة الصيدلية والشيفتات",
-  "short_name": "تقفيلة الصيدلية",
-  "description": "تطبيق خاص لإدارة جدول الدوام، عدّاد الكاش، الفيزا وسداد، المرتجعات، التعاقدات التأمينية، والتقفيلة الشاملة للصيدلي المجتمعي.",
+  "name": "نظام إدارة وتقفيلة الصيدلية | صيدلية معاذ",
+  "short_name": "صيدلية معاذ",
+  "description": "تطبيق ويب لإدارة الدوام وعدّاد الكاش ومدى وسداد والمرتجعات والتعاقدات وتشخيص العجز",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#f8fafc",
+  "orientation": "portrait-primary",
+  "background_color": "#f1f5f9",
   "theme_color": "#0f766e",
   "dir": "rtl",
   "lang": "ar",
-  "orientation": "portrait-primary"
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='36' fill='%230f766e'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-size='96'>💊</text></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='96' fill='%230f766e'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-size='256'>💊</text></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
