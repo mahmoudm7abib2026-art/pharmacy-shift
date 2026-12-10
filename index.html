@@ -522,7 +522,7 @@
       background: #ffffff;
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
+      grid-template-columns: repeat(7, 1fr);
       z-index: 60;
       box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
     }
@@ -642,7 +642,6 @@
           <option value="schedule">📅 جدول دوام الصيادلة والورديات (وتصدير Excel)</option>
           <option value="petty">💸 مصروفات وتوريدات من الدرج (تُخصم من التقفيلة تلقائياً)</option>
           <option value="credit">⏳ فواتير آجلة / تحت التحصيل (دليفري أو ذمم)</option>
-          <option value="settings">⚙️ إعدادات الصيدلية، العهدة الافتتاحية (500 ر.س)، والطاقم الطبي</option>
         </select>
       </div>
 
@@ -901,91 +900,7 @@
         </div>
       </div>
 
-      <div id="sub-settings" style="display:none;">
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title">🏥 بيانات الفرع والعهدة الافتتاحية</div>
-          </div>
-          <div class="form-grid">
-            <div class="form-group">
-              <label>اسم الصيدلية / الفرع</label>
-              <input type="text" id="setBranchName" value="صيدلية معاذ" />
-            </div>
-            <div class="form-group">
-              <label>رقم الفرع / المدينة</label>
-              <input type="text" id="setBranchCode" placeholder="مثال: فرع 01 - جيزان" />
-            </div>
-            <div class="form-group">
-              <label>العهدة الافتتاحية الثابتة (ر.س)</label>
-              <input type="number" id="setCustody" value="500" step="0.01" />
-            </div>
-          </div>
-          <div class="btn-row">
-            <button class="btn btn-primary" onclick="saveSettings()">💾 حفظ الإعدادات</button>
-          </div>
-        </div>
 
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title">👨‍⚕️ الطاقم الطبي (إضافة وتعديل الاسم والوظيفة)</div>
-          </div>
-          <div class="form-grid">
-            <div class="form-group">
-              <label>الاسم</label>
-              <input type="text" id="newPharmName" placeholder="مثال: د. محمود حبيب" />
-            </div>
-            <div class="form-group">
-              <label>الوظيفة / المسمى الوظيفي</label>
-              <input type="text" id="newPharmRole" list="staffRolesList" placeholder="مثال: صيدلي، كاشير، مساعد صيدلي..." />
-              <datalist id="staffRolesList">
-                <option value="صيدلي">
-                <option value="صيدلي أول">
-                <option value="مدير فرع">
-                <option value="كاشير">
-                <option value="مساعد صيدلي">
-                <option value="فني صيدلة">
-              </datalist>
-            </div>
-          </div>
-          <div class="btn-row">
-            <button class="btn btn-primary" onclick="addPharmacist()">➕ إضافة للطاقم</button>
-          </div>
-          <div class="chip-list" id="pharmList"></div>
-
-          <div class="edit-staff-box" id="editStaffBox">
-            <div style="font-weight:800; font-size:0.86rem; color:var(--primary-dark); margin-bottom:8px;">✏️ تعديل بيانات عضو الطاقم مباشرة:</div>
-            <input type="hidden" id="editStaffIndex" />
-            <div class="form-grid">
-              <div class="form-group">
-                <label>الاسم الجديد</label>
-                <input type="text" id="editStaffName" />
-              </div>
-              <div class="form-group">
-                <label>الوظيفة الجديدة</label>
-                <input type="text" id="editStaffRole" list="staffRolesList" />
-              </div>
-            </div>
-            <div class="btn-row">
-              <button class="btn btn-primary btn-sm" onclick="saveEditedPharmacist()">💾 حفظ التعديل</button>
-              <button class="btn btn-outline btn-sm" onclick="cancelEditPharmacist()">إلغاء</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title">🛡️ النسخ الاحتياطي وحماية الإعدادات والبيانات</div>
-            <span class="badge badge-green" id="backupBadge">محفوظ محلياً</span>
-          </div>
-          <div class="backup-status-box" id="backupSummaryBox"></div>
-          <div class="btn-row">
-            <button class="btn btn-primary" onclick="createManualBackupCheckpoint()">🔒 تثبيت وحفظ نسخة احتياطية الآن</button>
-            <button class="btn btn-excel" onclick="downloadFullBackupFile()">⬇️ تحميل ملف النسخة الاحتياطية (.json)</button>
-            <button class="btn btn-outline" onclick="document.getElementById('restoreBackupInput').click()">⬆️ استعادة من ملف نسخة احتياطية</button>
-            <input type="file" id="restoreBackupInput" accept=".json,application/json" style="display:none;" onchange="restoreBackupFromFile(event)" />
-          </div>
-        </div>
-      </div>
     </section>
 
     <section id="page-2" class="page">
@@ -1685,6 +1600,114 @@
           <div class="kpi-grid" id="ovCountsGrid"></div>
         </div>
       </div>
+    <section id="page-7" class="page">
+      <div class="page-dropdown-bar">
+        <label for="page7Switcher">📂 اختر القسم المطلوب عرضه في هذه الصفحة:</label>
+        <select id="page7Switcher" onchange="switchPage7Sub(this.value)">
+          <option value="backup">النسخ الاحتياطي</option>
+          <option value="staff">طاقم الصيدلية</option>
+          <option value="treasury">اعدادات الخزينة</option>
+        </select>
+      </div>
+
+      <div id="sub-p7-backup">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🛡️ النسخ الاحتياطي وحماية الإعدادات والبيانات</div>
+            <span class="badge badge-green" id="backupBadge">محفوظ محلياً</span>
+          </div>
+          <div class="backup-status-box" id="backupSummaryBox"></div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="createManualBackupCheckpoint()">🔒 تثبيت وحفظ نسخة احتياطية الآن</button>
+            <button class="btn btn-excel" onclick="downloadFullBackupFile()">⬇️ تحميل ملف النسخة الاحتياطية (.json)</button>
+            <button class="btn btn-outline" onclick="document.getElementById('restoreBackupInput').click()">⬆️ استعادة من ملف نسخة احتياطية</button>
+            <input type="file" id="restoreBackupInput" accept=".json,application/json" style="display:none;" onchange="restoreBackupFromFile(event)" />
+          </div>
+        </div>
+      </div>
+
+      <div id="sub-p7-staff" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">👨‍⚕️ الطاقم الطبي (إضافة وتعديل الاسم والوظيفة)</div>
+            <span class="badge badge-blue">كود سريع (رقم)</span>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>الكود (رقم)</label>
+              <input type="number" id="newPharmCode" min="1" step="1" placeholder="مثال: 101" oninput="handleQuickCodeInput(this.value)" />
+            </div>
+            <div class="form-group">
+              <label>الاسم</label>
+              <input type="text" id="newPharmName" placeholder="مثال: د. محمود حبيب" />
+            </div>
+            <div class="form-group">
+              <label>الوظيفة / المسمى الوظيفي</label>
+              <input type="text" id="newPharmRole" list="staffRolesList" placeholder="مثال: صيدلي، كاشير، مساعد صيدلي..." />
+              <datalist id="staffRolesList">
+                <option value="صيدلي">
+                <option value="صيدلي أول">
+                <option value="مدير فرع">
+                <option value="كاشير">
+                <option value="مساعد صيدلي">
+                <option value="فني صيدلة">
+              </datalist>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="addPharmacist()">➕ إضافة للطاقم</button>
+          </div>
+          <div class="chip-list" id="pharmList"></div>
+
+          <div class="edit-staff-box" id="editStaffBox">
+            <div style="font-weight:800; font-size:0.86rem; color:var(--primary-dark); margin-bottom:8px;">✏️ تعديل بيانات عضو الطاقم مباشرة:</div>
+            <input type="hidden" id="editStaffIndex" />
+            <div class="form-grid">
+              <div class="form-group">
+                <label>الكود (رقم)</label>
+                <input type="number" id="editStaffCode" min="1" step="1" />
+              </div>
+              <div class="form-group">
+                <label>الاسم الجديد</label>
+                <input type="text" id="editStaffName" />
+              </div>
+              <div class="form-group">
+                <label>الوظيفة الجديدة</label>
+                <input type="text" id="editStaffRole" list="staffRolesList" />
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary btn-sm" onclick="saveEditedPharmacist()">💾 حفظ التعديل</button>
+              <button class="btn btn-outline btn-sm" onclick="cancelEditPharmacist()">إلغاء</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="sub-p7-treasury" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🏥 بيانات الفرع والعهدة الافتتاحية</div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>اسم الصيدلية / الفرع</label>
+              <input type="text" id="setBranchName" value="صيدلية معاذ" />
+            </div>
+            <div class="form-group">
+              <label>رقم الفرع / المدينة</label>
+              <input type="text" id="setBranchCode" placeholder="مثال: فرع 01 - جيزان" />
+            </div>
+            <div class="form-group">
+              <label>العهدة الافتتاحية الثابتة (ر.س)</label>
+              <input type="number" id="setCustody" value="500" step="0.01" />
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="saveSettings()">💾 حفظ الإعدادات</button>
+          </div>
+        </div>
+      </div>
     </section>
 
   </main>
@@ -1713,6 +1736,10 @@
     <button class="nav-btn" onclick="goPage(6, this)">
       <span class="ico">📊</span>
       <span>التقفيلة</span>
+    </button>
+    <button class="nav-btn" onclick="goPage(7, this)">
+      <span class="ico">⚙️</span>
+      <span>اعدادات</span>
     </button>
   </nav>
 
@@ -1744,7 +1771,7 @@
         branchCode: 'فرع جيزان',
         custody: 500,
         pharmacists: [
-          { name: 'د. محمود حبيب', role: 'صيدلي' }
+          { code: 1, name: 'د. محمود حبيب', role: 'صيدلي' }
         ]
       },
       schedules: [
@@ -1773,13 +1800,15 @@
 
     function normalizePharmacists(list) {
       if (!Array.isArray(list) || list.length === 0) {
-        return [{ name: 'د. محمود حبيب', role: 'صيدلي' }];
+        return [{ code: 1, name: 'د. محمود حبيب', role: 'صيدلي' }];
       }
-      return list.map(item => {
+      return list.map((item, i) => {
         if (typeof item === 'string') {
-          return { name: item, role: 'صيدلي' };
+          return { code: i + 1, name: item, role: 'صيدلي' };
         }
+        const parsedCode = parseInt(item && item.code, 10);
         return {
+          code: (!isNaN(parsedCode) && parsedCode > 0) ? parsedCode : (i + 1),
           name: (item && item.name) ? String(item.name).trim() : 'عضو الطاقم',
           role: (item && item.role) ? String(item.role).trim() : 'صيدلي'
         };
@@ -1788,7 +1817,22 @@
 
     function formatStaffLabel(staff) {
       if (!staff) return '';
-      return staff.role ? `${staff.name} — ${staff.role}` : staff.name;
+      const codePart = staff.code ? `[${staff.code}] ` : '';
+      return staff.role ? `${codePart}${staff.name} — ${staff.role}` : `${codePart}${staff.name}`;
+    }
+
+    function handleQuickCodeInput(val) {
+      const codeNum = parseInt(val, 10);
+      if (isNaN(codeNum)) return;
+      const match = state.settings.pharmacists.find(p => Number(p.code) === codeNum);
+      if (match) {
+        const label = formatStaffLabel(match);
+        document.querySelectorAll('.pharm-select').forEach(sel => {
+          if ([...sel.options].some(o => o.value === label)) {
+            sel.value = label;
+          }
+        });
+      }
     }
 
     function sanitizeParsedState(parsed) {
@@ -1948,7 +1992,12 @@
       document.getElementById('sub-schedule').style.display = val === 'schedule' ? 'block' : 'none';
       document.getElementById('sub-petty').style.display = val === 'petty' ? 'block' : 'none';
       document.getElementById('sub-credit').style.display = val === 'credit' ? 'block' : 'none';
-      document.getElementById('sub-settings').style.display = val === 'settings' ? 'block' : 'none';
+    }
+
+    function switchPage7Sub(val) {
+      document.getElementById('sub-p7-backup').style.display = val === 'backup' ? 'block' : 'none';
+      document.getElementById('sub-p7-staff').style.display = val === 'staff' ? 'block' : 'none';
+      document.getElementById('sub-p7-treasury').style.display = val === 'treasury' ? 'block' : 'none';
     }
 
     function switchPage2Sub(val) {
@@ -2047,8 +2096,8 @@
       const chipList = document.getElementById('pharmList');
       chipList.innerHTML = state.settings.pharmacists.map((p, idx) => `
         <div class="chip">
-          <span><strong>${p.name}</strong> <small style="opacity:0.85;">(${p.role || 'بدون وظيفة'})</small></span>
-          <button class="edit-chip-btn" onclick="openEditPharmacist(${idx})" title="تعديل الاسم أو الوظيفة">✏️</button>
+          <span><span class="badge badge-blue">#${p.code || (idx + 1)}</span> <strong>${p.name}</strong> <small style="opacity:0.85;">(${p.role || 'بدون وظيفة'})</small></span>
+          <button class="edit-chip-btn" onclick="openEditPharmacist(${idx})" title="تعديل الكود أو الاسم أو الوظيفة">✏️</button>
           ${state.settings.pharmacists.length > 1 ? `<button class="del-chip-btn" onclick="removePharmacist(${idx})" title="حذف">×</button>` : ''}
         </div>
       `).join('');
@@ -2067,21 +2116,33 @@
       alert('✅ تم حفظ إعدادات الفرع والعهدة بنجاح مع تحديث النسخة الاحتياطية');
     }
 
+    function getNextStaffCode() {
+      const codes = state.settings.pharmacists.map(p => parseInt(p.code, 10)).filter(n => !isNaN(n) && n > 0);
+      return codes.length ? Math.max(...codes) + 1 : 1;
+    }
+
     function addPharmacist() {
+      const codeInp = document.getElementById('newPharmCode');
       const nameInp = document.getElementById('newPharmName');
       const roleInp = document.getElementById('newPharmRole');
       const name = nameInp.value.trim();
       const role = roleInp.value.trim() || 'صيدلي';
+      let code = parseInt(codeInp.value, 10);
+      if (isNaN(code) || code <= 0) code = getNextStaffCode();
       if (!name) return alert('يرجى إدخال الاسم');
+
+      const codeTaken = state.settings.pharmacists.some(p => Number(p.code) === code);
+      if (codeTaken) return alert('هذا الكود الرقمي مستخدم بالفعل لعضو آخر في الطاقم، اختر رقماً مختلفاً');
 
       const exists = state.settings.pharmacists.some(
         p => p.name.toLowerCase() === name.toLowerCase() && (p.role || '').toLowerCase() === role.toLowerCase()
       );
       if (!exists) {
-        state.settings.pharmacists.push({ name, role });
+        state.settings.pharmacists.push({ code, name, role });
         saveState();
         renderSettings();
       }
+      codeInp.value = '';
       nameInp.value = '';
       roleInp.value = '';
     }
@@ -2090,6 +2151,7 @@
       const staff = state.settings.pharmacists[idx];
       if (!staff) return;
       document.getElementById('editStaffIndex').value = idx;
+      document.getElementById('editStaffCode').value = staff.code || (idx + 1);
       document.getElementById('editStaffName').value = staff.name;
       document.getElementById('editStaffRole').value = staff.role || '';
       document.getElementById('editStaffBox').style.display = 'block';
@@ -2106,12 +2168,17 @@
 
       const newName = document.getElementById('editStaffName').value.trim();
       const newRole = document.getElementById('editStaffRole').value.trim() || 'صيدلي';
+      let newCode = parseInt(document.getElementById('editStaffCode').value, 10);
+      if (isNaN(newCode) || newCode <= 0) newCode = oldStaff.code || (idx + 1);
       if (!newName) return alert('يرجى إدخال الاسم');
 
-      const oldLabel = formatStaffLabel(oldStaff);
-      const newLabel = formatStaffLabel({ name: newName, role: newRole });
+      const codeTaken = state.settings.pharmacists.some((p, i) => i !== idx && Number(p.code) === newCode);
+      if (codeTaken) return alert('هذا الكود الرقمي مستخدم بالفعل لعضو آخر في الطاقم');
 
-      state.settings.pharmacists[idx] = { name: newName, role: newRole };
+      const oldLabel = formatStaffLabel(oldStaff);
+      const newLabel = formatStaffLabel({ code: newCode, name: newName, role: newRole });
+
+      state.settings.pharmacists[idx] = { code: newCode, name: newName, role: newRole };
 
       if (oldLabel !== newLabel) {
         state.schedules.forEach(s => { if (s.pharmacist === oldLabel) s.pharmacist = newLabel; });
