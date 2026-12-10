@@ -476,6 +476,44 @@
       gap: 4px;
     }
 
+    .dash-visual-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .dash-meter-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .dash-meter-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: var(--secondary);
+    }
+
+    .dash-bar-track {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .dash-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -603,6 +641,7 @@
         <select id="page1Switcher" onchange="switchPage1Sub(this.value)">
           <option value="schedule">📅 جدول دوام الصيادلة والورديات (وتصدير Excel)</option>
           <option value="petty">💸 مصروفات وتوريدات من الدرج (تُخصم من التقفيلة تلقائياً)</option>
+          <option value="credit">⏳ فواتير آجلة / تحت التحصيل (دليفري أو ذمم)</option>
           <option value="settings">⚙️ إعدادات الصيدلية، العهدة الافتتاحية (500 ر.س)، والطاقم الطبي</option>
         </select>
       </div>
@@ -760,6 +799,103 @@
                 </tr>
               </thead>
               <tbody id="pettyTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="sub-credit" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">⏳ تسجيل فاتورة آجلة / تحت التحصيل (دليفري أو ذمم)</div>
+            <span class="badge badge-blue">يوضح أثر التحصيل في التقفيلة</span>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>التاريخ</label>
+              <input type="date" id="credDate" />
+            </div>
+            <div class="form-group">
+              <label>نوع الحساب</label>
+              <select id="credType">
+                <option value="دليفري تحت التحصيل">دليفري تحت التحصيل</option>
+                <option value="آجل / ذمم عملاء">آجل / ذمم عملاء</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>رقم الفاتورة</label>
+              <input type="text" id="credInvNo" placeholder="مثال: INV-504" />
+            </div>
+            <div class="form-group">
+              <label>اسم العميل / السائق</label>
+              <input type="text" id="credCustomer" placeholder="اسم العميل أو مندوب التوصيل" />
+            </div>
+            <div class="form-group">
+              <label>المبلغ المستحق (ر.س)</label>
+              <input type="number" id="credAmount" step="0.01" min="0" placeholder="0.00" />
+            </div>
+            <div class="form-group">
+              <label>حالة السداد</label>
+              <select id="credStatus">
+                <option value="unpaid">غير مسدد (قيد التحصيل)</option>
+                <option value="paid">تم التحصيل</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>الصيدلي / الموظف المسؤول</label>
+              <select id="credPharm" class="pharm-select"></select>
+            </div>
+            <div class="form-group full">
+              <label>ملاحظات</label>
+              <input type="text" id="credNotes" placeholder="مثال: توصيل حي الجامعة / سداد نهاية الأسبوع..." />
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="addCreditInvoice()">➕ حفظ الفاتورة الآجلة</button>
+            <button class="btn btn-excel" onclick="exportCreditExcel()">📊 تصدير Excel</button>
+            <button class="btn btn-pdf" onclick="window.print()">🖨️ طباعة PDF</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📑 سجل الفواتير الآجلة وتحت التحصيل</div>
+            <span class="badge badge-red" id="creditUnpaidBadge">غير مسدد: 0.00 ر.س</span>
+          </div>
+          <div class="filter-bar">
+            <div class="form-group">
+              <label>فلتر بالتاريخ</label>
+              <input type="date" id="fltCredDate" onchange="renderCreditTable()" />
+            </div>
+            <div class="form-group">
+              <label>حالة السداد</label>
+              <select id="fltCredStatus" onchange="renderCreditTable()">
+                <option value="">الكل</option>
+                <option value="unpaid">غير مسدد</option>
+                <option value="paid">تم التحصيل</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>بحث برقم الفاتورة / العميل</label>
+              <input type="text" id="fltCredSearch" placeholder="بحث..." oninput="renderCreditTable()" />
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>التاريخ</th>
+                  <th>النوع</th>
+                  <th>رقم الفاتورة</th>
+                  <th>العميل / السائق</th>
+                  <th>المبلغ (ر.س)</th>
+                  <th>حالة السداد</th>
+                  <th>الصيدلي المسؤول</th>
+                  <th>ملاحظات</th>
+                  <th class="no-print">إجراء</th>
+                </tr>
+              </thead>
+              <tbody id="creditTbody"></tbody>
             </table>
           </div>
         </div>
@@ -1363,89 +1499,190 @@
     </section>
 
     <section id="page-6" class="page">
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">📊 الداشبورد والتقفيلة الشاملة وتشخيص العجز</div>
-        </div>
-
-        <div class="form-grid">
-          <div class="form-group">
-            <label>اختر الصيدلي / الموظف</label>
-            <select id="dashPharm" class="pharm-select" onchange="runDashboard()"></select>
-          </div>
-          <div class="form-group">
-            <label>تاريخ الشيفت (يُطابق بدء أو انتهاء الوردية)</label>
-            <input type="date" id="dashDate" onchange="runDashboard()" />
-          </div>
-          <div class="form-group">
-            <label>إجمالي مبيعات الكاش بالنظام (POS) ر.س</label>
-            <input type="number" id="dashPosCash" step="0.01" placeholder="أدخل رقم النظام أو سيُسحب من الجرد" oninput="runDashboard()" />
-          </div>
-        </div>
-
-        <div class="kpi-grid" style="margin-top:14px;">
-          <div class="kpi-box">
-            <div class="kpi-label">صافي تقفيلة الكاش (بعد خصم العهدة)</div>
-            <div class="kpi-val" id="dNetCash">0.00 ر.س</div>
-          </div>
-          <div class="kpi-box">
-            <div class="kpi-label">صافي الكاش المتوقع (بعد خصم المصروفات)</div>
-            <div class="kpi-val" id="dPosCash">0.00 ر.س</div>
-            <div style="font-size:0.72rem; color:var(--muted); font-weight:700;" id="dPosSubNote">مبيعات POS: 0.00 | مصروفات: 0.00</div>
-          </div>
-          <div class="kpi-box">
-            <div class="kpi-label">حالة المطابقة والفرق</div>
-            <div class="kpi-val" id="dDiffVal">0.00 ر.س</div>
-          </div>
-          <div class="kpi-box">
-            <div class="kpi-label">إجمالي الشبكة (مدى + سداد)</div>
-            <div class="kpi-val" style="color:var(--info);" id="dEpayTotal">0.00 ر.س</div>
-          </div>
-        </div>
-
-        <div id="diagnosisContainer"></div>
+      <div class="page-dropdown-bar">
+        <label for="page6Switcher">📂 اختر القسم المطلوب عرضه في هذه الصفحة:</label>
+        <select id="page6Switcher" onchange="switchPage6Sub(this.value)">
+          <option value="closing">التقفيلة</option>
+          <option value="search">البحث</option>
+          <option value="dashboard">داش بورد</option>
+        </select>
       </div>
 
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">🔍 تفصيل بنود الوردية (المصروفات، المرتجعات، التأمين، مدى وسداد)</div>
+      <div id="sub-p6-closing">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📊 التقفيلة الشاملة وتشخيص العجز</div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>اختر الصيدلي / الموظف</label>
+              <select id="dashPharm" class="pharm-select" onchange="runDashboard()"></select>
+            </div>
+            <div class="form-group">
+              <label>تاريخ الشيفت (يُطابق بدء أو انتهاء الوردية)</label>
+              <input type="date" id="dashDate" onchange="runDashboard()" />
+            </div>
+            <div class="form-group">
+              <label>إجمالي مبيعات الكاش بالنظام (POS) ر.س</label>
+              <input type="number" id="dashPosCash" step="0.01" placeholder="أدخل رقم النظام أو سيُسحب من الجرد" oninput="runDashboard()" />
+            </div>
+          </div>
+
+          <div class="kpi-grid" style="margin-top:14px;">
+            <div class="kpi-box">
+              <div class="kpi-label">صافي تقفيلة الكاش (بعد خصم العهدة)</div>
+              <div class="kpi-val" id="dNetCash">0.00 ر.س</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">صافي الكاش المتوقع (بعد خصم المصروفات)</div>
+              <div class="kpi-val" id="dPosCash">0.00 ر.س</div>
+              <div style="font-size:0.72rem; color:var(--muted); font-weight:700;" id="dPosSubNote">مبيعات POS: 0.00 | مصروفات: 0.00</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">حالة المطابقة والفرق</div>
+              <div class="kpi-val" id="dDiffVal">0.00 ر.س</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">إجمالي الشبكة (مدى + سداد)</div>
+              <div class="kpi-val" style="color:var(--info);" id="dEpayTotal">0.00 ر.س</div>
+            </div>
+          </div>
+
+          <div id="diagnosisContainer"></div>
         </div>
-        <div class="kpi-grid">
-          <div class="kpi-box">
-            <div class="kpi-label">مصروفات وتوريدات من الدرج</div>
-            <div class="kpi-val" style="color:var(--warning);" id="dPettyAll">0.00 ر.س</div>
-            <div style="font-size:0.75rem; color:var(--muted); font-weight:700;">مخصومة تلقائياً من الكاش المتوقع</div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🔍 تفصيل بنود الوردية (المصروفات، الآجل، المرتجعات، التأمين، مدى وسداد)</div>
           </div>
-          <div class="kpi-box">
-            <div class="kpi-label">إجمالي المرتجعات (نقدي + مدى)</div>
-            <div class="kpi-val" id="dRetAll">0.00 ر.س</div>
-            <div style="font-size:0.75rem; color:var(--danger); font-weight:700;">منها مرتجع نقدي من الخزينة: <span id="dRetCash">0.00</span> ر.س</div>
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <div class="kpi-label">مصروفات وتوريدات من الدرج</div>
+              <div class="kpi-val" style="color:var(--warning);" id="dPettyAll">0.00 ر.س</div>
+              <div style="font-size:0.75rem; color:var(--muted); font-weight:700;">مخصومة تلقائياً من الكاش المتوقع</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">فواتير آجلة / تحت التحصيل (غير مسدد)</div>
+              <div class="kpi-val" style="color:var(--danger);" id="dCreditUnpaid">0.00 ر.س</div>
+              <div style="font-size:0.75rem; color:var(--muted); font-weight:700;">قيد التحصيل (دليفري أو ذمم)</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">إجمالي المرتجعات (نقدي + مدى)</div>
+              <div class="kpi-val" id="dRetAll">0.00 ر.س</div>
+              <div style="font-size:0.75rem; color:var(--danger); font-weight:700;">منها مرتجع نقدي من الخزينة: <span id="dRetCash">0.00</span> ر.س</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">تحملات التعاقدات التأمينية</div>
+              <div class="kpi-val" id="dInsAll">0.00 ر.س</div>
+              <div style="font-size:0.75rem; color:var(--primary); font-weight:700;">منها تحمل نقدي: <span id="dInsCash">0.00</span> ر.س</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">تفصيل مدى وسداد</div>
+              <div class="kpi-val" id="dMadaOnly">مدى: 0.00</div>
+              <div style="font-size:0.75rem; color:var(--muted); font-weight:700;">سداد: <span id="dSadadOnly">0.00</span> ر.س</div>
+            </div>
           </div>
-          <div class="kpi-box">
-            <div class="kpi-label">تحملات التعاقدات التأمينية</div>
-            <div class="kpi-val" id="dInsAll">0.00 ر.س</div>
-            <div style="font-size:0.75rem; color:var(--primary); font-weight:700;">منها تحمل نقدي: <span id="dInsCash">0.00</span> ر.س</div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🔄 قواعد ومواعيد التصفير (امتى الـ Reset؟)</div>
           </div>
-          <div class="kpi-box">
-            <div class="kpi-label">تفصيل مدى وسداد</div>
-            <div class="kpi-val" id="dMadaOnly">مدى: 0.00</div>
-            <div style="font-size:0.75rem; color:var(--muted); font-weight:700;">سداد: <span id="dSadadOnly">0.00</span> ر.س</div>
+          <ul style="padding-right:18px; font-size:0.85rem; line-height:1.8; color:#334155;">
+            <li><strong>1. العهدة الافتتاحية (<span id="ruleCustody">500</span> ر.س) ثابتة بدون تصفير:</strong> تظل في الدرج بصفة دائمة ولا تُصفّر أو تُسحب عند تسليم الوردية، ويقوم التطبيق بخصمها تلقائياً من إجمالي الجرد لاستخراج صافي المبيعات.</li>
+            <li><strong>2. التصفير الدوري عند تسليم الوردية (End-of-Shift Reset):</strong> يتم بعد حفظ سجل الجرد واعتماد التقفيلة في التقفيلة؛ حيث يُصفّر عداد الفئات لبدء الوردية التالية مع بقاء السجلات التاريخية محفوظة في الجداول.</li>
+            <li><strong>3. التصفير اليدوي للعداد (Manual Counter Reset):</strong> يُستخدم أثناء الجرد في حال الرغبة بإعادة عد الفئات من الصفر دون المساس بالسجلات المحفوظة أو قيمة العهدة الثابتة.</li>
+          </ul>
+          <div class="btn-row">
+            <button class="btn btn-danger" onclick="endOfShiftReset()">✅ اعتماد التقفيلة وتصفير عداد الوردية الحالية</button>
+            <button class="btn btn-pdf" onclick="window.print()">🖨️ طباعة التقرير الشامل PDF</button>
           </div>
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">🔄 قواعد ومواعيد التصفير (امتى الـ Reset؟)</div>
+      <div id="sub-p6-search" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🔎 البحث الشامل برقم الفاتورة أو المرجع</div>
+            <span class="badge badge-blue" id="globalSearchCount">0 نتيجة</span>
+          </div>
+          <div class="form-grid">
+            <div class="form-group full">
+              <label>ابحث في (مدى وسداد + المرتجعات + التعاقدات + الفواتير الآجلة)</label>
+              <input type="text" id="globalSearchInput" placeholder="أدخل رقم الفاتورة، رقم المرجع، رقم التفويض، رقم العضوية، اسم العميل، أو اسم الموظف..." oninput="runGlobalSearch()" />
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>القسم</th>
+                  <th>التاريخ / الوقت</th>
+                  <th>رقم الفاتورة / المرجع</th>
+                  <th>البيان / التفاصيل</th>
+                  <th>المبلغ (ر.س)</th>
+                  <th>الحالة / الطريقة</th>
+                  <th>المسؤول</th>
+                </tr>
+              </thead>
+              <tbody id="globalSearchTbody"></tbody>
+            </table>
+          </div>
         </div>
-        <ul style="padding-right:18px; font-size:0.85rem; line-height:1.8; color:#334155;">
-          <li><strong>1. العهدة الافتتاحية (<span id="ruleCustody">500</span> ر.س) ثابتة بدون تصفير:</strong> تظل في الدرج بصفة دائمة ولا تُصفّر أو تُسحب عند تسليم الوردية، ويقوم التطبيق بخصمها تلقائياً من إجمالي الجرد لاستخراج صافي المبيعات.</li>
-          <li><strong>2. التصفير الدوري عند تسليم الوردية (End-of-Shift Reset):</strong> يتم بعد حفظ سجل الجرد واعتماد التقفيلة في الداشبورد؛ حيث يُصفّر عداد الفئات لبدء الوردية التالية مع بقاء السجلات التاريخية محفوظة في الجداول.</li>
-          <li><strong>3. التصفير اليدوي للعداد (Manual Counter Reset):</strong> يُستخدم أثناء الجرد في حال الرغبة بإعادة عد الفئات من الصفر دون المساس بالسجلات المحفوظة أو قيمة العهدة الثابتة.</li>
-        </ul>
-        <div class="btn-row">
-          <button class="btn btn-danger" onclick="endOfShiftReset()">✅ اعتماد التقفيلة وتصفير عداد الوردية الحالية</button>
-          <button class="btn btn-pdf" onclick="window.print()">🖨️ طباعة التقرير الشامل PDF</button>
+      </div>
+
+      <div id="sub-p6-dashboard" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📈 داش بورد اليوم المختار</div>
+            <span class="badge badge-green" id="liveDashDateBadge">--</span>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>اختر اليوم المطلوب لعرض الداش بورد</label>
+              <input type="date" id="overviewDashDate" onchange="renderDayDashboard()" />
+            </div>
+            <div class="form-group" style="justify-content:flex-end;">
+              <button class="btn btn-outline" onclick="setOverviewToday()">اليوم الحالي</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid" style="margin-top:14px;">
+            <div class="kpi-box">
+              <div class="kpi-label">إجمالي صافي الكاش المقفّل</div>
+              <div class="kpi-val" style="color:var(--success);" id="ovNetCash">0.00 ر.س</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">إجمالي الشبكة (مدى + سداد)</div>
+              <div class="kpi-val" style="color:var(--info);" id="ovEpayTotal">0.00 ر.س</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">مصروفات وتوريدات الدرج</div>
+              <div class="kpi-val" style="color:var(--warning);" id="ovPettyTotal">0.00 ر.س</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">إجمالي المرتجعات</div>
+              <div class="kpi-val" style="color:var(--danger);" id="ovReturnsTotal">0.00 ر.س</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">تحملات التعاقدات التأمينية</div>
+              <div class="kpi-val" id="ovInsTotal">0.00 ر.س</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">فواتير آجلة غير مسددة</div>
+              <div class="kpi-val" style="color:var(--danger);" id="ovCreditUnpaid">0.00 ر.س</div>
+            </div>
+          </div>
+
+          <div class="dash-visual-grid" id="dashVisualMeters"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🗂️ ملخص حركات اليوم المختار</div>
+          </div>
+          <div class="kpi-grid" id="ovCountsGrid"></div>
         </div>
       </div>
     </section>
@@ -1523,6 +1760,7 @@
         }
       ],
       pettyCash: [],
+      creditInvoices: [],
       cashLogs: [],
       epays: [],
       returns: [],
@@ -1564,6 +1802,7 @@
         },
         schedules: Array.isArray(parsed && parsed.schedules) ? parsed.schedules : state.schedules,
         pettyCash: Array.isArray(parsed && parsed.pettyCash) ? parsed.pettyCash : [],
+        creditInvoices: Array.isArray(parsed && parsed.creditInvoices) ? parsed.creditInvoices : [],
         cashLogs: Array.isArray(parsed && parsed.cashLogs) ? parsed.cashLogs.map(c => ({
           ...c,
           entryType: c.entryType === 'snapshot' ? 'snapshot' : 'closing'
@@ -1654,6 +1893,7 @@
           renderSettings();
           renderScheduleTable();
           renderPettyTable();
+          renderCreditTable();
           renderCashTable();
           renderEpayTable();
           renderReturnsTable();
@@ -1677,7 +1917,7 @@
       const lastSaved = (state.meta && state.meta.lastSavedAt) ? state.meta.lastSavedAt : 'حفظ تلقائي نشط';
       const lastBackup = (state.meta && state.meta.lastBackupAt) ? state.meta.lastBackupAt : 'لم يُثبّت يدوياً بعد';
       const staffCount = state.settings.pharmacists.length;
-      const logsCount = state.cashLogs.length + state.epays.length + state.returns.length + state.insurances.length + state.schedules.length + state.pettyCash.length;
+      const logsCount = state.cashLogs.length + state.epays.length + state.returns.length + state.insurances.length + state.schedules.length + state.pettyCash.length + state.creditInvoices.length;
 
       if (badge) {
         badge.textContent = 'علامة الحفظ مفعّلة';
@@ -1686,7 +1926,7 @@
       box.innerHTML = `
         <div><strong>✅ علامة أمان الإعدادات والبيانات مفعّلة:</strong> يتم حفظ إعدادات الفرع والعهدة والطاقم الطبي تلقائياً مع نسخ احتياطي داخلي موازٍ لحمايتها من الفقد.</div>
         <div>• <strong>الفرع والعهدة:</strong> ${state.settings.branchName} — العهدة الثابتة ${fmtMoney(state.settings.custody)} ر.س — عدد الطاقم: ${staffCount}</div>
-        <div>• <strong>إجمالي السجلات المحفوظة:</strong> ${logsCount} سجل (دوام، مصروفات، كاش، مدى/سداد، مرتجعات، تعاقدات)</div>
+        <div>• <strong>إجمالي السجلات المحفوظة:</strong> ${logsCount} سجل (دوام، مصروفات، فواتير آجلة، كاش، مدى/سداد، مرتجعات، تعاقدات)</div>
         <div>• <strong>آخر حفظ تلقائي:</strong> ${lastSaved} | <strong>آخر تثبيت نسخة احتياطية:</strong> ${lastBackup}</div>
       `;
     }
@@ -1696,19 +1936,33 @@
       document.getElementById('page-' + num).classList.add('active');
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
-      if (num === 6) runDashboard();
+      if (num === 6) {
+        runDashboard();
+        runGlobalSearch();
+        renderDayDashboard();
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function switchPage1Sub(val) {
       document.getElementById('sub-schedule').style.display = val === 'schedule' ? 'block' : 'none';
       document.getElementById('sub-petty').style.display = val === 'petty' ? 'block' : 'none';
+      document.getElementById('sub-credit').style.display = val === 'credit' ? 'block' : 'none';
       document.getElementById('sub-settings').style.display = val === 'settings' ? 'block' : 'none';
     }
 
     function switchPage2Sub(val) {
       document.getElementById('sub-cash-counter').style.display = val === 'counter' ? 'block' : 'none';
       document.getElementById('sub-change-calc').style.display = val === 'change' ? 'block' : 'none';
+    }
+
+    function switchPage6Sub(val) {
+      document.getElementById('sub-p6-closing').style.display = val === 'closing' ? 'block' : 'none';
+      document.getElementById('sub-p6-search').style.display = val === 'search' ? 'block' : 'none';
+      document.getElementById('sub-p6-dashboard').style.display = val === 'dashboard' ? 'block' : 'none';
+      if (val === 'closing') runDashboard();
+      if (val === 'search') runGlobalSearch();
+      if (val === 'dashboard') renderDayDashboard();
     }
 
     function todayISO() {
@@ -1851,6 +2105,7 @@
       if (oldLabel !== newLabel) {
         state.schedules.forEach(s => { if (s.pharmacist === oldLabel) s.pharmacist = newLabel; });
         state.pettyCash.forEach(p => { if (p.pharmacist === oldLabel) p.pharmacist = newLabel; });
+        state.creditInvoices.forEach(cr => { if (cr.pharmacist === oldLabel) cr.pharmacist = newLabel; });
         state.cashLogs.forEach(c => { if (c.pharmacist === oldLabel) c.pharmacist = newLabel; });
         state.epays.forEach(e => { if (e.pharmacist === oldLabel) e.pharmacist = newLabel; });
         state.returns.forEach(r => { if (r.cashier === oldLabel) r.cashier = newLabel; });
@@ -1862,6 +2117,7 @@
       renderSettings();
       renderScheduleTable();
       renderPettyTable();
+      renderCreditTable();
       renderCashTable();
       renderEpayTable();
       renderReturnsTable();
@@ -2062,6 +2318,101 @@
         'الصيدلي المسؤول': p.pharmacist
       }));
       exportToXlsx(rows, 'سجل_مصروفات_وتوريدات_الدرج');
+    }
+
+    function addCreditInvoice() {
+      const amount = parseFloat(document.getElementById('credAmount').value);
+      const customer = document.getElementById('credCustomer').value.trim();
+      const invNo = document.getElementById('credInvNo').value.trim();
+      if (!amount || amount <= 0) return alert('يرجى إدخال مبلغ صحيح');
+      if (!customer && !invNo) return alert('يرجى إدخال اسم العميل/السائق أو رقم الفاتورة');
+
+      state.creditInvoices.unshift({
+        id: Date.now(),
+        date: document.getElementById('credDate').value || todayISO(),
+        type: document.getElementById('credType').value,
+        invNo,
+        customer,
+        amount,
+        status: document.getElementById('credStatus').value === 'paid' ? 'paid' : 'unpaid',
+        pharmacist: document.getElementById('credPharm').value,
+        notes: document.getElementById('credNotes').value.trim()
+      });
+
+      saveState();
+      renderCreditTable();
+      ['credInvNo', 'credCustomer', 'credAmount', 'credNotes'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('credStatus').value = 'unpaid';
+    }
+
+    function toggleCreditStatus(id) {
+      const item = state.creditInvoices.find(x => x.id === id);
+      if (!item) return;
+      item.status = item.status === 'paid' ? 'unpaid' : 'paid';
+      saveState();
+      renderCreditTable();
+    }
+
+    function deleteCreditInvoice(id) {
+      state.creditInvoices = state.creditInvoices.filter(x => x.id !== id);
+      saveState();
+      renderCreditTable();
+    }
+
+    function getFilteredCreditInvoices() {
+      const fDate = document.getElementById('fltCredDate').value;
+      const fStatus = document.getElementById('fltCredStatus').value;
+      const q = document.getElementById('fltCredSearch').value.trim().toLowerCase();
+
+      return state.creditInvoices.filter(cr => {
+        if (fDate && cr.date !== fDate) return false;
+        if (fStatus && cr.status !== fStatus) return false;
+        if (q && !`${cr.invNo} ${cr.customer} ${cr.type} ${cr.notes}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+    }
+
+    function renderCreditTable() {
+      const rows = getFilteredCreditInvoices();
+      const unpaidSum = rows.filter(r => r.status !== 'paid').reduce((a, b) => a + (Number(b.amount) || 0), 0);
+      const badge = document.getElementById('creditUnpaidBadge');
+      if (badge) badge.textContent = `غير مسدد: ${fmtMoney(unpaidSum)} ر.س`;
+
+      const tbody = document.getElementById('creditTbody');
+      tbody.innerHTML = rows.map(cr => {
+        const isPaid = cr.status === 'paid';
+        return `
+          <tr>
+            <td>${cr.date}</td>
+            <td><span class="badge badge-blue">${cr.type}</span></td>
+            <td><strong>${cr.invNo || '-'}</strong></td>
+            <td>${cr.customer || '-'}</td>
+            <td><strong>${fmtMoney(cr.amount)}</strong></td>
+            <td>
+              <button class="btn btn-sm ${isPaid ? 'badge-green' : 'badge-red'}" onclick="toggleCreditStatus(${cr.id})" title="اضغط لتغيير حالة السداد">
+                ${isPaid ? '✅ تم التحصيل' : '⏳ غير مسدد'}
+              </button>
+            </td>
+            <td>${cr.pharmacist}</td>
+            <td>${cr.notes || '-'}</td>
+            <td class="no-print"><button class="btn btn-danger btn-sm" onclick="deleteCreditInvoice(${cr.id})">حذف</button></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportCreditExcel() {
+      const rows = getFilteredCreditInvoices().map(cr => ({
+        'التاريخ': cr.date,
+        'النوع': cr.type,
+        'رقم الفاتورة': cr.invNo,
+        'العميل / السائق': cr.customer,
+        'المبلغ (ر.س)': cr.amount,
+        'حالة السداد': cr.status === 'paid' ? 'تم التحصيل' : 'غير مسدد',
+        'الصيدلي المسؤول': cr.pharmacist,
+        'ملاحظات': cr.notes
+      }));
+      exportToXlsx(rows, 'سجل_الفواتير_الآجلة_وتحت_التحصيل');
     }
 
     function buildDenomInputs() {
@@ -2586,6 +2937,9 @@
       const shiftPetty = state.pettyCash.filter(p => p.pharmacist === pharm && p.date === date);
       const pettySum = shiftPetty.reduce((a, b) => a + (Number(b.amount) || 0), 0);
 
+      const shiftCreditUnpaid = state.creditInvoices.filter(cr => cr.status !== 'paid' && cr.pharmacist === pharm && cr.date === date);
+      const creditUnpaidSum = shiftCreditUnpaid.reduce((a, b) => a + (Number(b.amount) || 0), 0);
+
       const expectedNetCash = rawPosCash - pettySum;
       const diff = netCash - expectedNetCash;
 
@@ -2608,6 +2962,7 @@
       document.getElementById('dPosSubNote').textContent = `مبيعات POS: ${fmtMoney(rawPosCash)} | مصروفات/توريد: -${fmtMoney(pettySum)}`;
       document.getElementById('dEpayTotal').textContent = fmtMoney(epayTotal) + ' ر.س';
       document.getElementById('dPettyAll').textContent = fmtMoney(pettySum) + ' ر.س';
+      document.getElementById('dCreditUnpaid').textContent = fmtMoney(creditUnpaidSum) + ' ر.س';
       document.getElementById('dRetAll').textContent = fmtMoney(retAll) + ' ر.س';
       document.getElementById('dRetCash').textContent = fmtMoney(retCash);
       document.getElementById('dInsAll').textContent = fmtMoney(insAll) + ' ر.س';
@@ -2649,6 +3004,10 @@
         clues.push(`💸 تم خصم مصروفات وتوريدات الدرج المسجلة تلقائياً بقيمة <strong>${fmtMoney(pettySum)} ر.س</strong> من مبيعات POS (${fmtMoney(rawPosCash)} ر.س).`);
       }
 
+      if (creditUnpaidSum > 0) {
+        clues.push(`⏳ يوجد فواتير آجلة / دليفري <strong>غير مسددة</strong> بقيمة <strong>${fmtMoney(creditUnpaidSum)} ر.س</strong> (جزء من الفارق قيد التحصيل وليس عجزاً مجهول السبب).`);
+      }
+
       if (diff < 0 && retCash > 0 && Math.abs(absDiff - retCash) < 0.05) {
         clues.push(`🎯 <strong>تطابق تام مع المرتجعات النقدية:</strong> قيمة العجز (${fmtMoney(absDiff)} ر.س) تساوي بالضبط قيمة المرتجعات النقدية التي صُرفت للعملاء من الخزينة ولم تُخصم من تقرير مبيعات الكاش.`);
       } else if (diff < 0 && retCash > 0) {
@@ -2684,6 +3043,164 @@
             ${clues.map(c => `<li>${c}</li>`).join('')}
           </ul>
         </div>
+      `;
+    }
+
+    function runGlobalSearch() {
+      const q = (document.getElementById('globalSearchInput').value || '').trim().toLowerCase();
+      const tbody = document.getElementById('globalSearchTbody');
+      const countBadge = document.getElementById('globalSearchCount');
+      if (!tbody) return;
+
+      const results = [];
+
+      state.epays.forEach(e => {
+        const hay = `${e.ref} ${e.auth} ${e.sadadBill} ${e.billerCode} ${e.card4} ${e.type} ${e.pharmacist} ${e.notes}`.toLowerCase();
+        if (!q || hay.includes(q)) {
+          results.push({
+            section: 'مدى / سداد',
+            badge: 'badge-blue',
+            dt: `${e.date} ${e.time}`,
+            code: e.ref || e.auth || e.sadadBill || '-',
+            desc: `${e.type}${e.card4 ? ` (****${e.card4})` : ''}${e.notes ? ` — ${e.notes}` : ''}`,
+            amount: fmtMoney(e.amount),
+            status: e.auditStatus === 'verified' ? 'مطابق للإيصال' : (e.auditStatus === 'mismatch' ? 'يوجد فرق' : 'بانتظار التدقيق'),
+            staff: e.pharmacist
+          });
+        }
+      });
+
+      state.returns.forEach(r => {
+        const hay = `${r.retInvNo} ${r.origInvNo} ${r.ref} ${r.details} ${r.reason} ${r.cashier}`.toLowerCase();
+        if (!q || hay.includes(q)) {
+          results.push({
+            section: 'المرتجعات',
+            badge: 'badge-red',
+            dt: `${r.date} ${r.time}`,
+            code: `مرتجع: ${r.retInvNo || '-'} | أصلية: ${r.origInvNo || '-'}`,
+            desc: `${r.details || r.reason || 'مرتجع عميل'}`,
+            amount: fmtMoney(r.retVal),
+            status: r.method,
+            staff: r.cashier
+          });
+        }
+      });
+
+      state.insurances.forEach(i => {
+        const hay = `${i.invNo} ${i.memberId} ${i.company} ${i.patient} ${i.epayRef} ${i.cashier}`.toLowerCase();
+        if (!q || hay.includes(q)) {
+          results.push({
+            section: 'التعاقدات',
+            badge: 'badge-green',
+            dt: i.date,
+            code: `فاتورة: ${i.invNo || '-'} | عضوية: ${i.memberId || '-'}`,
+            desc: `${i.company || 'تأمين'} — ${i.patient || 'مستفيد'}`,
+            amount: fmtMoney(i.copay),
+            status: i.payMethod,
+            staff: i.cashier
+          });
+        }
+      });
+
+      state.creditInvoices.forEach(cr => {
+        const hay = `${cr.invNo} ${cr.customer} ${cr.type} ${cr.notes} ${cr.pharmacist}`.toLowerCase();
+        if (!q || hay.includes(q)) {
+          results.push({
+            section: 'آجل / دليفري',
+            badge: 'badge-amber',
+            dt: cr.date,
+            code: cr.invNo || '-',
+            desc: `${cr.type} — ${cr.customer || '-'}${cr.notes ? ` (${cr.notes})` : ''}`,
+            amount: fmtMoney(cr.amount),
+            status: cr.status === 'paid' ? 'تم التحصيل' : 'غير مسدد',
+            staff: cr.pharmacist
+          });
+        }
+      });
+
+      if (countBadge) countBadge.textContent = `${results.length} نتيجة`;
+
+      if (results.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted); padding:16px;">لا توجد نتائج مطابقة للبحث الحالي</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = results.map(row => `
+        <tr>
+          <td><span class="badge ${row.badge}">${row.section}</span></td>
+          <td>${row.dt}</td>
+          <td><strong>${row.code}</strong></td>
+          <td>${row.desc}</td>
+          <td><strong>${row.amount} ر.س</strong></td>
+          <td>${row.status}</td>
+          <td>${row.staff}</td>
+        </tr>
+      `).join('');
+    }
+
+    function setOverviewToday() {
+      document.getElementById('overviewDashDate').value = todayISO();
+      renderDayDashboard();
+    }
+
+    function renderDayDashboard() {
+      const date = document.getElementById('overviewDashDate').value || todayISO();
+      const badge = document.getElementById('liveDashDateBadge');
+      if (badge) badge.textContent = `اليوم: ${date}`;
+
+      const dayClosings = state.cashLogs.filter(c => c.entryType !== 'snapshot' && (c.startDate === date || c.endDate === date));
+      const dayEpays = state.epays.filter(e => e.date === date);
+      const dayPetty = state.pettyCash.filter(p => p.date === date);
+      const dayReturns = state.returns.filter(r => r.date === date);
+      const dayIns = state.insurances.filter(i => i.date === date);
+      const dayCreditUnpaid = state.creditInvoices.filter(cr => cr.status !== 'paid' && cr.date === date);
+
+      const netCashSum = dayClosings.reduce((a, b) => a + (Number(b.net) || 0), 0);
+      const epaySum = dayEpays.reduce((a, b) => a + (Number(b.amount) || 0), 0);
+      const pettySum = dayPetty.reduce((a, b) => a + (Number(b.amount) || 0), 0);
+      const returnsSum = dayReturns.reduce((a, b) => a + (Number(b.retVal) || 0), 0);
+      const insSum = dayIns.reduce((a, b) => a + (Number(b.copay) || 0), 0);
+      const creditUnpaidSum = dayCreditUnpaid.reduce((a, b) => a + (Number(b.amount) || 0), 0);
+
+      document.getElementById('ovNetCash').textContent = fmtMoney(netCashSum) + ' ر.س';
+      document.getElementById('ovEpayTotal').textContent = fmtMoney(epaySum) + ' ر.س';
+      document.getElementById('ovPettyTotal').textContent = fmtMoney(pettySum) + ' ر.س';
+      document.getElementById('ovReturnsTotal').textContent = fmtMoney(returnsSum) + ' ر.س';
+      document.getElementById('ovInsTotal').textContent = fmtMoney(insSum) + ' ر.س';
+      document.getElementById('ovCreditUnpaid').textContent = fmtMoney(creditUnpaidSum) + ' ر.س';
+
+      const maxVal = Math.max(netCashSum, epaySum, pettySum, returnsSum, insSum, creditUnpaidSum, 1);
+      const meters = [
+        { label: 'صافي الكاش المقفّل', val: netCashSum, color: 'var(--success)' },
+        { label: 'مدى وسداد (الشبكة)', val: epaySum, color: 'var(--info)' },
+        { label: 'مصروفات وتوريدات الدرج', val: pettySum, color: 'var(--warning)' },
+        { label: 'المرتجعات', val: returnsSum, color: 'var(--danger)' },
+        { label: 'تحملات التأمين', val: insSum, color: 'var(--primary)' },
+        { label: 'فواتير آجلة غير مسددة', val: creditUnpaidSum, color: '#7c3aed' }
+      ];
+
+      document.getElementById('dashVisualMeters').innerHTML = meters.map(m => {
+        const pct = Math.min(100, Math.round((m.val / maxVal) * 100));
+        return `
+          <div class="dash-meter-card">
+            <div class="dash-meter-head">
+              <span>${m.label}</span>
+              <span>${fmtMoney(m.val)} ر.س (${pct}%)</span>
+            </div>
+            <div class="dash-bar-track">
+              <div class="dash-bar-fill" style="width:${pct}%; background:${m.color};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('ovCountsGrid').innerHTML = `
+        <div class="kpi-box"><div class="kpi-label">تقفيلات ورديات اليوم</div><div class="kpi-val">${dayClosings.length}</div></div>
+        <div class="kpi-box"><div class="kpi-label">عمليات مدى وسداد</div><div class="kpi-val">${dayEpays.length}</div></div>
+        <div class="kpi-box"><div class="kpi-label">حركات مصروفات/توريد</div><div class="kpi-val">${dayPetty.length}</div></div>
+        <div class="kpi-box"><div class="kpi-label">فواتير مرتجعات</div><div class="kpi-val">${dayReturns.length}</div></div>
+        <div class="kpi-box"><div class="kpi-label">فواتير تعاقدات</div><div class="kpi-val">${dayIns.length}</div></div>
+        <div class="kpi-box"><div class="kpi-label">فواتير آجلة غير مسددة</div><div class="kpi-val">${dayCreditUnpaid.length}</div></div>
       `;
     }
 
@@ -2797,7 +3314,7 @@
 
       const t = todayISO();
       const tm = nowTimeISO();
-      ['schDate', 'pettyDate', 'cashStartDate', 'cashEndDate', 'epayDate', 'retDate', 'insDate', 'dashDate'].forEach(id => {
+      ['schDate', 'pettyDate', 'credDate', 'cashStartDate', 'cashEndDate', 'epayDate', 'retDate', 'insDate', 'dashDate', 'overviewDashDate'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = t;
       });
@@ -2813,10 +3330,13 @@
 
       renderScheduleTable();
       renderPettyTable();
+      renderCreditTable();
       renderCashTable();
       renderEpayTable();
       renderReturnsTable();
       renderInsTable();
+      runGlobalSearch();
+      renderDayDashboard();
 
       setInterval(() => {
         const el = document.getElementById('cashLiveTime');
