@@ -1,4 +1,4 @@
-const CACHE_NAME = 'muath-pharmacy-pos-v2026-12-10-v3';
+const CACHE_NAME = 'muath-pharmacy-pos-v2026-12-10-v4';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
