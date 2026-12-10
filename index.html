@@ -913,7 +913,7 @@
             </div>
             <div class="form-group">
               <label>رقم الفرع / المدينة</label>
-              <input type="text" id="setBranchCode" placeholder="مثال: فرع 01 - الرياض" />
+              <input type="text" id="setBranchCode" placeholder="مثال: فرع 01 - جيزان" />
             </div>
             <div class="form-group">
               <label>العهدة الافتتاحية الثابتة (ر.س)</label>
@@ -1741,7 +1741,7 @@
     let state = {
       settings: {
         branchName: 'صيدلية معاذ',
-        branchCode: 'الفرع الرئيسي',
+        branchCode: 'فرع جيزان',
         custody: 500,
         pharmacists: [
           { name: 'د. محمود حبيب', role: 'صيدلي' }
@@ -1987,7 +1987,7 @@
     function getArabicDayName(isoDate) {
       const days = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
       const d = new Date(isoDate + 'T00:00:00');
-      return days[d.getDay()];
+      return isNaN(d.getTime()) ? '' : days[d.getDay()];
     }
 
     function addDaysISO(isoDate, daysToAdd) {
@@ -1997,6 +1997,17 @@
       const m = String(d.getMonth() + 1).padStart(2, '0');
       const day = String(d.getDate()).padStart(2, '0');
       return `${y}-${m}-${day}`;
+    }
+
+    function exportToXlsx(rows, baseFilename) {
+      if (typeof XLSX === 'undefined') {
+        alert('مكتبة Excel غير محمّلة حالياً، يمكنك استخدام زر طباعة PDF أو النسخ الاحتياطي JSON.');
+        return;
+      }
+      const ws = XLSX.utils.json_to_sheet(rows.length ? rows : [{ 'ملاحظة': 'لا توجد بيانات للتصدير' }]);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'البيانات');
+      XLSX.writeFile(wb, `${baseFilename}_${todayISO()}.xlsx`);
     }
 
     function syncPharmacistDropdowns() {
@@ -2160,7 +2171,7 @@
 
     function addSchedule() {
       const date = document.getElementById('schDate').value;
-      const day = document.getElementById('schDay').value;
+      const day = document.getElementById('schDay').value || getArabicDayName(date);
       const pharmacist = document.getElementById('schPharmacist').value;
       const start = document.getElementById('schStart').value;
       const end = document.getElementById('schEnd').value;
@@ -2673,6 +2684,12 @@
       renderEpayTable();
     }
 
+    function deleteEpay(id) {
+      state.epays = state.epays.filter(x => x.id !== id);
+      saveState();
+      renderEpayTable();
+    }
+
     function getFilteredEpays() {
       const fDate = document.getElementById('fltEpayDate').value;
       const fType = document.getElementById('fltEpayType').value;
@@ -2683,37 +2700,33 @@
         if (fDate && e.date !== fDate) return false;
         if (fType && e.type !== fType) return false;
         if (fAudit && e.auditStatus !== fAudit) return false;
-        if (q && !`${e.ref} ${e.auth} ${e.sadadBill} ${e.card4} ${e.notes}`.toLowerCase().includes(q)) return false;
+        if (q && !`${e.ref} ${e.auth} ${e.sadadBill} ${e.billerCode} ${e.card4} ${e.pharmacist} ${e.notes}`.toLowerCase().includes(q)) return false;
         return true;
       });
-    }
-
-    function deleteEpay(id) {
-      state.epays = state.epays.filter(x => x.id !== id);
-      saveState();
-      renderEpayTable();
     }
 
     function renderEpayTable() {
       const rows = getFilteredEpays();
       const tbody = document.getElementById('epayTbody');
       tbody.innerHTML = rows.map(e => {
-        const auditBtn = e.auditStatus === 'verified'
+        const auditBadge = e.auditStatus === 'verified'
           ? `<button class="btn btn-sm badge-green" onclick="cycleAuditStatus(${e.id})">✅ مطابق للإيصال</button>`
           : (e.auditStatus === 'mismatch'
               ? `<button class="btn btn-sm badge-red" onclick="cycleAuditStatus(${e.id})">⚠️ يوجد فرق</button>`
-              : `<button class="btn btn-sm badge-amber" onclick="cycleAuditStatus(${e.id})">⏳ اضغط للتدقيق</button>`);
+              : `<button class="btn btn-sm badge-amber" onclick="cycleAuditStatus(${e.id})">⏳ بانتظار التدقيق</button>`);
+        const authCard = [e.auth ? `تفويض: ${e.auth}` : '', e.card4 ? `بطاقة: *${e.card4}` : ''].filter(Boolean).join(' | ') || '-';
+        const sadadInfo = [e.sadadBill ? `فاتورة: ${e.sadadBill}` : '', e.billerCode ? `مفوتر: ${e.billerCode}` : ''].filter(Boolean).join(' | ') || '-';
         return `
           <tr>
-            <td>${e.entryTimestamp}</td>
-            <td>${e.date}<br><small>${e.time}</small></td>
-            <td><span class="badge ${e.type === 'Mada' ? 'badge-blue' : 'badge-amber'}">${e.type}</span></td>
+            <td>${e.entryTimestamp || '-'}</td>
+            <td>${e.date} ${e.time || ''}</td>
+            <td><span class="badge badge-blue">${e.type}</span></td>
             <td><strong>${fmtMoney(e.amount)}</strong></td>
             <td>${e.ref || '-'}</td>
-            <td>${e.type === 'Mada' ? `تفويض: ${e.auth || '-'}<br>بطاقة: ****${e.card4 || '----'}` : '-'}</td>
-            <td>${e.type === 'SADAD' ? `فاتورة: ${e.sadadBill || '-'}<br>مفوتر: ${e.billerCode || '-'}` : '-'}</td>
+            <td>${authCard}</td>
+            <td>${sadadInfo}</td>
             <td>${e.pharmacist}</td>
-            <td>${auditBtn}</td>
+            <td>${auditBadge}</td>
             <td>${e.notes || '-'}</td>
             <td class="no-print"><button class="btn btn-danger btn-sm" onclick="deleteEpay(${e.id})">حذف</button></td>
           </tr>
@@ -2723,35 +2736,38 @@
 
     function exportEpayExcel() {
       const rows = getFilteredEpays().map(e => ({
-        'وقت الإدخال الفعلي': e.entryTimestamp,
-        'تاريخ العملية': e.date,
-        'وقت العملية': e.time,
-        'نوع العملية': e.type,
+        'وقت الإدخال الفعلي': e.entryTimestamp || '',
+        'التاريخ': e.date,
+        'الوقت': e.time,
+        'النوع': e.type,
         'المبلغ (SAR)': e.amount,
-        'رقم المرجع': e.ref,
-        'رقم التفويض (مدى)': e.auth,
+        'المرجع': e.ref,
+        'رقم التفويض': e.auth,
         'آخر 4 أرقام': e.card4,
-        'رقم فاتورة سداد': e.sadadBill,
-        'رمز المفوتر': e.billerCode,
+        'فاتورة سداد': e.sadadBill,
+        'مفوتر سداد': e.billerCode,
         'الاسم والوظيفة': e.pharmacist,
-        'حالة التدقيق': e.auditStatus === 'verified' ? 'مطابق للإيصال' : (e.auditStatus === 'mismatch' ? 'يوجد فرق' : 'بانتظار التدقيق'),
-        'الملاحظات': e.notes
+        'التدقيق اليدوي': e.auditStatus,
+        'ملاحظات': e.notes
       }));
       exportToXlsx(rows, 'سجل_مدى_وسداد');
     }
 
     function calcReturnRem() {
-      const rVal = parseFloat(document.getElementById('retVal').value) || 0;
-      const oVal = parseFloat(document.getElementById('retOrigVal').value) || 0;
-      document.getElementById('retRemaining').value = fmtMoney(Math.max(0, oVal - rVal));
+      const retVal = parseFloat(document.getElementById('retVal').value) || 0;
+      const origVal = parseFloat(document.getElementById('retOrigVal').value) || 0;
+      const rem = Math.max(0, origVal - retVal);
+      document.getElementById('retRemaining').value = fmtMoney(rem);
     }
 
     function addReturn() {
-      const retVal = parseFloat(document.getElementById('retVal').value) || 0;
-      const origVal = parseFloat(document.getElementById('retOrigVal').value) || 0;
-      if (retVal <= 0) return alert('يرجى إدخال قيمة المرتجع');
+      const retVal = parseFloat(document.getElementById('retVal').value);
+      if (!retVal || retVal <= 0) return alert('يرجى إدخال قيمة مرتجع صحيحة');
 
-      const entry = {
+      const origVal = parseFloat(document.getElementById('retOrigVal').value) || 0;
+      const rem = Math.max(0, origVal - retVal);
+
+      state.returns.unshift({
         id: Date.now(),
         date: document.getElementById('retDate').value || todayISO(),
         time: document.getElementById('retTime').value || nowTimeISO(),
@@ -2760,18 +2776,23 @@
         details: document.getElementById('retDetails').value.trim(),
         retVal,
         origVal,
-        remaining: Math.max(0, origVal - retVal),
+        remaining: rem,
         method: document.getElementById('retMethod').value,
         ref: document.getElementById('retRef').value.trim(),
         reason: document.getElementById('retReason').value.trim(),
         cashier: document.getElementById('retCashier').value
-      };
+      });
 
-      state.returns.unshift(entry);
       saveState();
       renderReturnsTable();
       ['retInvNo', 'retOrigInvNo', 'retDetails', 'retVal', 'retOrigVal', 'retRef', 'retReason'].forEach(id => document.getElementById(id).value = '');
       document.getElementById('retRemaining').value = '0.00';
+    }
+
+    function deleteReturn(id) {
+      state.returns = state.returns.filter(x => x.id !== id);
+      saveState();
+      renderReturnsTable();
     }
 
     function getFilteredReturns() {
@@ -2782,29 +2803,24 @@
       return state.returns.filter(r => {
         if (fDate && r.date !== fDate) return false;
         if (fMethod && r.method !== fMethod) return false;
-        if (q && !`${r.retInvNo} ${r.origInvNo} ${r.details} ${r.reason}`.toLowerCase().includes(q)) return false;
+        if (q && !`${r.retInvNo} ${r.origInvNo} ${r.details} ${r.ref} ${r.reason}`.toLowerCase().includes(q)) return false;
         return true;
       });
     }
 
-    function deleteReturn(id) {
-      state.returns = state.returns.filter(x => x.id !== id);
-      saveState();
-      renderReturnsTable();
-    }
-
     function renderReturnsTable() {
       const rows = getFilteredReturns();
-      document.getElementById('retTbody').innerHTML = rows.map(r => `
+      const tbody = document.getElementById('retTbody');
+      tbody.innerHTML = rows.map(r => `
         <tr>
-          <td>${r.date}<br><small>${r.time}</small></td>
+          <td>${r.date} ${r.time || ''}</td>
           <td><strong>${r.retInvNo || '-'}</strong></td>
           <td>${r.origInvNo || '-'}</td>
           <td>${r.details || '-'}</td>
           <td><strong style="color:var(--danger);">${fmtMoney(r.retVal)}</strong></td>
           <td>${fmtMoney(r.origVal)}</td>
           <td>${fmtMoney(r.remaining)}</td>
-          <td><span class="badge ${r.method === 'نقدي' ? 'badge-red' : 'badge-blue'}">${r.method}</span></td>
+          <td><span class="badge ${r.method === 'نقدي' ? 'badge-amber' : 'badge-blue'}">${r.method}</span></td>
           <td>${r.ref || '-'}</td>
           <td>${r.reason || '-'}</td>
           <td>${r.cashier}</td>
@@ -2815,53 +2831,63 @@
 
     function exportReturnsExcel() {
       const rows = getFilteredReturns().map(r => ({
-        'تاريخ المرتجع': r.date,
-        'وقت العملية': r.time,
-        'رقم فاتورة المرتجع': r.retInvNo,
-        'رقم الفاتورة الأصلية': r.origInvNo,
-        'تفاصيل المرتجع وكميته': r.details,
-        'إجمالي قيمة المرتجع': r.retVal,
-        'إجمالي قيمة الفاتورة الأصلية': r.origVal,
-        'الباقي من الفاتورة': r.remaining,
-        'طريقة رد المبلغ': r.method,
-        'المرجع الإلكتروني': r.ref,
-        'سبب المرتجع': r.reason,
+        'التاريخ': r.date,
+        'الوقت': r.time,
+        'فاتورة المرتجع': r.retInvNo,
+        'الفاتورة الأصلية': r.origInvNo,
+        'التفاصيل والكمية': r.details,
+        'قيمة المرتجع': r.retVal,
+        'قيمة الأصلية': r.origVal,
+        'الباقي': r.remaining,
+        'طريقة الرد': r.method,
+        'المرجع': r.ref,
+        'السبب': r.reason,
         'الاسم والوظيفة': r.cashier
       }));
       exportToXlsx(rows, 'سجل_المرتجعات');
     }
 
     function calcInsuranceCopay() {
-      const tot = parseFloat(document.getElementById('insTotal').value) || 0;
+      const total = parseFloat(document.getElementById('insTotal').value) || 0;
       const cov = parseFloat(document.getElementById('insCoverage').value) || 0;
-      document.getElementById('insCopay').value = fmtMoney(Math.max(0, tot - cov));
+      const copayInput = document.getElementById('insCopay');
+      if (total > 0 || cov > 0) {
+        copayInput.value = Math.max(0, total - cov).toFixed(2);
+      }
     }
 
     function addInsurance() {
       const total = parseFloat(document.getElementById('insTotal').value) || 0;
-      const coverage = parseFloat(document.getElementById('insCoverage').value) || 0;
+      const cov = parseFloat(document.getElementById('insCoverage').value) || 0;
       const copay = parseFloat(document.getElementById('insCopay').value) || 0;
-      if (total <= 0) return alert('يرجى إدخال إجمالي الفاتورة');
+      const company = document.getElementById('insCompany').value.trim();
 
-      const entry = {
+      if (total <= 0 && copay <= 0) return alert('يرجى إدخال قيمة الفاتورة أو مبلغ التحمل');
+
+      state.insurances.unshift({
         id: Date.now(),
         date: document.getElementById('insDate').value || todayISO(),
         invNo: document.getElementById('insInvNo').value.trim(),
-        company: document.getElementById('insCompany').value.trim(),
+        company: company || 'تأمين',
         memberId: document.getElementById('insMemberId').value.trim(),
         patient: document.getElementById('insPatient').value.trim(),
         total,
-        coverage,
+        coverage: cov,
         copay,
         payMethod: document.getElementById('insPayMethod').value,
         epayRef: document.getElementById('insEpayRef').value.trim(),
         cashier: document.getElementById('insCashier').value
-      };
+      });
 
-      state.insurances.unshift(entry);
       saveState();
       renderInsTable();
       ['insInvNo', 'insCompany', 'insMemberId', 'insPatient', 'insTotal', 'insCoverage', 'insCopay', 'insEpayRef'].forEach(id => document.getElementById(id).value = '');
+    }
+
+    function deleteInsurance(id) {
+      state.insurances = state.insurances.filter(x => x.id !== id);
+      saveState();
+      renderInsTable();
     }
 
     function getFilteredInsurances() {
@@ -2872,24 +2898,19 @@
       return state.insurances.filter(i => {
         if (fDate && i.date !== fDate) return false;
         if (fMethod && i.payMethod !== fMethod) return false;
-        if (q && !`${i.company} ${i.patient} ${i.invNo} ${i.memberId}`.toLowerCase().includes(q)) return false;
+        if (q && !`${i.invNo} ${i.company} ${i.memberId} ${i.patient} ${i.epayRef}`.toLowerCase().includes(q)) return false;
         return true;
       });
     }
 
-    function deleteInsurance(id) {
-      state.insurances = state.insurances.filter(x => x.id !== id);
-      saveState();
-      renderInsTable();
-    }
-
     function renderInsTable() {
       const rows = getFilteredInsurances();
-      document.getElementById('insTbody').innerHTML = rows.map(i => `
+      const tbody = document.getElementById('insTbody');
+      tbody.innerHTML = rows.map(i => `
         <tr>
           <td>${i.date}</td>
           <td><strong>${i.invNo || '-'}</strong></td>
-          <td>${i.company || '-'}</td>
+          <td>${i.company}</td>
           <td>${i.memberId || '-'}</td>
           <td>${i.patient || '-'}</td>
           <td>${fmtMoney(i.total)}</td>
@@ -2905,16 +2926,16 @@
 
     function exportInsExcel() {
       const rows = getFilteredInsurances().map(i => ({
-        'تاريخ الفاتورة': i.date,
-        'رقم فاتورة التعاقد': i.invNo,
+        'التاريخ': i.date,
+        'فاتورة التعاقد': i.invNo,
         'جهة التعاقد': i.company,
         'رقم العضوية': i.memberId,
-        'اسم المستفيد': i.patient,
+        'المستفيد': i.patient,
         'إجمالي الفاتورة': i.total,
-        'قيمة التغطية': i.coverage,
-        'المبلغ المدفوع (التحمل)': i.copay,
+        'التغطية': i.coverage,
+        'التحمل': i.copay,
         'طريقة الدفع': i.payMethod,
-        'رقم العملية الإلكترونية': i.epayRef,
+        'رقم العملية': i.epayRef,
         'الاسم والوظيفة': i.cashier
       }));
       exportToXlsx(rows, 'سجل_التعاقدات_التأمينية');
@@ -2924,180 +2945,132 @@
       const pharm = document.getElementById('dashPharm').value;
       const date = document.getElementById('dashDate').value || todayISO();
 
-      const matchedLogs = state.cashLogs.filter(c =>
-        c.entryType !== 'snapshot' && c.pharmacist === pharm && (c.startDate === date || c.endDate === date)
-      );
+      const matchingClosings = state.cashLogs.filter(c => {
+        const typeOk = (c.entryType || 'closing') === 'closing';
+        const pharmOk = !pharm || c.pharmacist === pharm;
+        const dateOk = !date || c.startDate === date || c.endDate === date;
+        return typeOk && pharmOk && dateOk;
+      });
 
-      const latestLog = matchedLogs[0];
-      const netCash = latestLog ? latestLog.net : 0;
+      const netCash = matchingClosings.reduce((s, c) => s + (Number(c.net) || 0), 0);
+      const loggedPosSum = matchingClosings.reduce((s, c) => s + (Number(c.pos) || 0), 0);
 
-      const manualPosInput = document.getElementById('dashPosCash').value;
-      const rawPosCash = manualPosInput !== '' ? (parseFloat(manualPosInput) || 0) : (latestLog ? latestLog.pos : 0);
+      const posInputEl = document.getElementById('dashPosCash');
+      const manualPos = parseFloat(posInputEl.value);
+      const posGross = !isNaN(manualPos) && posInputEl.value !== '' ? manualPos : loggedPosSum;
 
-      const shiftPetty = state.pettyCash.filter(p => p.pharmacist === pharm && p.date === date);
-      const pettySum = shiftPetty.reduce((a, b) => a + (Number(b.amount) || 0), 0);
+      const pettyRows = state.pettyCash.filter(p => (!pharm || p.pharmacist === pharm) && (!date || p.date === date));
+      const pettyAll = pettyRows.reduce((s, p) => s + (Number(p.amount) || 0), 0);
 
-      const shiftCreditUnpaid = state.creditInvoices.filter(cr => cr.status !== 'paid' && cr.pharmacist === pharm && cr.date === date);
-      const creditUnpaidSum = shiftCreditUnpaid.reduce((a, b) => a + (Number(b.amount) || 0), 0);
-
-      const expectedNetCash = rawPosCash - pettySum;
+      const expectedNetCash = posGross - pettyAll;
       const diff = netCash - expectedNetCash;
 
-      const shiftEpays = state.epays.filter(e => e.pharmacist === pharm && e.date === date);
-      const shiftReturns = state.returns.filter(r => r.cashier === pharm && r.date === date);
-      const shiftIns = state.insurances.filter(i => i.cashier === pharm && i.date === date);
+      const epayRows = state.epays.filter(e => (!pharm || e.pharmacist === pharm) && (!date || e.date === date));
+      const madaSum = epayRows.filter(e => e.type === 'Mada').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const sadadSum = epayRows.filter(e => e.type === 'SADAD').reduce((s, e) => s + (Number(e.amount) || 0), 0);
 
-      const madaSum = shiftEpays.filter(e => e.type === 'Mada').reduce((a, b) => a + b.amount, 0);
-      const sadadSum = shiftEpays.filter(e => e.type === 'SADAD').reduce((a, b) => a + b.amount, 0);
-      const epayTotal = madaSum + sadadSum;
+      const retRows = state.returns.filter(r => (!pharm || r.cashier === pharm) && (!date || r.date === date));
+      const retAll = retRows.reduce((s, r) => s + (Number(r.retVal) || 0), 0);
+      const retCash = retRows.filter(r => r.method === 'نقدي').reduce((s, r) => s + (Number(r.retVal) || 0), 0);
 
-      const retAll = shiftReturns.reduce((a, b) => a + b.retVal, 0);
-      const retCash = shiftReturns.filter(r => r.method === 'نقدي').reduce((a, b) => a + b.retVal, 0);
+      const insRows = state.insurances.filter(i => (!pharm || i.cashier === pharm) && (!date || i.date === date));
+      const insAll = insRows.reduce((s, i) => s + (Number(i.copay) || 0), 0);
+      const insCash = insRows.filter(i => i.payMethod === 'نقدي').reduce((s, i) => s + (Number(i.copay) || 0), 0);
 
-      const insAll = shiftIns.reduce((a, b) => a + b.copay, 0);
-      const insCash = shiftIns.filter(i => i.payMethod === 'نقدي').reduce((a, b) => a + b.copay, 0);
+      const creditUnpaid = state.creditInvoices
+        .filter(cr => cr.status !== 'paid' && (!pharm || cr.pharmacist === pharm) && (!date || cr.date === date))
+        .reduce((s, cr) => s + (Number(cr.amount) || 0), 0);
 
       document.getElementById('dNetCash').textContent = fmtMoney(netCash) + ' ر.س';
       document.getElementById('dPosCash').textContent = fmtMoney(expectedNetCash) + ' ر.س';
-      document.getElementById('dPosSubNote').textContent = `مبيعات POS: ${fmtMoney(rawPosCash)} | مصروفات/توريد: -${fmtMoney(pettySum)}`;
-      document.getElementById('dEpayTotal').textContent = fmtMoney(epayTotal) + ' ر.س';
-      document.getElementById('dPettyAll').textContent = fmtMoney(pettySum) + ' ر.س';
-      document.getElementById('dCreditUnpaid').textContent = fmtMoney(creditUnpaidSum) + ' ر.س';
+      document.getElementById('dPosSubNote').textContent = `مبيعات POS: ${fmtMoney(posGross)} | مصروفات/توريدات: ${fmtMoney(pettyAll)}`;
+      document.getElementById('dEpayTotal').textContent = fmtMoney(madaSum + sadadSum) + ' ر.س';
+      document.getElementById('dPettyAll').textContent = fmtMoney(pettyAll) + ' ر.س';
+      document.getElementById('dCreditUnpaid').textContent = fmtMoney(creditUnpaid) + ' ر.س';
       document.getElementById('dRetAll').textContent = fmtMoney(retAll) + ' ر.س';
       document.getElementById('dRetCash').textContent = fmtMoney(retCash);
       document.getElementById('dInsAll').textContent = fmtMoney(insAll) + ' ر.س';
       document.getElementById('dInsCash').textContent = fmtMoney(insCash);
       document.getElementById('dMadaOnly').textContent = 'مدى: ' + fmtMoney(madaSum);
-      document.getElementById('dSadadOnly').textContent = 'سداد: ' + fmtMoney(sadadSum);
+      document.getElementById('dSadadOnly').textContent = fmtMoney(sadadSum);
 
-      const dDiffEl = document.getElementById('dDiffVal');
-      if (!latestLog && manualPosInput === '') {
-        dDiffEl.textContent = 'لا يوجد تقفيل مسجل';
-        dDiffEl.style.color = 'var(--muted)';
-      } else if (Math.abs(diff) < 0.01) {
-        dDiffEl.textContent = '✅ مطابقة تماماً (0.00)';
-        dDiffEl.style.color = 'var(--success)';
+      const diffEl = document.getElementById('dDiffVal');
+      diffEl.textContent = (diff > 0 ? '+' : '') + fmtMoney(diff) + ' ر.س';
+      diffEl.style.color = Math.abs(diff) < 0.01 ? 'var(--success)' : (diff < 0 ? 'var(--danger)' : 'var(--warning)');
+
+      const diagContainer = document.getElementById('diagnosisContainer');
+      if (Math.abs(diff) < 0.01) {
+        diagContainer.innerHTML = `<div class="diag-box diag-ok"><strong>✅ تقفيلة مطابقة تماماً:</strong> صافي الكاش المقفّل يطابق صافي الكاش المتوقع في النظام بعد استبعاد العهدة (${fmtMoney(state.settings.custody)} ر.س) وخصم المصروفات/التوريدات (${fmtMoney(pettyAll)} ر.س).</div>`;
       } else if (diff < 0) {
-        dDiffEl.textContent = `❌ عجز ${fmtMoney(Math.abs(diff))} ر.س`;
-        dDiffEl.style.color = 'var(--danger)';
+        const absDiff = Math.abs(diff);
+        diagContainer.innerHTML = `
+          <div class="diag-box diag-err">
+            <div style="font-weight:800; margin-bottom:6px;">⚠️ يوجد عجز نقدي قدره ${fmtMoney(absDiff)} ر.س — احتمالات المراجعة السريعة:</div>
+            <ul style="padding-right:18px; font-size:0.84rem; line-height:1.7;">
+              <li>تحقق من تسجيل جميع <strong>المصروفات والتوريدات من الدرج</strong> (المسجل حالياً: ${fmtMoney(pettyAll)} ر.س).</li>
+              <li>راجع <strong>المرتجعات النقدية</strong> (المسجل: ${fmtMoney(retCash)} ر.س) وتأكد من عدم تكرار خصمها أو وجود مرتجع غير مسجل.</li>
+              <li>راجع <strong>الفواتير الآجلة / تحت التحصيل غير المسددة</strong> (${fmtMoney(creditUnpaid)} ر.س) أو فروق الباقي للعملاء.</li>
+            </ul>
+          </div>`;
       } else {
-        dDiffEl.textContent = `⚠️ زيادة +${fmtMoney(diff)} ر.س`;
-        dDiffEl.style.color = 'var(--warning)';
+        diagContainer.innerHTML = `
+          <div class="diag-box diag-warn">
+            <strong>📈 توجد زيادة نقدية قدرها +${fmtMoney(diff)} ر.س:</strong> راجع فواتير الكاش غير المرحلة على النظام أو التحصيلات النقدية لفواتير آجلة أو فروق الباقي.
+          </div>`;
       }
+    }
 
-      const diagBox = document.getElementById('diagnosisContainer');
-      const absDiff = Math.abs(diff);
-
-      if (!latestLog && manualPosInput === '') {
-        diagBox.innerHTML = `<div class="diag-box diag-warn"><strong>ℹ️ تنبيه:</strong> لم يتم العثور على تقفيل وردية محفوظ لـ <strong>${pharm}</strong> في تاريخ <strong>${date}</strong> (لقطات الكاشير لا تُحتسب في التقفيلة). يرجى حفظ الجرد عبر زر «حفظ لتقفيل الوردية» من صفحة «عدّاد الكاش».</div>`;
-        return;
-      }
-
-      if (absDiff < 0.01) {
-        const pettyNote = pettySum > 0 ? ` وخصم مصروفات وتوريدات الدرج (${fmtMoney(pettySum)} ر.س)` : '';
-        diagBox.innerHTML = `<div class="diag-box diag-ok"><strong>✅ التقفيلة مطابقة 100%:</strong> صافي النقد بالدرج يطابق مبيعات الكاش المسجلة على النظام بعد استبعاد العهدة الثابتة (${state.settings.custody} ر.س)${pettyNote}.</div>`;
-        return;
-      }
-
-      let clues = [];
-      if (pettySum > 0) {
-        clues.push(`💸 تم خصم مصروفات وتوريدات الدرج المسجلة تلقائياً بقيمة <strong>${fmtMoney(pettySum)} ر.س</strong> من مبيعات POS (${fmtMoney(rawPosCash)} ر.س).`);
-      }
-
-      if (creditUnpaidSum > 0) {
-        clues.push(`⏳ يوجد فواتير آجلة / دليفري <strong>غير مسددة</strong> بقيمة <strong>${fmtMoney(creditUnpaidSum)} ر.س</strong> (جزء من الفارق قيد التحصيل وليس عجزاً مجهول السبب).`);
-      }
-
-      if (diff < 0 && retCash > 0 && Math.abs(absDiff - retCash) < 0.05) {
-        clues.push(`🎯 <strong>تطابق تام مع المرتجعات النقدية:</strong> قيمة العجز (${fmtMoney(absDiff)} ر.س) تساوي بالضبط قيمة المرتجعات النقدية التي صُرفت للعملاء من الخزينة ولم تُخصم من تقرير مبيعات الكاش.`);
-      } else if (diff < 0 && retCash > 0) {
-        clues.push(`↩️ يوجد مرتجعات نقدية مسجلة بقيمة <strong>${fmtMoney(retCash)} ر.س</strong> (قد تفسر جزءاً من العجز إذا لم يخصمها النظام تلقائياً).`);
-      }
-
-      if (insCash > 0 && Math.abs(absDiff - insCash) < 0.05) {
-        clues.push(`🎯 <strong>تطابق تام مع التحمل النقدي للتأمين:</strong> قيمة الفرق (${fmtMoney(absDiff)} ر.س) تساوي تماماً قيمة التحمل النقدي لفواتير التعاقدات التأمينية (${fmtMoney(insCash)} ر.س) — راجع ترحيل فواتير التأمين على النظام.`);
-      } else if (insCash > 0) {
-        clues.push(`🏥 إجمالي التحمل النقدي للتعاقدات التأمينية في هذا الشيفت هو <strong>${fmtMoney(insCash)} ر.س</strong>.`);
-      }
-
-      if (diff < 0 && retCash > 0 && insCash > 0 && Math.abs(absDiff - Math.abs(retCash - insCash)) < 0.05) {
-        clues.push(`🧩 <strong>تطابق مركب:</strong> الفرق يساوي صافي الحركة بين المرتجعات النقدية (${fmtMoney(retCash)}) والتحمل النقدي للتأمين (${fmtMoney(insCash)}).`);
-      }
-
-      const unverifiedEpay = shiftEpays.filter(e => e.auditStatus !== 'verified');
-      if (unverifiedEpay.length > 0) {
-        const unvSum = unverifiedEpay.reduce((a, b) => a + b.amount, 0);
-        clues.push(`💳 يوجد <strong>${unverifiedEpay.length}</strong> عملية مدى/سداد بإجمالي <strong>${fmtMoney(unvSum)} ر.س</strong> لم تُدقّق يدوياً مع الإيصالات الورقية (قد تكون عملية سُجلت كاش بالخطأ أو العكس).`);
-      }
-
-      if (clues.length === 0) {
-        clues.push(`🔍 لم يتطابق الفرق (${fmtMoney(absDiff)} ر.س) مباشرة مع المرتجعات النقدية أو تحمل التأمين؛ يُرجى مراجعة فئات العدّ، أو فواتير الآجل، أو إيصالات مدى/سداد غير المسجلة.`);
-      }
-
-      diagBox.innerHTML = `
-        <div class="diag-box ${diff < 0 ? 'diag-err' : 'diag-warn'}">
-          <div style="font-weight:800; margin-bottom:6px;">
-            ${diff < 0 ? `🚨 تحليل العجز (${fmtMoney(absDiff)} ر.س):` : `⚠️ تحليل الزيادة (+${fmtMoney(absDiff)} ر.س):`}
-          </div>
-          <ul style="padding-right:18px; font-size:0.84rem; line-height:1.7;">
-            ${clues.map(c => `<li>${c}</li>`).join('')}
-          </ul>
-        </div>
-      `;
+    function endOfShiftReset() {
+      if (!confirm('هل تريد اعتماد التقفيلة وتصفير عداد الفئات لبدء الوردية التالية مع بقاء جميع السجلات محفوظة؟')) return;
+      resetCounterOnly();
+      alert('✅ تم تصفير عداد الفئات بنجاح؛ يمكنك بدء الوردية الجديدة الآن.');
     }
 
     function runGlobalSearch() {
       const q = (document.getElementById('globalSearchInput').value || '').trim().toLowerCase();
-      const tbody = document.getElementById('globalSearchTbody');
-      const countBadge = document.getElementById('globalSearchCount');
-      if (!tbody) return;
-
       const results = [];
 
       state.epays.forEach(e => {
-        const hay = `${e.ref} ${e.auth} ${e.sadadBill} ${e.billerCode} ${e.card4} ${e.type} ${e.pharmacist} ${e.notes}`.toLowerCase();
+        const hay = `${e.type} ${e.ref} ${e.auth} ${e.sadadBill} ${e.billerCode} ${e.card4} ${e.pharmacist} ${e.notes}`.toLowerCase();
         if (!q || hay.includes(q)) {
           results.push({
-            section: 'مدى / سداد',
-            badge: 'badge-blue',
-            dt: `${e.date} ${e.time}`,
-            code: e.ref || e.auth || e.sadadBill || '-',
-            desc: `${e.type}${e.card4 ? ` (****${e.card4})` : ''}${e.notes ? ` — ${e.notes}` : ''}`,
+            section: `💳 ${e.type}`,
+            dt: `${e.date} ${e.time || ''}`,
+            ref: e.ref || e.auth || e.sadadBill || '-',
+            desc: e.notes || `بطاقة *${e.card4 || '----'}`,
             amount: fmtMoney(e.amount),
             status: e.auditStatus === 'verified' ? 'مطابق للإيصال' : (e.auditStatus === 'mismatch' ? 'يوجد فرق' : 'بانتظار التدقيق'),
-            staff: e.pharmacist
+            who: e.pharmacist
           });
         }
       });
 
       state.returns.forEach(r => {
-        const hay = `${r.retInvNo} ${r.origInvNo} ${r.ref} ${r.details} ${r.reason} ${r.cashier}`.toLowerCase();
+        const hay = `${r.retInvNo} ${r.origInvNo} ${r.details} ${r.ref} ${r.reason} ${r.cashier}`.toLowerCase();
         if (!q || hay.includes(q)) {
           results.push({
-            section: 'المرتجعات',
-            badge: 'badge-red',
-            dt: `${r.date} ${r.time}`,
-            code: `مرتجع: ${r.retInvNo || '-'} | أصلية: ${r.origInvNo || '-'}`,
-            desc: `${r.details || r.reason || 'مرتجع عميل'}`,
+            section: '↩️ مرتجعات',
+            dt: `${r.date} ${r.time || ''}`,
+            ref: `مرتجع: ${r.retInvNo || '-'} | أصلية: ${r.origInvNo || '-'}`,
+            desc: `${r.details || '-'} (${r.reason || '-'})`,
             amount: fmtMoney(r.retVal),
-            status: r.method,
-            staff: r.cashier
+            status: `رد ${r.method}`,
+            who: r.cashier
           });
         }
       });
 
       state.insurances.forEach(i => {
-        const hay = `${i.invNo} ${i.memberId} ${i.company} ${i.patient} ${i.epayRef} ${i.cashier}`.toLowerCase();
+        const hay = `${i.invNo} ${i.company} ${i.memberId} ${i.patient} ${i.epayRef} ${i.cashier}`.toLowerCase();
         if (!q || hay.includes(q)) {
           results.push({
-            section: 'التعاقدات',
-            badge: 'badge-green',
+            section: '🏥 تعاقدات',
             dt: i.date,
-            code: `فاتورة: ${i.invNo || '-'} | عضوية: ${i.memberId || '-'}`,
-            desc: `${i.company || 'تأمين'} — ${i.patient || 'مستفيد'}`,
+            ref: i.invNo || i.memberId || '-',
+            desc: `${i.company} — ${i.patient || 'مستفيد'}`,
             amount: fmtMoney(i.copay),
-            status: i.payMethod,
-            staff: i.cashier
+            status: `تحمل (${i.payMethod})`,
+            who: i.cashier
           });
         }
       });
@@ -3106,34 +3079,33 @@
         const hay = `${cr.invNo} ${cr.customer} ${cr.type} ${cr.notes} ${cr.pharmacist}`.toLowerCase();
         if (!q || hay.includes(q)) {
           results.push({
-            section: 'آجل / دليفري',
-            badge: 'badge-amber',
+            section: '⏳ آجل / تحصيل',
             dt: cr.date,
-            code: cr.invNo || '-',
-            desc: `${cr.type} — ${cr.customer || '-'}${cr.notes ? ` (${cr.notes})` : ''}`,
+            ref: cr.invNo || '-',
+            desc: `${cr.customer || '-'} — ${cr.notes || cr.type}`,
             amount: fmtMoney(cr.amount),
             status: cr.status === 'paid' ? 'تم التحصيل' : 'غير مسدد',
-            staff: cr.pharmacist
+            who: cr.pharmacist
           });
         }
       });
 
-      if (countBadge) countBadge.textContent = `${results.length} نتيجة`;
-
-      if (results.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted); padding:16px;">لا توجد نتائج مطابقة للبحث الحالي</td></tr>`;
+      document.getElementById('globalSearchCount').textContent = `${results.length} نتيجة`;
+      const tbody = document.getElementById('globalSearchTbody');
+      if (!results.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted);">لا توجد سجلات مطابقة للبحث</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = results.map(row => `
+      tbody.innerHTML = results.slice(0, 100).map(item => `
         <tr>
-          <td><span class="badge ${row.badge}">${row.section}</span></td>
-          <td>${row.dt}</td>
-          <td><strong>${row.code}</strong></td>
-          <td>${row.desc}</td>
-          <td><strong>${row.amount} ر.س</strong></td>
-          <td>${row.status}</td>
-          <td>${row.staff}</td>
+          <td><span class="badge badge-blue">${item.section}</span></td>
+          <td>${item.dt}</td>
+          <td><strong>${item.ref}</strong></td>
+          <td>${item.desc}</td>
+          <td><strong>${item.amount}</strong></td>
+          <td>${item.status}</td>
+          <td>${item.who}</td>
         </tr>
       `).join('');
     }
@@ -3144,39 +3116,36 @@
     }
 
     function renderDayDashboard() {
-      const date = document.getElementById('overviewDashDate').value || todayISO();
-      const badge = document.getElementById('liveDashDateBadge');
-      if (badge) badge.textContent = `اليوم: ${date}`;
+      const targetDate = document.getElementById('overviewDashDate').value || todayISO();
+      document.getElementById('liveDashDateBadge').textContent = targetDate;
 
-      const dayClosings = state.cashLogs.filter(c => c.entryType !== 'snapshot' && (c.startDate === date || c.endDate === date));
-      const dayEpays = state.epays.filter(e => e.date === date);
-      const dayPetty = state.pettyCash.filter(p => p.date === date);
-      const dayReturns = state.returns.filter(r => r.date === date);
-      const dayIns = state.insurances.filter(i => i.date === date);
-      const dayCreditUnpaid = state.creditInvoices.filter(cr => cr.status !== 'paid' && cr.date === date);
+      const dayClosings = state.cashLogs.filter(c => (c.entryType || 'closing') === 'closing' && (c.startDate === targetDate || c.endDate === targetDate));
+      const dayEpays = state.epays.filter(e => e.date === targetDate);
+      const dayPetty = state.pettyCash.filter(p => p.date === targetDate);
+      const dayReturns = state.returns.filter(r => r.date === targetDate);
+      const dayIns = state.insurances.filter(i => i.date === targetDate);
+      const dayCreditUnpaid = state.creditInvoices.filter(cr => cr.date === targetDate && cr.status !== 'paid');
+      const daySchedules = state.schedules.filter(s => s.date === targetDate);
 
-      const netCashSum = dayClosings.reduce((a, b) => a + (Number(b.net) || 0), 0);
-      const epaySum = dayEpays.reduce((a, b) => a + (Number(b.amount) || 0), 0);
-      const pettySum = dayPetty.reduce((a, b) => a + (Number(b.amount) || 0), 0);
-      const returnsSum = dayReturns.reduce((a, b) => a + (Number(b.retVal) || 0), 0);
-      const insSum = dayIns.reduce((a, b) => a + (Number(b.copay) || 0), 0);
-      const creditUnpaidSum = dayCreditUnpaid.reduce((a, b) => a + (Number(b.amount) || 0), 0);
+      const netCash = dayClosings.reduce((s, c) => s + (Number(c.net) || 0), 0);
+      const epayTotal = dayEpays.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const pettyTotal = dayPetty.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+      const returnsTotal = dayReturns.reduce((s, r) => s + (Number(r.retVal) || 0), 0);
+      const insTotal = dayIns.reduce((s, i) => s + (Number(i.copay) || 0), 0);
+      const creditUnpaidTotal = dayCreditUnpaid.reduce((s, cr) => s + (Number(cr.amount) || 0), 0);
 
-      document.getElementById('ovNetCash').textContent = fmtMoney(netCashSum) + ' ر.س';
-      document.getElementById('ovEpayTotal').textContent = fmtMoney(epaySum) + ' ر.س';
-      document.getElementById('ovPettyTotal').textContent = fmtMoney(pettySum) + ' ر.س';
-      document.getElementById('ovReturnsTotal').textContent = fmtMoney(returnsSum) + ' ر.س';
-      document.getElementById('ovInsTotal').textContent = fmtMoney(insSum) + ' ر.س';
-      document.getElementById('ovCreditUnpaid').textContent = fmtMoney(creditUnpaidSum) + ' ر.س';
+      document.getElementById('ovNetCash').textContent = fmtMoney(netCash) + ' ر.س';
+      document.getElementById('ovEpayTotal').textContent = fmtMoney(epayTotal) + ' ر.س';
+      document.getElementById('ovPettyTotal').textContent = fmtMoney(pettyTotal) + ' ر.س';
+      document.getElementById('ovReturnsTotal').textContent = fmtMoney(returnsTotal) + ' ر.س';
+      document.getElementById('ovInsTotal').textContent = fmtMoney(insTotal) + ' ر.س';
+      document.getElementById('ovCreditUnpaid').textContent = fmtMoney(creditUnpaidTotal) + ' ر.س';
 
-      const maxVal = Math.max(netCashSum, epaySum, pettySum, returnsSum, insSum, creditUnpaidSum, 1);
+      const maxVal = Math.max(netCash, epayTotal, pettyTotal + returnsTotal, 1);
       const meters = [
-        { label: 'صافي الكاش المقفّل', val: netCashSum, color: 'var(--success)' },
-        { label: 'مدى وسداد (الشبكة)', val: epaySum, color: 'var(--info)' },
-        { label: 'مصروفات وتوريدات الدرج', val: pettySum, color: 'var(--warning)' },
-        { label: 'المرتجعات', val: returnsSum, color: 'var(--danger)' },
-        { label: 'تحملات التأمين', val: insSum, color: 'var(--primary)' },
-        { label: 'فواتير آجلة غير مسددة', val: creditUnpaidSum, color: '#7c3aed' }
+        { label: 'صافي الكاش المقفّل', val: netCash, color: '#16a34a' },
+        { label: 'إجمالي الشبكة (مدى + سداد)', val: epayTotal, color: '#0284c7' },
+        { label: 'مصروفات + مرتجعات اليوم', val: pettyTotal + returnsTotal, color: '#dc2626' }
       ];
 
       document.getElementById('dashVisualMeters').innerHTML = meters.map(m => {
@@ -3185,146 +3154,89 @@
           <div class="dash-meter-card">
             <div class="dash-meter-head">
               <span>${m.label}</span>
-              <span>${fmtMoney(m.val)} ر.س (${pct}%)</span>
+              <span>${fmtMoney(m.val)} ر.س</span>
             </div>
             <div class="dash-bar-track">
               <div class="dash-bar-fill" style="width:${pct}%; background:${m.color};"></div>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join('');
 
-      document.getElementById('ovCountsGrid').innerHTML = `
-        <div class="kpi-box"><div class="kpi-label">تقفيلات ورديات اليوم</div><div class="kpi-val">${dayClosings.length}</div></div>
-        <div class="kpi-box"><div class="kpi-label">عمليات مدى وسداد</div><div class="kpi-val">${dayEpays.length}</div></div>
-        <div class="kpi-box"><div class="kpi-label">حركات مصروفات/توريد</div><div class="kpi-val">${dayPetty.length}</div></div>
-        <div class="kpi-box"><div class="kpi-label">فواتير مرتجعات</div><div class="kpi-val">${dayReturns.length}</div></div>
-        <div class="kpi-box"><div class="kpi-label">فواتير تعاقدات</div><div class="kpi-val">${dayIns.length}</div></div>
-        <div class="kpi-box"><div class="kpi-label">فواتير آجلة غير مسددة</div><div class="kpi-val">${dayCreditUnpaid.length}</div></div>
-      `;
+      const counts = [
+        { label: 'تقفيلات وردية محفوظة', val: dayClosings.length },
+        { label: 'عمليات مدى وسداد', val: dayEpays.length },
+        { label: 'مصروفات / توريدات درع', val: dayPetty.length },
+        { label: 'فواتير مرتجع', val: dayReturns.length },
+        { label: 'فواتير تعاقدات', val: dayIns.length },
+        { label: 'ورديات مجدولة باليوم', val: daySchedules.length }
+      ];
+
+      document.getElementById('ovCountsGrid').innerHTML = counts.map(c => `
+        <div class="kpi-box">
+          <div class="kpi-label">${c.label}</div>
+          <div class="kpi-val">${c.val}</div>
+        </div>
+      `).join('');
     }
 
-    function endOfShiftReset() {
-      if (!confirm('هل تريد اعتماد التقفيلة الحالية وتصفير عداد الفئات لبدء الوردية الجديدة؟ (ستبقى العهدة 500 ر.س وجميع السجلات محفوظة)')) return;
-      resetCounterOnly();
-      document.getElementById('dashPosCash').value = '';
-      runDashboard();
-      alert('✅ تم تصفير عداد الوردية بنجاح، والعهدة الافتتاحية (' + state.settings.custody + ' ر.س) جاهزة للوردية التالية.');
-    }
-
-    function exportToXlsx(rows, fileNamePrefix) {
-      if (!rows || rows.length === 0) {
-        return alert('لا توجد بيانات لتصديرها حالياً');
-      }
-      const ws = XLSX.utils.json_to_sheet(rows);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'البيانات');
-      XLSX.writeFile(wb, `${fileNamePrefix}_${todayISO()}.xlsx`);
-    }
-
-    function isStandaloneApp() {
-      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-    }
-
-    function isIosDevice() {
-      return /iphone|ipad|ipod/i.test(window.navigator.userAgent);
-    }
-
-    function updateInstallUi() {
-      const btn = document.getElementById('headerInstallBtn');
-      const banner = document.getElementById('installHelpBanner');
-      const helpText = document.getElementById('installHelpText');
-
-      if (isStandaloneApp()) {
-        if (btn) btn.style.display = 'none';
-        if (banner) banner.style.display = 'none';
-        return;
-      }
-
-      if (btn) btn.style.display = 'inline-flex';
-      if (banner && !sessionStorage.getItem('install_banner_dismissed')) {
-        banner.style.display = 'flex';
-        if (isIosDevice()) {
-          helpText.innerHTML = 'لتثبيت التطبيق على آيفون: اضغط زر <strong>المشاركة</strong> في سفاري ثم اختر <strong>إضافة إلى الشاشة الرئيسية</strong>.';
-        } else {
-          helpText.innerHTML = 'لتثبيت التطبيق على الهاتف: اضغط <strong>تثبيت التطبيق</strong> بالأعلى أو اختر <strong>إضافة إلى الشاشة الرئيسية</strong> من قائمة المتصفح.';
-        }
-      }
-    }
-
-    function dismissInstallBanner() {
-      sessionStorage.setItem('install_banner_dismissed', '1');
-      document.getElementById('installHelpBanner').style.display = 'none';
-    }
-
-    async function triggerAppInstall() {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        const { outcome } = await deferredInstallPrompt.userChoice;
-        deferredInstallPrompt = null;
-        if (outcome === 'accepted') {
-          document.getElementById('headerInstallBtn').style.display = 'none';
-          document.getElementById('installHelpBanner').style.display = 'none';
-        }
-        return;
-      }
-
-      if (isIosDevice()) {
-        alert('على آيفون/سفاري: اضغط أيقونة المشاركة (مربع وبداخله سهم للأعلى) ثم اختر "إضافة إلى الشاشة الرئيسية".');
-      } else {
-        alert('إذا لم تظهر نافذة التثبيت تلقائياً: افتح قائمة المتصفح (⋮) واختر "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية" (تأكد من فتح الصفحة عبر رابط HTTPS).');
+    function updateClockBadge() {
+      const el = document.getElementById('cashLiveTime');
+      if (el) {
+        el.textContent = new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
       }
     }
 
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
-      updateInstallUi();
+      const btn = document.getElementById('headerInstallBtn');
+      if (btn) btn.style.display = 'inline-flex';
     });
 
-    window.addEventListener('appinstalled', () => {
-      deferredInstallPrompt = null;
-      updateInstallUi();
-    });
-
-    function registerServiceWorker() {
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./sw.js', { scope: './' }).then((reg) => {
-            reg.addEventListener('updatefound', () => {
-              const newWorker = reg.installing;
-              if (!newWorker) return;
-              newWorker.addEventListener('statechange', () => {
-                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                  newWorker.postMessage({ type: 'SKIP_WAITING' });
-                }
-              });
-            });
-          }).catch(() => {});
+    function triggerAppInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.then(() => {
+          deferredInstallPrompt = null;
         });
+      } else {
+        const banner = document.getElementById('installHelpBanner');
+        if (banner) banner.style.display = 'flex';
       }
     }
 
-    function init() {
+    function dismissInstallBanner() {
+      const banner = document.getElementById('installHelpBanner');
+      if (banner) banner.style.display = 'none';
+    }
+
+    function registerServiceWorker() {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+      }
+    }
+
+    function initApp() {
       loadState();
       buildDenomInputs();
       renderSettings();
-      updateInstallUi();
-      registerServiceWorker();
 
-      const t = todayISO();
-      const tm = nowTimeISO();
+      const today = todayISO();
+      const nowT = nowTimeISO();
+
       ['schDate', 'pettyDate', 'credDate', 'cashStartDate', 'cashEndDate', 'epayDate', 'retDate', 'insDate', 'dashDate', 'overviewDashDate'].forEach(id => {
         const el = document.getElementById(id);
-        if (el) el.value = t;
+        if (el && !el.value) el.value = today;
       });
+
       ['epayTime', 'retTime'].forEach(id => {
         const el = document.getElementById(id);
-        if (el) el.value = tm;
+        if (el && !el.value) el.value = nowT;
       });
 
       updateDayName();
       calcShiftHours();
+      toggleEpayFields();
       calcCash();
       calcCustomerChange();
 
@@ -3335,16 +3247,15 @@
       renderEpayTable();
       renderReturnsTable();
       renderInsTable();
+      runDashboard();
       runGlobalSearch();
       renderDayDashboard();
-
-      setInterval(() => {
-        const el = document.getElementById('cashLiveTime');
-        if (el) el.textContent = nowFullTimestamp();
-      }, 1000);
+      updateClockBadge();
+      setInterval(updateClockBadge, 30000);
+      registerServiceWorker();
     }
 
-    init();
+    document.addEventListener('DOMContentLoaded', initApp);
   </script>
 </body>
 </html>
