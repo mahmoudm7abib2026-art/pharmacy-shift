@@ -553,6 +553,51 @@
       border-top: 3px solid var(--primary);
     }
 
+    .quick-tpl-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      margin-bottom: 4px;
+    }
+    .tpl-chip-btn {
+      background: #f0fdfa;
+      color: var(--primary-dark);
+      border: 1px solid #99f6e4;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .tpl-chip-btn:hover {
+      background: var(--primary-light);
+    }
+    .tpl-chip-btn:active {
+      transform: scale(0.97);
+    }
+    tr.wo-overdue-row td {
+      background: #fff1f2 !important;
+    }
+    .wo-alert-banner {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: none;
+    }
+    .wo-staff-counters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
     .filter-bar {
       background: #f8fafc;
       padding: 10px;
@@ -641,8 +686,6 @@
         <select id="page1Switcher" onchange="switchPage1Sub(this.value)">
           <option value="schedule">جدول دوام الصيادلة</option>
           <option value="workorg">توزيع تنظيم الشغل في الصيدلية</option>
-          <option value="petty">💸 مصروفات وتوريدات من الدرج (تُخصم من التقفيلة تلقائياً)</option>
-          <option value="credit">⏳ فواتير آجلة / تحت التحصيل (دليفري أو ذمم)</option>
         </select>
       </div>
 
@@ -756,6 +799,16 @@
           <div class="card-header">
             <div class="card-title">🗂️ توزيع تنظيم الشغل في الصيدلية</div>
           </div>
+          <div class="form-group" style="margin-bottom:8px;">
+            <label>⚡ قوالب مهام سريعة بنقرة واحدة:</label>
+            <div class="quick-tpl-row">
+              <button type="button" class="tpl-chip-btn" onclick="applyWorkOrgTemplate('جرد الثلاجة', 30)">🧊 جرد الثلاجة</button>
+              <button type="button" class="tpl-chip-btn" onclick="applyWorkOrgTemplate('مراجعة الصلاحيات', 45)">📅 مراجعة الصلاحيات</button>
+              <button type="button" class="tpl-chip-btn" onclick="applyWorkOrgTemplate('ترتيب الأرفف', 30)">🗄️ ترتيب الأرفف</button>
+              <button type="button" class="tpl-chip-btn" onclick="applyWorkOrgTemplate('تسليم الدرج', 15)">💵 تسليم الدرج</button>
+              <button type="button" class="tpl-chip-btn" onclick="applyWorkOrgTemplate('مراجعة نواقص الأدوية', 30)">💊 مراجعة نواقص الأدوية</button>
+            </div>
+          </div>
           <div class="form-grid">
             <div class="form-group">
               <label>التاريخ</label>
@@ -849,7 +902,10 @@
         <div class="card">
           <div class="card-header">
             <div class="card-title">📋 جدول توزيع تنظيم الشغل في الصيدلية</div>
+            <span class="badge badge-amber" id="woRemainingTotalBadge">متبقي: 0</span>
           </div>
+          <div id="woOverdueAlert" class="wo-alert-banner"></div>
+          <div id="woStaffCounters" class="wo-staff-counters"></div>
           <div class="filter-bar">
             <div class="form-group">
               <label>فلتر بالتاريخ</label>
@@ -886,6 +942,7 @@
                   <th>وقت التنفيذ</th>
                   <th>وقت المخطط للانتهاء</th>
                   <th>وقت للانتهاء الفعلي</th>
+                  <th>الفرق</th>
                   <th>هل تم الانجاز</th>
                   <th class="no-print">إجراء</th>
                 </tr>
@@ -895,8 +952,19 @@
           </div>
         </div>
       </div>
+    </section>
 
-      <div id="sub-petty" style="display:none;">
+    <section id="page-expenses" class="page">
+      <div class="page-dropdown-bar">
+        <label for="pageExpensesSwitcher">📂 اختر القسم المطلوب عرضه في هذه الصفحة:</label>
+        <select id="pageExpensesSwitcher" onchange="switchPageExpensesSub(this.value)">
+          <option value="petty">💸 مصروفات وتوريدات من الدرج</option>
+          <option value="credit">⏳ فواتير آجلة / تحت التحصيل</option>
+          <option value="returns">↩️ المرتجعات</option>
+        </select>
+      </div>
+
+      <div id="sub-petty">
         <div class="card">
           <div class="card-header">
             <div class="card-title">💸 تسجيل مصروفات وتوريدات من الدرج</div>
@@ -1083,9 +1151,118 @@
             </table>
           </div>
         </div>
+      <div id="sub-returns" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">↩️ تسجيل مرتجعات العملاء</div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>1. تاريخ المرتجع</label>
+              <input type="date" id="retDate" />
+            </div>
+            <div class="form-group">
+              <label>2. وقت العملية</label>
+              <input type="time" id="retTime" />
+            </div>
+            <div class="form-group">
+              <label>3. رقم فاتورة المرتجع</label>
+              <input type="text" id="retInvNo" placeholder="RET-001" />
+            </div>
+            <div class="form-group">
+              <label>4. رقم الفاتورة الأصلية</label>
+              <input type="text" id="retOrigInvNo" placeholder="INV-100" />
+            </div>
+            <div class="form-group full">
+              <label>5. تفاصيل المرتجع وكميته</label>
+              <input type="text" id="retDetails" placeholder="مثال: بنادول إكسترا - عدد 2 علبة" />
+            </div>
+            <div class="form-group">
+              <label>6. إجمالي قيمة المرتجع (ر.س)</label>
+              <input type="number" id="retVal" step="0.01" placeholder="0.00" oninput="calcReturnRem()" />
+            </div>
+            <div class="form-group">
+              <label>7. إجمالي قيمة الفاتورة الأصلية (ر.س)</label>
+              <input type="number" id="retOrigVal" step="0.01" placeholder="0.00" oninput="calcReturnRem()" />
+            </div>
+            <div class="form-group">
+              <label>8. الباقي من الفاتورة (تلقائي)</label>
+              <input type="text" id="retRemaining" readonly value="0.00" />
+            </div>
+            <div class="form-group">
+              <label>9. طريقة رد المبلغ</label>
+              <select id="retMethod">
+                <option value="نقدي">نقدي (من الخزينة)</option>
+                <option value="مدى">مدى (استرجاع شبكة)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>10. رقم العملية / المرجع الإلكتروني (إن وجد)</label>
+              <input type="text" id="retRef" placeholder="اختياري لمدى" />
+            </div>
+            <div class="form-group">
+              <label>11. سبب المرتجع</label>
+              <input type="text" id="retReason" placeholder="مثال: تغيير وصفة / خطأ صرف" />
+            </div>
+            <div class="form-group">
+              <label>12. اسم أو رقم الكاشير / الموظف</label>
+              <select id="retCashier" class="pharm-select"></select>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="addReturn()">➕ حفظ المرتجع</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📋 سجل المرتجعات</div>
+          </div>
+          <div class="filter-bar">
+            <div class="form-group">
+              <label>فلتر بالتاريخ</label>
+              <input type="date" id="fltRetDate" onchange="renderReturnsTable()" />
+            </div>
+            <div class="form-group">
+              <label>طريقة الرد</label>
+              <select id="fltRetMethod" onchange="renderReturnsTable()">
+                <option value="">الكل</option>
+                <option value="نقدي">نقدي</option>
+                <option value="مدى">مدى</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>بحث برقم الفاتورة / الصنف</label>
+              <input type="text" id="fltRetSearch" placeholder="بحث..." oninput="renderReturnsTable()" />
+            </div>
+          </div>
+          <div class="btn-row" style="margin-bottom:10px;">
+            <button class="btn btn-excel" onclick="exportReturnsExcel()">📊 تصدير Excel</button>
+            <button class="btn btn-pdf" onclick="window.print()">🖨️ طباعة PDF</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>التاريخ والوقت</th>
+                  <th>فاتورة المرتجع</th>
+                  <th>الفاتورة الأصلية</th>
+                  <th>التفاصيل والكمية</th>
+                  <th>قيمة المرتجع</th>
+                  <th>قيمة الأصلية</th>
+                  <th>الباقي</th>
+                  <th>طريقة الرد</th>
+                  <th>المرجع</th>
+                  <th>السبب</th>
+                  <th>الاسم والوظيفة</th>
+                  <th class="no-print">حذف</th>
+                </tr>
+              </thead>
+              <tbody id="retTbody"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
-
-
     </section>
 
     <section id="page-2" class="page">
@@ -1368,118 +1545,7 @@
       </div>
     </section>
 
-    <section id="page-4" class="page">
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">↩️ تسجيل مرتجعات العملاء</div>
-        </div>
-        <div class="form-grid">
-          <div class="form-group">
-            <label>1. تاريخ المرتجع</label>
-            <input type="date" id="retDate" />
-          </div>
-          <div class="form-group">
-            <label>2. وقت العملية</label>
-            <input type="time" id="retTime" />
-          </div>
-          <div class="form-group">
-            <label>3. رقم فاتورة المرتجع</label>
-            <input type="text" id="retInvNo" placeholder="RET-001" />
-          </div>
-          <div class="form-group">
-            <label>4. رقم الفاتورة الأصلية</label>
-            <input type="text" id="retOrigInvNo" placeholder="INV-100" />
-          </div>
-          <div class="form-group full">
-            <label>5. تفاصيل المرتجع وكميته</label>
-            <input type="text" id="retDetails" placeholder="مثال: بنادول إكسترا - عدد 2 علبة" />
-          </div>
-          <div class="form-group">
-            <label>6. إجمالي قيمة المرتجع (ر.س)</label>
-            <input type="number" id="retVal" step="0.01" placeholder="0.00" oninput="calcReturnRem()" />
-          </div>
-          <div class="form-group">
-            <label>7. إجمالي قيمة الفاتورة الأصلية (ر.س)</label>
-            <input type="number" id="retOrigVal" step="0.01" placeholder="0.00" oninput="calcReturnRem()" />
-          </div>
-          <div class="form-group">
-            <label>8. الباقي من الفاتورة (تلقائي)</label>
-            <input type="text" id="retRemaining" readonly value="0.00" />
-          </div>
-          <div class="form-group">
-            <label>9. طريقة رد المبلغ</label>
-            <select id="retMethod">
-              <option value="نقدي">نقدي (من الخزينة)</option>
-              <option value="مدى">مدى (استرجاع شبكة)</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>10. رقم العملية / المرجع الإلكتروني (إن وجد)</label>
-            <input type="text" id="retRef" placeholder="اختياري لمدى" />
-          </div>
-          <div class="form-group">
-            <label>11. سبب المرتجع</label>
-            <input type="text" id="retReason" placeholder="مثال: تغيير وصفة / خطأ صرف" />
-          </div>
-          <div class="form-group">
-            <label>12. اسم أو رقم الكاشير / الموظف</label>
-            <select id="retCashier" class="pharm-select"></select>
-          </div>
-        </div>
-        <div class="btn-row">
-          <button class="btn btn-primary" onclick="addReturn()">➕ حفظ المرتجع</button>
-        </div>
-      </div>
 
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">📋 سجل المرتجعات</div>
-        </div>
-        <div class="filter-bar">
-          <div class="form-group">
-            <label>فلتر بالتاريخ</label>
-            <input type="date" id="fltRetDate" onchange="renderReturnsTable()" />
-          </div>
-          <div class="form-group">
-            <label>طريقة الرد</label>
-            <select id="fltRetMethod" onchange="renderReturnsTable()">
-              <option value="">الكل</option>
-              <option value="نقدي">نقدي</option>
-              <option value="مدى">مدى</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>بحث برقم الفاتورة / الصنف</label>
-            <input type="text" id="fltRetSearch" placeholder="بحث..." oninput="renderReturnsTable()" />
-          </div>
-        </div>
-        <div class="btn-row" style="margin-bottom:10px;">
-          <button class="btn btn-excel" onclick="exportReturnsExcel()">📊 تصدير Excel</button>
-          <button class="btn btn-pdf" onclick="window.print()">🖨️ طباعة PDF</button>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>التاريخ والوقت</th>
-                <th>فاتورة المرتجع</th>
-                <th>الفاتورة الأصلية</th>
-                <th>التفاصيل والكمية</th>
-                <th>قيمة المرتجع</th>
-                <th>قيمة الأصلية</th>
-                <th>الباقي</th>
-                <th>طريقة الرد</th>
-                <th>المرجع</th>
-                <th>السبب</th>
-                <th>الاسم والوظيفة</th>
-                <th class="no-print">حذف</th>
-              </tr>
-            </thead>
-            <tbody id="retTbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
 
     <section id="page-5" class="page">
       <div class="card">
@@ -1900,31 +1966,31 @@
   </main>
 
   <nav class="bottom-nav no-print">
-    <button class="nav-btn active" onclick="goPage(1, this)">
+    <button class="nav-btn active" onclick="goPage('1', this)">
       <span class="ico">📅</span>
       <span>الدوام/الفرع</span>
     </button>
-    <button class="nav-btn" onclick="goPage(2, this)">
+    <button class="nav-btn" onclick="goPage('expenses', this)">
+      <span class="ico">💸</span>
+      <span>المنصرف</span>
+    </button>
+    <button class="nav-btn" onclick="goPage('2', this)">
       <span class="ico">💵</span>
       <span>عدّاد الكاش</span>
     </button>
-    <button class="nav-btn" onclick="goPage(3, this)">
+    <button class="nav-btn" onclick="goPage('3', this)">
       <span class="ico">💳</span>
       <span>مدى/سداد</span>
     </button>
-    <button class="nav-btn" onclick="goPage(4, this)">
-      <span class="ico">↩️</span>
-      <span>المرتجعات</span>
-    </button>
-    <button class="nav-btn" onclick="goPage(5, this)">
+    <button class="nav-btn" onclick="goPage('5', this)">
       <span class="ico">🏥</span>
       <span>التعاقدات</span>
     </button>
-    <button class="nav-btn" onclick="goPage(6, this)">
+    <button class="nav-btn" onclick="goPage('6', this)">
       <span class="ico">📊</span>
       <span>التقفيلة</span>
     </button>
-    <button class="nav-btn" onclick="goPage(7, this)">
+    <button class="nav-btn" onclick="goPage('7', this)">
       <span class="ico">⚙️</span>
       <span>اعدادات</span>
     </button>
@@ -2165,11 +2231,17 @@
     }
 
     function goPage(num, btn) {
+      const pageKey = String(num);
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-      document.getElementById('page-' + num).classList.add('active');
+      const targetPage = document.getElementById('page-' + pageKey);
+      if (targetPage) targetPage.classList.add('active');
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
-      if (num === 6) {
+      if (pageKey === 'expenses') {
+        const sel = document.getElementById('pageExpensesSwitcher');
+        switchPageExpensesSub(sel ? sel.value : 'petty');
+      }
+      if (pageKey === '6') {
         runDashboard();
         runGlobalSearch();
         renderDayDashboard();
@@ -2180,9 +2252,16 @@
     function switchPage1Sub(val) {
       document.getElementById('sub-schedule').style.display = val === 'schedule' ? 'block' : 'none';
       document.getElementById('sub-workorg').style.display = val === 'workorg' ? 'block' : 'none';
+      if (val === 'workorg') renderWorkOrgTable();
+    }
+
+    function switchPageExpensesSub(val) {
       document.getElementById('sub-petty').style.display = val === 'petty' ? 'block' : 'none';
       document.getElementById('sub-credit').style.display = val === 'credit' ? 'block' : 'none';
-      if (val === 'workorg') renderWorkOrgTable();
+      document.getElementById('sub-returns').style.display = val === 'returns' ? 'block' : 'none';
+      if (val === 'petty') renderPettyTable();
+      if (val === 'credit') renderCreditTable();
+      if (val === 'returns') renderReturnsTable();
     }
 
     function switchPage7Sub(val) {
@@ -3539,6 +3618,72 @@
       renderScheduleTable();
     }
 
+    function addMinutesToTimeStr(timeStr, minsToAdd) {
+      if (!timeStr) return '';
+      const parts = timeStr.split(':').map(Number);
+      if (parts.length < 2 || isNaN(parts[0]) || isNaN(parts[1])) return '';
+      let totalMins = (parts[0] * 60 + parts[1] + (Number(minsToAdd) || 0)) % (24 * 60);
+      if (totalMins < 0) totalMins += 24 * 60;
+      const h = String(Math.floor(totalMins / 60)).padStart(2, '0');
+      const m = String(totalMins % 60).padStart(2, '0');
+      return `${h}:${m}`;
+    }
+
+    function applyWorkOrgTemplate(taskName, durationMins) {
+      const execInp = document.getElementById('woExecTime');
+      const baseTime = (execInp && execInp.value) ? execInp.value : nowTimeISO();
+      if (execInp && !execInp.value) execInp.value = baseTime;
+      document.getElementById('woTask').value = taskName;
+      const plannedInp = document.getElementById('woPlannedEnd');
+      if (plannedInp) {
+        plannedInp.value = addMinutesToTimeStr(baseTime, durationMins || 30);
+      }
+    }
+
+    function parseTimeToMinutes(tStr) {
+      if (!tStr) return null;
+      const parts = tStr.split(':').map(Number);
+      if (parts.length < 2 || isNaN(parts[0]) || isNaN(parts[1])) return null;
+      return parts[0] * 60 + parts[1];
+    }
+
+    function formatMinutesDiffLabel(diffMins) {
+      const absM = Math.abs(diffMins);
+      const hrs = Math.floor(absM / 60);
+      const remM = absM % 60;
+      const durText = hrs > 0 ? (remM > 0 ? `${hrs} س و ${remM} د` : `${hrs} ساعة`) : `${remM} دقيقة`;
+      if (diffMins === 0) return { text: 'في الموعد (0 د)', badgeClass: 'badge-green' };
+      if (diffMins > 0) return { text: `متأخر +${durText}`, badgeClass: 'badge-red' };
+      return { text: `مبكّر -${durText}`, badgeClass: 'badge-blue' };
+    }
+
+    function computeWorkOrgTimeDiff(item) {
+      if (!item || !item.plannedEnd || !item.actualEnd) {
+        return { text: '-', badgeClass: 'badge-blue', diffMins: null };
+      }
+      const pMins = parseTimeToMinutes(item.plannedEnd);
+      const aMins = parseTimeToMinutes(item.actualEnd);
+      if (pMins === null || aMins === null) {
+        return { text: '-', badgeClass: 'badge-blue', diffMins: null };
+      }
+      let diff = aMins - pMins;
+      if (diff > 720) diff -= 1440;
+      if (diff < -720) diff += 1440;
+      const info = formatMinutesDiffLabel(diff);
+      return { ...info, diffMins: diff };
+    }
+
+    function isWorkOrgOverdue(item) {
+      if (!item || item.done || !item.plannedEnd) return false;
+      const pMins = parseTimeToMinutes(item.plannedEnd);
+      if (pMins === null) return false;
+      const today = todayISO();
+      if (item.date && item.date < today) return true;
+      if (item.date && item.date > today) return false;
+      const nowMins = parseTimeToMinutes(nowTimeISO());
+      return nowMins !== null && nowMins > pMins;
+    }
+
     function updateWorkOrgDayName() {
       const val = document.getElementById('woDate').value;
       if (!val) return;
@@ -3572,6 +3717,7 @@
       saveState();
       renderWorkOrgTable();
       document.getElementById('woTask').value = '';
+      document.getElementById('woPlannedEnd').value = '';
       document.getElementById('woActualEnd').value = '';
       document.getElementById('woDone').value = 'no';
     }
@@ -3697,40 +3843,82 @@
       const tbody = document.getElementById('workOrgTbody');
       if (!tbody) return;
       const rows = getFilteredWorkOrg();
-      tbody.innerHTML = rows.map(w => `
-        <tr>
-          <td>${w.date.split('-').reverse().join('/')}</td>
-          <td><strong>${w.day || getArabicDayName(w.date)}</strong></td>
-          <td>${w.name}</td>
-          <td>${w.task}</td>
-          <td>${format12h(w.execTime)}</td>
-          <td>${w.plannedEnd ? format12h(w.plannedEnd) : '-'}</td>
-          <td>${w.actualEnd ? format12h(w.actualEnd) : '-'}</td>
-          <td>
-            <button class="btn btn-sm ${w.done ? 'badge-green' : 'badge-amber'}" onclick="toggleWorkOrgDone(${w.id})" title="اضغط لتسجيل/تبديل حالة الإنجاز">
-              ${w.done ? 'نعم' : 'لا'}
-            </button>
-          </td>
-          <td class="no-print" style="white-space:nowrap;">
-            <button class="btn btn-info btn-sm" onclick="duplicateWorkOrgNextDay(${w.id})" title="نسخ لليوم التالي">📋</button>
-            <button class="btn btn-warning btn-sm" onclick="openEditWorkOrg(${w.id})" title="تعديل">✏️</button>
-            <button class="btn btn-danger btn-sm" onclick="deleteWorkOrg(${w.id})" title="حذف">×</button>
-          </td>
-        </tr>
-      `).join('');
+
+      const remainingRows = rows.filter(w => !w.done);
+      const overdueRows = rows.filter(w => isWorkOrgOverdue(w));
+
+      const totalBadge = document.getElementById('woRemainingTotalBadge');
+      if (totalBadge) {
+        totalBadge.textContent = `متبقي: ${remainingRows.length} | متأخر: ${overdueRows.length}`;
+      }
+
+      const alertBox = document.getElementById('woOverdueAlert');
+      if (alertBox) {
+        if (overdueRows.length > 0) {
+          alertBox.style.display = 'block';
+          alertBox.innerHTML = `⚠️ تنبيه مهام متأخرة (${overdueRows.length}): توجد مهام غير منجزة تجاوزت وقت الانتهاء المخطط له.`;
+        } else {
+          alertBox.style.display = 'none';
+          alertBox.innerHTML = '';
+        }
+      }
+
+      const countersBox = document.getElementById('woStaffCounters');
+      if (countersBox) {
+        const countByStaff = {};
+        remainingRows.forEach(w => {
+          const key = w.name || 'غير محدد';
+          countByStaff[key] = (countByStaff[key] || 0) + 1;
+        });
+        const entries = Object.entries(countByStaff);
+        countersBox.innerHTML = entries.length
+          ? entries.map(([person, cnt]) => `<span class="badge badge-amber">${person}: ${cnt} متبقي</span>`).join('')
+          : `<span class="badge badge-green">لا توجد مهام متبقية</span>`;
+      }
+
+      tbody.innerHTML = rows.map(w => {
+        const diffInfo = computeWorkOrgTimeDiff(w);
+        const overdue = isWorkOrgOverdue(w);
+        return `
+          <tr class="${overdue ? 'wo-overdue-row' : ''}">
+            <td>${w.date.split('-').reverse().join('/')}</td>
+            <td><strong>${w.day || getArabicDayName(w.date)}</strong></td>
+            <td>${w.name}</td>
+            <td>${w.task} ${overdue ? '<span class="badge badge-red">متأخرة</span>' : ''}</td>
+            <td>${format12h(w.execTime)}</td>
+            <td>${w.plannedEnd ? format12h(w.plannedEnd) : '-'}</td>
+            <td>${w.actualEnd ? format12h(w.actualEnd) : '-'}</td>
+            <td><span class="badge ${diffInfo.badgeClass}">${diffInfo.text}</span></td>
+            <td>
+              <button class="btn btn-sm ${w.done ? 'badge-green' : 'badge-amber'}" onclick="toggleWorkOrgDone(${w.id})" title="اضغط لتسجيل/تبديل حالة الإنجاز">
+                ${w.done ? 'نعم' : 'لا'}
+              </button>
+            </td>
+            <td class="no-print" style="white-space:nowrap;">
+              <button class="btn btn-info btn-sm" onclick="duplicateWorkOrgNextDay(${w.id})" title="نسخ لليوم التالي">📋</button>
+              <button class="btn btn-warning btn-sm" onclick="openEditWorkOrg(${w.id})" title="تعديل">✏️</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteWorkOrg(${w.id})" title="حذف">×</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
     }
 
     function exportWorkOrgExcel() {
-      const rows = getFilteredWorkOrg().map(w => ({
-        'التاريخ': w.date.split('-').reverse().join('/'),
-        'اليوم': w.day || getArabicDayName(w.date),
-        'الاسم': w.name,
-        'المهمة': w.task,
-        'وقت التنفيذ': format12h(w.execTime),
-        'وقت المخطط للانتهاء': w.plannedEnd ? format12h(w.plannedEnd) : '-',
-        'وقت للانتهاء الفعلي': w.actualEnd ? format12h(w.actualEnd) : '-',
-        'هل تم الانجاز': w.done ? 'نعم' : 'لا'
-      }));
+      const rows = getFilteredWorkOrg().map(w => {
+        const diffInfo = computeWorkOrgTimeDiff(w);
+        return {
+          'التاريخ': w.date.split('-').reverse().join('/'),
+          'اليوم': w.day || getArabicDayName(w.date),
+          'الاسم': w.name,
+          'المهمة': w.task,
+          'وقت التنفيذ': format12h(w.execTime),
+          'وقت المخطط للانتهاء': w.plannedEnd ? format12h(w.plannedEnd) : '-',
+          'وقت للانتهاء الفعلي': w.actualEnd ? format12h(w.actualEnd) : '-',
+          'الفرق': diffInfo.text,
+          'هل تم الانجاز': w.done ? 'نعم' : 'لا'
+        };
+      });
       exportToXlsx(rows, 'توزيع_تنظيم_الشغل_في_الصيدلية');
     }
 
