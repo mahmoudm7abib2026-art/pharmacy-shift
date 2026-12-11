@@ -1,4 +1,4 @@
-const CACHE_NAME = 'muath-pharmacy-pos-cache-v13';
+const CACHE_NAME = 'muath-pharmacy-pos-cache-v14';
 const STATIC_ASSETS = [
   './',
   './index.html',
