@@ -522,7 +522,7 @@
       background: #ffffff;
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
+      grid-template-columns: repeat(6, 1fr);
       z-index: 60;
       box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
     }
@@ -1604,8 +1604,17 @@
       </div>
     </section>
 
-    <section id="page-3" class="page">
-      <div class="card">
+        <section id="page-incoming" class="page">
+      <div class="page-dropdown-bar">
+        <label for="pageIncomingSwitcher">📂 اختر القسم المطلوب عرضه في الوارد:</label>
+        <select id="pageIncomingSwitcher" onchange="switchPageIncomingSub(this.value)">
+          <option value="epay">💳 مدى / سداد</option>
+          <option value="insurance">🏥 التعاقدات</option>
+        </select>
+      </div>
+
+      <div id="sub-epay">
+<div class="card">
         <div class="card-header">
           <div class="card-title">💳 تسجيل عمليات مدى وسداد (Mada / SADAD)</div>
         </div>
@@ -1743,12 +1752,10 @@
         </div>
           <div class="detail-box" id="epayDetailBox"></div>
       </div>
-    </section>
+      </div>
 
-
-
-    <section id="page-5" class="page">
-      <div class="card">
+      <div id="sub-insurance" style="display:none;">
+<div class="card">
         <div class="card-header">
           <div class="card-title">🏥 تسجيل التعاقدات التأمينية</div>
         </div>
@@ -1883,6 +1890,7 @@
           </table>
         </div>
           <div class="detail-box" id="insDetailBox"></div>
+      </div>
       </div>
     </section>
 
@@ -2200,13 +2208,9 @@
       <span class="ico">💸</span>
       <span>المنصرف</span>
     </button>
-    <button class="nav-btn" onclick="goPage('3', this)">
-      <span class="ico">💳</span>
-      <span>مدى/سداد</span>
-    </button>
-    <button class="nav-btn" onclick="goPage('5', this)">
-      <span class="ico">🏥</span>
-      <span>التعاقدات</span>
+    <button class="nav-btn" onclick="goPage('incoming', this)">
+      <span class="ico">📥</span>
+      <span>وارد</span>
     </button>
     <button class="nav-btn" onclick="goPage('6', this)">
       <span class="ico">📊</span>
@@ -2465,6 +2469,10 @@
         const sel = document.getElementById('pageExpensesSwitcher');
         switchPageExpensesSub(sel ? sel.value : 'petty');
       }
+      if (pageKey === 'incoming') {
+        const sel = document.getElementById('pageIncomingSwitcher');
+        switchPageIncomingSub(sel ? sel.value : 'epay');
+      }
       if (pageKey === '6') {
         runDashboard();
         runGlobalSearch();
@@ -2488,6 +2496,15 @@
       if (val === 'petty') renderPettyTable();
       if (val === 'credit') renderCreditTable();
       if (val === 'returns') renderReturnsTable();
+    }
+
+    function switchPageIncomingSub(val) {
+      const sel = document.getElementById('pageIncomingSwitcher');
+      if (sel && sel.value !== val) sel.value = val;
+      document.getElementById('sub-epay').style.display = val === 'epay' ? 'block' : 'none';
+      document.getElementById('sub-insurance').style.display = val === 'insurance' ? 'block' : 'none';
+      if (val === 'epay') renderEpayTable();
+      if (val === 'insurance') renderInsTable();
     }
 
     function switchPage7Sub(val) {
