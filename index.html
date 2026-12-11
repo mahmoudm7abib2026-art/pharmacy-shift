@@ -686,6 +686,45 @@
             <button class="btn btn-excel" onclick="exportScheduleExcel()">📊 تصدير الجدول Excel (.xlsx)</button>
             <button class="btn btn-pdf" onclick="window.print()">🖨️ طباعة PDF</button>
           </div>
+
+          <div class="edit-staff-box" id="editScheduleBox">
+            <div style="font-weight:800; font-size:0.86rem; color:var(--primary-dark); margin-bottom:8px;">✏️ تعديل وردية في جدول الدوام:</div>
+            <input type="hidden" id="editSchId" />
+            <div class="form-grid">
+              <div class="form-group">
+                <label>التاريخ</label>
+                <input type="date" id="editSchDate" onchange="updateEditSchDayName()" />
+              </div>
+              <div class="form-group">
+                <label>اليوم</label>
+                <input type="text" id="editSchDay" readonly />
+              </div>
+              <div class="form-group">
+                <label>الاسم</label>
+                <select id="editSchPharmacist" class="pharm-select"></select>
+              </div>
+              <div class="form-group">
+                <label>وقت بدء الشيفت</label>
+                <input type="time" id="editSchStart" onchange="calcEditSchHours()" />
+              </div>
+              <div class="form-group">
+                <label>وقت انتهاء الشيفت</label>
+                <input type="time" id="editSchEnd" onchange="calcEditSchHours()" />
+              </div>
+              <div class="form-group">
+                <label>ساعات العمل</label>
+                <input type="text" id="editSchHours" readonly />
+              </div>
+              <div class="form-group full">
+                <label>ملاحظات الوردية</label>
+                <input type="text" id="editSchNotes" />
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary btn-sm" onclick="saveEditedSchedule()">💾 حفظ التعديل</button>
+              <button class="btn btn-outline btn-sm" onclick="cancelEditSchedule()">إلغاء</button>
+            </div>
+          </div>
         </div>
 
         <div class="card">
@@ -698,7 +737,7 @@
                 <tr>
                   <th>اليوم</th>
                   <th>التاريخ</th>
-                  <th>الاسم والوظيفة</th>
+                  <th>الاسم</th>
                   <th>من</th>
                   <th>إلى</th>
                   <th>ساعات العمل</th>
@@ -739,6 +778,14 @@
               <input type="time" id="woExecTime" />
             </div>
             <div class="form-group">
+              <label>وقت المخطط للانتهاء</label>
+              <input type="time" id="woPlannedEnd" />
+            </div>
+            <div class="form-group">
+              <label>وقت للانتهاء الفعلي</label>
+              <input type="time" id="woActualEnd" />
+            </div>
+            <div class="form-group">
               <label>هل تم الانجاز</label>
               <select id="woDone">
                 <option value="no">لا (لم يتم بعد)</option>
@@ -750,6 +797,52 @@
             <button class="btn btn-primary" onclick="addWorkOrg()">➕ إضافة</button>
             <button class="btn btn-excel" onclick="exportWorkOrgExcel()">📊 تصدير الجدول Excel (.xlsx)</button>
             <button class="btn btn-pdf" onclick="window.print()">🖨️ طباعة</button>
+          </div>
+
+          <div class="edit-staff-box" id="editWorkOrgBox">
+            <div style="font-weight:800; font-size:0.86rem; color:var(--primary-dark); margin-bottom:8px;">✏️ تعديل مهمة في توزيع تنظيم الشغل:</div>
+            <input type="hidden" id="editWoId" />
+            <div class="form-grid">
+              <div class="form-group">
+                <label>التاريخ</label>
+                <input type="date" id="editWoDate" onchange="updateEditWoDayName()" />
+              </div>
+              <div class="form-group">
+                <label>اليوم</label>
+                <input type="text" id="editWoDay" readonly />
+              </div>
+              <div class="form-group">
+                <label>الاسم</label>
+                <select id="editWoName" class="pharm-select"></select>
+              </div>
+              <div class="form-group">
+                <label>المهمة</label>
+                <input type="text" id="editWoTask" />
+              </div>
+              <div class="form-group">
+                <label>وقت التنفيذ</label>
+                <input type="time" id="editWoExecTime" />
+              </div>
+              <div class="form-group">
+                <label>وقت المخطط للانتهاء</label>
+                <input type="time" id="editWoPlannedEnd" />
+              </div>
+              <div class="form-group">
+                <label>وقت للانتهاء الفعلي</label>
+                <input type="time" id="editWoActualEnd" />
+              </div>
+              <div class="form-group">
+                <label>هل تم الانجاز</label>
+                <select id="editWoDone">
+                  <option value="no">لا</option>
+                  <option value="yes">نعم</option>
+                </select>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary btn-sm" onclick="saveEditedWorkOrg()">💾 حفظ التعديل</button>
+              <button class="btn btn-outline btn-sm" onclick="cancelEditWorkOrg()">إلغاء</button>
+            </div>
           </div>
         </div>
 
@@ -791,6 +884,8 @@
                   <th>الاسم</th>
                   <th>المهمة</th>
                   <th>وقت التنفيذ</th>
+                  <th>وقت المخطط للانتهاء</th>
+                  <th>وقت للانتهاء الفعلي</th>
                   <th>هل تم الانجاز</th>
                   <th class="no-print">إجراء</th>
                 </tr>
@@ -1911,7 +2006,7 @@
     function formatStaffLabel(staff) {
       if (!staff) return '';
       const codePart = staff.code ? `[${staff.code}] ` : '';
-      return staff.role ? `${codePart}${staff.name} — ${staff.role}` : `${codePart}${staff.name}`;
+      return `${codePart}${staff.name}`;
     }
 
     function handleQuickCodeInput(val) {
@@ -2392,7 +2487,8 @@
           <td>${s.notes || '-'}</td>
           <td class="no-print" style="white-space:nowrap;">
             <button class="btn btn-info btn-sm" onclick="duplicateScheduleNextDay(${s.id})" title="نسخ لليوم التالي">📋</button>
-            <button class="btn btn-danger btn-sm" onclick="deleteSchedule(${s.id})" title="حذف">✏️</button>
+            <button class="btn btn-warning btn-sm" onclick="openEditSchedule(${s.id})" title="تعديل">✏️</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteSchedule(${s.id})" title="حذف">×</button>
           </td>
         </tr>
       `).join('');
@@ -3381,6 +3477,68 @@
     }
 
 
+    function openEditSchedule(id) {
+      const item = state.schedules.find(x => x.id === id);
+      if (!item) return;
+      syncPharmacistDropdowns();
+      document.getElementById('editSchId').value = id;
+      document.getElementById('editSchDate').value = item.date;
+      document.getElementById('editSchDay').value = item.day || getArabicDayName(item.date);
+      document.getElementById('editSchPharmacist').value = item.pharmacist;
+      document.getElementById('editSchStart').value = item.start || '09:00';
+      document.getElementById('editSchEnd').value = item.end || '22:00';
+      document.getElementById('editSchHours').value = item.hours || '';
+      document.getElementById('editSchNotes').value = item.notes || '';
+      document.getElementById('editScheduleBox').style.display = 'block';
+    }
+
+    function cancelEditSchedule() {
+      document.getElementById('editScheduleBox').style.display = 'none';
+    }
+
+    function updateEditSchDayName() {
+      const val = document.getElementById('editSchDate').value;
+      if (!val) return;
+      document.getElementById('editSchDay').value = getArabicDayName(val);
+    }
+
+    function calcEditSchHours() {
+      const s = document.getElementById('editSchStart').value;
+      const e = document.getElementById('editSchEnd').value;
+      if (!s || !e) return;
+      const [sh, sm] = s.split(':').map(Number);
+      const [eh, em] = e.split(':').map(Number);
+      let mins = (eh * 60 + em) - (sh * 60 + sm);
+      if (mins < 0) mins += 24 * 60;
+      const hrs = (mins / 60).toFixed(1).replace('.0', '');
+      document.getElementById('editSchHours').value = hrs + ' ساعة';
+    }
+
+    function saveEditedSchedule() {
+      const id = Number(document.getElementById('editSchId').value);
+      const item = state.schedules.find(x => x.id === id);
+      if (!item) return;
+      const date = document.getElementById('editSchDate').value || item.date;
+      const day = document.getElementById('editSchDay').value || getArabicDayName(date);
+      const pharmacist = document.getElementById('editSchPharmacist').value;
+      const start = document.getElementById('editSchStart').value;
+      const end = document.getElementById('editSchEnd').value;
+      const hours = document.getElementById('editSchHours').value;
+      const notes = document.getElementById('editSchNotes').value.trim();
+
+      item.date = date;
+      item.day = day;
+      item.pharmacist = pharmacist;
+      item.start = start;
+      item.end = end;
+      item.hours = hours;
+      item.notes = notes;
+
+      saveState();
+      cancelEditSchedule();
+      renderScheduleTable();
+    }
+
     function updateWorkOrgDayName() {
       const val = document.getElementById('woDate').value;
       if (!val) return;
@@ -3393,7 +3551,10 @@
       const name = document.getElementById('woName').value;
       const task = document.getElementById('woTask').value.trim();
       const execTime = document.getElementById('woExecTime').value || nowTimeISO();
+      const plannedEnd = document.getElementById('woPlannedEnd').value || '';
       const done = document.getElementById('woDone').value === 'yes';
+      const manualActual = document.getElementById('woActualEnd').value || '';
+      const actualEnd = done ? (manualActual || nowTimeISO()) : manualActual;
 
       if (!task) return alert('يرجى إدخال المهمة');
 
@@ -3404,11 +3565,14 @@
         name,
         task,
         execTime,
+        plannedEnd,
+        actualEnd,
         done
       });
       saveState();
       renderWorkOrgTable();
       document.getElementById('woTask').value = '';
+      document.getElementById('woActualEnd').value = '';
       document.getElementById('woDone').value = 'no';
     }
 
@@ -3416,7 +3580,86 @@
       const item = state.workOrg.find(x => x.id === id);
       if (!item) return;
       item.done = !item.done;
+      if (item.done) {
+        item.actualEnd = nowTimeISO();
+      } else {
+        item.actualEnd = '';
+      }
       saveState();
+      renderWorkOrgTable();
+    }
+
+    function duplicateWorkOrgNextDay(id) {
+      const src = state.workOrg.find(x => x.id === id);
+      if (!src) return;
+      const nextDate = addDaysISO(src.date, 1);
+      const nextDay = getArabicDayName(nextDate);
+
+      state.workOrg.unshift({
+        id: Date.now(),
+        date: nextDate,
+        day: nextDay,
+        name: src.name,
+        task: src.task,
+        execTime: src.execTime,
+        plannedEnd: src.plannedEnd || '',
+        actualEnd: '',
+        done: false
+      });
+      saveState();
+      renderWorkOrgTable();
+    }
+
+    function openEditWorkOrg(id) {
+      const item = state.workOrg.find(x => x.id === id);
+      if (!item) return;
+      syncPharmacistDropdowns();
+      document.getElementById('editWoId').value = id;
+      document.getElementById('editWoDate').value = item.date;
+      document.getElementById('editWoDay').value = item.day || getArabicDayName(item.date);
+      document.getElementById('editWoName').value = item.name;
+      document.getElementById('editWoTask').value = item.task;
+      document.getElementById('editWoExecTime').value = item.execTime || '';
+      document.getElementById('editWoPlannedEnd').value = item.plannedEnd || '';
+      document.getElementById('editWoActualEnd').value = item.actualEnd || '';
+      document.getElementById('editWoDone').value = item.done ? 'yes' : 'no';
+      document.getElementById('editWorkOrgBox').style.display = 'block';
+    }
+
+    function cancelEditWorkOrg() {
+      document.getElementById('editWorkOrgBox').style.display = 'none';
+    }
+
+    function updateEditWoDayName() {
+      const val = document.getElementById('editWoDate').value;
+      if (!val) return;
+      document.getElementById('editWoDay').value = getArabicDayName(val);
+    }
+
+    function saveEditedWorkOrg() {
+      const id = Number(document.getElementById('editWoId').value);
+      const item = state.workOrg.find(x => x.id === id);
+      if (!item) return;
+      const task = document.getElementById('editWoTask').value.trim();
+      if (!task) return alert('يرجى إدخال المهمة');
+
+      const date = document.getElementById('editWoDate').value || item.date;
+      const day = document.getElementById('editWoDay').value || getArabicDayName(date);
+      const done = document.getElementById('editWoDone').value === 'yes';
+      let actualEnd = document.getElementById('editWoActualEnd').value || '';
+      if (done && !actualEnd) actualEnd = nowTimeISO();
+
+      item.date = date;
+      item.day = day;
+      item.name = document.getElementById('editWoName').value;
+      item.task = task;
+      item.execTime = document.getElementById('editWoExecTime').value;
+      item.plannedEnd = document.getElementById('editWoPlannedEnd').value;
+      item.actualEnd = actualEnd;
+      item.done = done;
+
+      saveState();
+      cancelEditWorkOrg();
       renderWorkOrgTable();
     }
 
@@ -3461,12 +3704,18 @@
           <td>${w.name}</td>
           <td>${w.task}</td>
           <td>${format12h(w.execTime)}</td>
+          <td>${w.plannedEnd ? format12h(w.plannedEnd) : '-'}</td>
+          <td>${w.actualEnd ? format12h(w.actualEnd) : '-'}</td>
           <td>
-            <button class="btn btn-sm ${w.done ? 'badge-green' : 'badge-amber'}" onclick="toggleWorkOrgDone(${w.id})">
+            <button class="btn btn-sm ${w.done ? 'badge-green' : 'badge-amber'}" onclick="toggleWorkOrgDone(${w.id})" title="اضغط لتسجيل/تبديل حالة الإنجاز">
               ${w.done ? 'نعم' : 'لا'}
             </button>
           </td>
-          <td class="no-print"><button class="btn btn-danger btn-sm" onclick="deleteWorkOrg(${w.id})" title="حذف">✏️</button></td>
+          <td class="no-print" style="white-space:nowrap;">
+            <button class="btn btn-info btn-sm" onclick="duplicateWorkOrgNextDay(${w.id})" title="نسخ لليوم التالي">📋</button>
+            <button class="btn btn-warning btn-sm" onclick="openEditWorkOrg(${w.id})" title="تعديل">✏️</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteWorkOrg(${w.id})" title="حذف">×</button>
+          </td>
         </tr>
       `).join('');
     }
@@ -3478,6 +3727,8 @@
         'الاسم': w.name,
         'المهمة': w.task,
         'وقت التنفيذ': format12h(w.execTime),
+        'وقت المخطط للانتهاء': w.plannedEnd ? format12h(w.plannedEnd) : '-',
+        'وقت للانتهاء الفعلي': w.actualEnd ? format12h(w.actualEnd) : '-',
         'هل تم الانجاز': w.done ? 'نعم' : 'لا'
       }));
       exportToXlsx(rows, 'توزيع_تنظيم_الشغل_في_الصيدلية');
