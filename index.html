@@ -1445,6 +1445,8 @@
           </div>
           <div class="detail-box" id="creditDetailBox"></div>
         </div>
+      </div>
+
       <div id="sub-returns" style="display:none;">
         <div class="card">
           <div class="card-header">
@@ -4750,7 +4752,14 @@
       registerServiceWorker();
     }
 
-    document.addEventListener('DOMContentLoaded', initApp);
+    document.addEventListener('DOMContentLoaded', () => {
+      initApp();
+      const expSel = document.getElementById('pageExpensesSwitcher');
+      if (expSel) {
+        expSel.addEventListener('input', (e) => switchPageExpensesSub(e.target.value));
+        expSel.addEventListener('change', (e) => switchPageExpensesSub(e.target.value));
+      }
+    });
   </script>
 </body>
 </html>
