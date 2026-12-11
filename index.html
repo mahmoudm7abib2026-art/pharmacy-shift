@@ -657,6 +657,44 @@
         padding: 5px;
       }
     }
+  
+    .denom-details-btn {
+      background: var(--info-bg);
+      color: var(--info);
+      border: 1px solid #bae6fd;
+      font-weight: 700;
+    }
+    .denom-details-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .cash-breakdown-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.78rem;
+      color: var(--text);
+      text-align: right;
+    }
+    .cash-breakdown-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .cash-denom-chip {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 2px 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
   </style>
 </head>
 <body>
@@ -2104,7 +2142,9 @@
         creditInvoices: Array.isArray(parsed && parsed.creditInvoices) ? parsed.creditInvoices : [],
         cashLogs: Array.isArray(parsed && parsed.cashLogs) ? parsed.cashLogs.map(c => ({
           ...c,
-          entryType: c.entryType === 'snapshot' ? 'snapshot' : 'closing'
+          entryType: c.entryType === 'snapshot' ? 'snapshot' : 'closing',
+          breakdown: (c && typeof c.breakdown === 'object' && c.breakdown !== null) ? c.breakdown : {},
+          denomCounts: (c && typeof c.denomCounts === 'object' && c.denomCounts !== null) ? c.denomCounts : {}
         })) : [],
         epays: Array.isArray(parsed && parsed.epays) ? parsed.epays : [],
         returns: Array.isArray(parsed && parsed.returns) ? parsed.returns : [],
@@ -2813,10 +2853,14 @@
     function collectCashEntry(entryType) {
       let gross = 0;
       const breakdown = {};
+      const denomCounts = {};
       DENOMS.forEach((d, i) => {
         const c = parseFloat(document.getElementById('dinp-' + i).value) || 0;
         gross += c * d.val;
-        if (c > 0) breakdown[d.label] = c;
+        if (c > 0) {
+          breakdown[d.label] = c;
+          denomCounts[String(d.val)] = c;
+        }
       });
 
       const custody = Number(state.settings.custody) || 500;
@@ -2840,7 +2884,8 @@
         notes: entryType === 'snapshot'
           ? (rawNotes ? `لقطة كاشير: ${rawNotes}` : 'لقطة كاشير (مرجع فقط - خارج التقفيلة)')
           : rawNotes,
-        breakdown
+        breakdown,
+        denomCounts
       };
     }
 
@@ -2886,6 +2931,49 @@
       renderCashTable();
     }
 
+
+    const expandedCashBreakdowns = new Set();
+
+    function getCashBreakdownItems(r) {
+      const items = [];
+      const countsByVal = (r && typeof r.denomCounts === 'object' && r.denomCounts !== null) ? r.denomCounts : {};
+      const byLabel = (r && typeof r.breakdown === 'object' && r.breakdown !== null) ? r.breakdown : {};
+
+      DENOMS.forEach(d => {
+        let count = 0;
+        if (Object.prototype.hasOwnProperty.call(countsByVal, String(d.val))) {
+          count = parseFloat(countsByVal[String(d.val)]) || 0;
+        } else if (Object.prototype.hasOwnProperty.call(byLabel, d.label)) {
+          count = parseFloat(byLabel[d.label]) || 0;
+        }
+        if (count > 0) {
+          items.push({
+            label: d.label,
+            val: d.val,
+            count,
+            subtotal: count * d.val
+          });
+        }
+      });
+      return items;
+    }
+
+    function formatCashBreakdownSummaryText(r) {
+      const items = getCashBreakdownItems(r);
+      if (!items.length) return 'لا توجد فئات مسجلة';
+      return items.map(it => `${it.label}: ${it.count} (${fmtMoney(it.subtotal)} ر.س)`).join(' | ');
+    }
+
+    function toggleCashBreakdownDetails(id) {
+      const key = Number(id);
+      if (expandedCashBreakdowns.has(key)) {
+        expandedCashBreakdowns.delete(key);
+      } else {
+        expandedCashBreakdowns.add(key);
+      }
+      renderCashTable();
+    }
+
     function renderCashTable() {
       const rows = getFilteredCashLogs();
       const tbody = document.getElementById('cashTbody');
@@ -2901,6 +2989,33 @@
               : (r.diff < 0
                   ? `<span class="badge badge-red">عجز ${fmtMoney(r.diff)}</span>`
                   : `<span class="badge badge-amber">زيادة +${fmtMoney(r.diff)}</span>`));
+
+        const breakdownItems = getCashBreakdownItems(r);
+        const isOpen = expandedCashBreakdowns.has(Number(r.id));
+        const detailBtnText = isOpen ? '🔼 إخفاء التفاصيل' : '🔍 تفاصيل';
+        const breakdownPanel = isOpen
+          ? `<div class="cash-breakdown-box">
+               <div style="font-weight:700; color:var(--primary-dark);">تفاصيل الفئات والعملات (الإجمالي: ${fmtMoney(r.gross)} ر.س):</div>
+               ${
+                 breakdownItems.length
+                   ? `<div class="cash-breakdown-chips">${
+                       breakdownItems.map(it =>
+                         `<span class="cash-denom-chip">${it.label} × ${it.count} = ${fmtMoney(it.subtotal)} ر.س</span>`
+                       ).join('')
+                     }</div>`
+                   : `<div style="color:var(--muted); margin-top:4px;">لا توجد فئات مسجلة لهذا السجل</div>`
+               }
+             </div>`
+          : '';
+
+        const notesAndDetails = `
+          <div>${r.notes || '-'}</div>
+          <div class="no-print" style="margin-top:6px;">
+            <button type="button" class="btn btn-sm denom-details-btn ${isOpen ? 'active' : ''}" onclick="toggleCashBreakdownDetails(${r.id})">${detailBtnText}</button>
+          </div>
+          ${breakdownPanel}
+        `;
+
         return `
           <tr>
             <td>${r.timestamp}</td>
@@ -2913,7 +3028,7 @@
             <td><strong>${fmtMoney(r.net)}</strong></td>
             <td>${isSnap ? '-' : fmtMoney(r.pos)}</td>
             <td>${diffBadge}</td>
-            <td>${r.notes || '-'}</td>
+            <td>${notesAndDetails}</td>
             <td class="no-print"><button class="btn btn-danger btn-sm" onclick="deleteCashLog(${r.id})">حذف</button></td>
           </tr>
         `;
@@ -2932,6 +3047,7 @@
         'صافي كاش المبيعات': r.net,
         'مبيعات النظام POS': r.entryType === 'snapshot' ? '' : r.pos,
         'الفرق': r.entryType === 'snapshot' ? 'مرجع فقط' : r.diff,
+        'تفاصيل الفئات والعملات': formatCashBreakdownSummaryText(r),
         'ملاحظات': r.notes
       }));
       exportToXlsx(rows, 'سجل_جرد_الكاش');
