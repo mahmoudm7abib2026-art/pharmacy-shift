@@ -1106,7 +1106,7 @@
         <label for="page2Switcher">📂 اختر القسم المطلوب عرضه في هذه الصفحة:</label>
         <select id="page2Switcher" onchange="switchPage2Sub(this.value)">
           <option value="counter">💵 عدّاد الكاش</option>
-          <option value="change">🧮 الباقي (آلة حاسبة للباقي للعميل)</option>
+          <option value="change">🧮 الباقي</option>
         </select>
       </div>
 
@@ -1223,7 +1223,6 @@
               <thead>
                 <tr>
                   <th>وقت التوثيق التلقائي</th>
-                  <th>النوع</th>
                   <th>الاسم والوظيفة</th>
                   <th>تاريخ بدء الشيفت</th>
                   <th>تاريخ الانصراف</th>
@@ -1246,7 +1245,7 @@
       <div id="sub-change-calc" style="display:none;">
         <div class="card">
           <div class="card-header">
-            <div class="card-title">🧮 الباقي (آلة حاسبة للباقي للعميل)</div>
+            <div class="card-title">🧮 الباقي</div>
             <span class="badge badge-blue">حساب فوري</span>
           </div>
 
@@ -1285,7 +1284,7 @@
         <label for="pageExpensesSwitcher">📂 اختر القسم المطلوب عرضه في هذه الصفحة:</label>
         <select id="pageExpensesSwitcher" onchange="switchPageExpensesSub(this.value)">
           <option value="petty">💸 مصروفات وتوريدات من الدرج</option>
-          <option value="credit">⏳ فواتير آجلة / تحت التحصيل</option>
+          <option value="credit">⏳ فواتير أجل</option>
           <option value="returns">↩️ المرتجعات</option>
         </select>
       </div>
@@ -1420,20 +1419,13 @@
       <div id="sub-credit" style="display:none;">
         <div class="card">
           <div class="card-header">
-            <div class="card-title">⏳ تسجيل فاتورة آجلة / تحت التحصيل (دليفري أو ذمم)</div>
+            <div class="card-title">⏳ تسجيل فاتورة أجل</div>
             <span class="badge badge-blue">يوضح أثر التحصيل في التقفيلة</span>
           </div>
           <div class="form-grid">
             <div class="form-group">
               <label>التاريخ</label>
               <input type="date" id="credDate" />
-            </div>
-            <div class="form-group">
-              <label>نوع الحساب</label>
-              <select id="credType">
-                <option value="دليفري تحت التحصيل">دليفري تحت التحصيل</option>
-                <option value="آجل / ذمم عملاء">آجل / ذمم عملاء</option>
-              </select>
             </div>
             <div class="form-group">
               <label>رقم الفاتورة</label>
@@ -1489,11 +1481,11 @@
 
         <div class="card">
           <div class="edit-staff-box" id="editCreditBox" style="margin-top:0; margin-bottom:12px;">
-            <div style="font-weight:800; font-size:0.86rem; color:var(--primary-dark); margin-bottom:8px;">✏️ تعديل فاتورة آجلة / تحت التحصيل:</div>
+            <div style="font-weight:800; font-size:0.86rem; color:var(--primary-dark); margin-bottom:8px;">✏️ تعديل فاتورة أجل:</div>
             <input type="hidden" id="editCreditId" />
             <div class="form-grid">
               <div class="form-group"><label>التاريخ</label><input type="date" id="editCreditDate" /></div>
-              <div class="form-group"><label>النوع</label><select id="editCreditType"><option value="دليفري تحت التحصيل">دليفري تحت التحصيل</option><option value="آجل / ذمم عملاء">آجل / ذمم عملاء</option></select></div>
+              
               <div class="form-group"><label>رقم الفاتورة</label><input type="text" id="editCreditInvNo" /></div>
               <div class="form-group"><label>العميل / السائق</label><input type="text" id="editCreditCustomer" /></div>
               <div class="form-group"><label>المبلغ (ر.س)</label><input type="number" id="editCreditAmount" step="0.01" /></div>
@@ -1507,7 +1499,7 @@
             </div>
           </div>
           <div class="card-header">
-            <div class="card-title">📑 سجل الفواتير الآجلة وتحت التحصيل</div>
+            <div class="card-title">📑 سجل فواتير أجل</div>
             <span class="badge badge-red" id="creditUnpaidBadge">غير مسدد: 0.00 ر.س</span>
           </div>
           <div class="filter-bar">
@@ -2119,7 +2111,7 @@
               <div style="font-size:0.75rem; color:var(--muted); font-weight:700;">مخصومة تلقائياً من الكاش المتوقع</div>
             </div>
             <div class="kpi-box">
-              <div class="kpi-label">فواتير آجلة / تحت التحصيل (غير مسدد)</div>
+              <div class="kpi-label">فواتير أجل (غير مسدد)</div>
               <div class="kpi-val" style="color:var(--danger);" id="dCreditUnpaid">0.00 ر.س</div>
               <div style="font-size:0.75rem; color:var(--muted); font-weight:700;">قيد التحصيل (دليفري أو ذمم)</div>
             </div>
@@ -2226,7 +2218,7 @@
               <div class="kpi-val" id="ovInsTotal">0.00 ر.س</div>
             </div>
             <div class="kpi-box">
-              <div class="kpi-label">فواتير آجلة غير مسددة</div>
+              <div class="kpi-label">فواتير أجل غير مسددة</div>
               <div class="kpi-val" style="color:var(--danger);" id="ovCreditUnpaid">0.00 ر.س</div>
             </div>
           </div>
@@ -2613,7 +2605,7 @@
       box.innerHTML = `
         <div><strong>✅ علامة أمان الإعدادات والبيانات مفعّلة:</strong> يتم حفظ إعدادات الفرع والعهدة والطاقم الطبي تلقائياً مع نسخ احتياطي داخلي موازٍ لحمايتها من الفقد.</div>
         <div>• <strong>الفرع والعهدة:</strong> ${state.settings.branchName} — العهدة الثابتة ${fmtMoney(state.settings.custody)} ر.س — عدد الطاقم: ${staffCount}</div>
-        <div>• <strong>إجمالي السجلات المحفوظة:</strong> ${logsCount} سجل (دوام، مصروفات، فواتير آجلة، كاش، مدى/سداد، مرتجعات، تعاقدات)</div>
+        <div>• <strong>إجمالي السجلات المحفوظة:</strong> ${logsCount} سجل (دوام، مصروفات، فواتير أجل، كاش، مدى/سداد، مرتجعات، تعاقدات)</div>
         <div>• <strong>آخر حفظ تلقائي:</strong> ${lastSaved} | <strong>آخر تثبيت نسخة احتياطية:</strong> ${lastBackup}</div>
       `;
     }
@@ -3067,7 +3059,6 @@
       state.creditInvoices.unshift({
         id: Date.now(),
         date: document.getElementById('credDate').value || todayISO(),
-        type: document.getElementById('credType').value,
         invNo,
         customer,
         amount,
@@ -3107,7 +3098,7 @@
       return state.creditInvoices.filter(cr => {
         if (fDate && cr.date !== fDate) return false;
         if (fStatus && cr.status !== fStatus) return false;
-        if (q && !`${cr.invNo} ${cr.customer} ${cr.type} ${cr.notes}`.toLowerCase().includes(q)) return false;
+        if (q && !`${cr.invNo} ${cr.customer} ${cr.notes}`.toLowerCase().includes(q)) return false;
         return true;
       });
     }
@@ -3117,7 +3108,6 @@
     function exportCreditExcel() {
       const rows = getFilteredCreditInvoices().map(cr => ({
         'التاريخ': cr.date,
-        'النوع': cr.type,
         'رقم الفاتورة': cr.invNo,
         'العميل / السائق': cr.customer,
         'المبلغ (ر.س)': cr.amount,
@@ -3678,7 +3668,7 @@
       } else {
         diagContainer.innerHTML = `
           <div class="diag-box diag-warn">
-            <strong>📈 توجد زيادة نقدية قدرها +${fmtMoney(diff)} ر.س:</strong> راجع فواتير الكاش غير المرحلة على النظام أو التحصيلات النقدية لفواتير آجلة أو فروق الباقي.
+            <strong>📈 توجد زيادة نقدية قدرها +${fmtMoney(diff)} ر.س:</strong> راجع فواتير الكاش غير المرحلة على النظام أو التحصيلات النقدية لفواتير أجل أو فروق الباقي.
           </div>`;
       }
     }
@@ -3745,7 +3735,7 @@
             section: '⏳ آجل / تحصيل',
             dt: cr.date,
             ref: cr.invNo || '-',
-            desc: `${cr.customer || '-'} — ${cr.notes || cr.type}`,
+            desc: `${cr.customer || '-'} — ${cr.notes || '-'}` ,
             amount: fmtMoney(cr.amount),
             status: cr.status === 'paid' ? 'تم التحصيل' : 'غير مسدد',
             who: cr.pharmacist
@@ -4370,9 +4360,8 @@
     function viewCreditDetails(id) {
       const cr = state.creditInvoices.find(x => x.id === id);
       if (!cr) return;
-      renderDetailBox('creditDetailBox', '🔍 تفاصيل الفاتورة الآجلة / تحت التحصيل', [
+      renderDetailBox('creditDetailBox', '🔍 تفاصيل فاتورة أجل', [
         { label: 'التاريخ', value: cr.date },
-        { label: 'النوع', value: cr.type },
         { label: 'رقم الفاتورة', value: cr.invNo || '-' },
         { label: 'العميل / السائق', value: cr.customer || '-' },
         { label: 'المبلغ (ر.س)', value: fmtMoney(cr.amount) + ' ر.س' },
@@ -4394,7 +4383,6 @@
       syncPharmacistDropdowns();
       document.getElementById('editCreditId').value = id;
       document.getElementById('editCreditDate').value = cr.date || todayISO();
-      document.getElementById('editCreditType').value = cr.type || 'دليفري تحت التحصيل';
       document.getElementById('editCreditInvNo').value = cr.invNo || '';
       document.getElementById('editCreditCustomer').value = cr.customer || '';
       document.getElementById('editCreditAmount').value = cr.amount || 0;
@@ -4414,7 +4402,6 @@
       const amt = parseFloat(document.getElementById('editCreditAmount').value);
       if (!amt || amt <= 0) return alert('يرجى إدخال مبلغ صحيح');
       cr.date = document.getElementById('editCreditDate').value || cr.date;
-      cr.type = document.getElementById('editCreditType').value;
       cr.invNo = document.getElementById('editCreditInvNo').value.trim();
       cr.customer = document.getElementById('editCreditCustomer').value.trim();
       cr.amount = amt;
@@ -4437,7 +4424,6 @@
         return `
           <tr>
             <td>${cr.date}</td>
-            <td><span class="badge badge-blue">${cr.type}</span></td>
             <td><strong>${cr.invNo || '-'}</strong></td>
             <td>${cr.customer || '-'}</td>
             <td><strong>${fmtMoney(cr.amount)}</strong></td>
