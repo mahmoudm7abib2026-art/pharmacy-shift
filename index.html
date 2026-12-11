@@ -695,6 +695,46 @@
       color: #0f172a;
     }
 
+  
+    .detail-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 12px;
+      display: none;
+    }
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .detail-item {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .detail-item-lbl {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .detail-item-val {
+      font-size: 0.85rem;
+      color: var(--text);
+      font-weight: 800;
+      margin-top: 2px;
+      word-break: break-word;
+    }
+    .action-group {
+      display: inline-flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 4px;
+    }
+
   </style>
 </head>
 <body>
@@ -988,317 +1028,7 @@
               <tbody id="workOrgTbody"></tbody>
             </table>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="page-expenses" class="page">
-      <div class="page-dropdown-bar">
-        <label for="pageExpensesSwitcher">📂 اختر القسم المطلوب عرضه في هذه الصفحة:</label>
-        <select id="pageExpensesSwitcher" onchange="switchPageExpensesSub(this.value)">
-          <option value="petty">💸 مصروفات وتوريدات من الدرج</option>
-          <option value="credit">⏳ فواتير آجلة / تحت التحصيل</option>
-          <option value="returns">↩️ المرتجعات</option>
-        </select>
-      </div>
-
-      <div id="sub-petty">
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title">💸 تسجيل مصروفات وتوريدات من الدرج</div>
-            <span class="badge badge-amber">يُخصم تلقائياً من كاش التقفيلة</span>
-          </div>
-          <div class="form-grid">
-            <div class="form-group">
-              <label>التاريخ</label>
-              <input type="date" id="pettyDate" />
-            </div>
-            <div class="form-group">
-              <label>نوع الحركة</label>
-              <select id="pettyCategory">
-                <option value="مصروفات نثرية">مصروفات نثرية (ماء، أكياس، مستلزمات...)</option>
-                <option value="صيانة وخدمات">صيانة سريعة / خدمات</option>
-                <option value="توريد جزئي للإدارة">توريد جزئي للإدارة / الخزينة</option>
-                <option value="أخرى">مصروف أخرى</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>المبلغ المصروف / المورّد (ر.س)</label>
-              <input type="number" id="pettyAmount" step="0.01" min="0" placeholder="0.00" />
-            </div>
-            <div class="form-group">
-              <label>المستلم / الجهة المستفيدة</label>
-              <input type="text" id="pettyRecipient" placeholder="مثال: مندوب التوصيل، الإدارة، بقالة..." />
-            </div>
-            <div class="form-group">
-              <label>الصيدلي / الموظف المسؤول</label>
-              <select id="pettyPharm" class="pharm-select"></select>
-            </div>
-            <div class="form-group full">
-              <label>سبب الصرف / التفاصيل</label>
-              <input type="text" id="pettyReason" placeholder="مثال: شراء أكياس صيدلية + كرتون ماء / توريد نقدي للإدارة" />
-            </div>
-          </div>
-          <div class="btn-row">
-            <button class="btn btn-primary" onclick="addPettyCash()">➕ حفظ المصروف / التوريد</button>
-            <button class="btn btn-excel" onclick="exportPettyExcel()">📊 تصدير Excel</button>
-            <button class="btn btn-pdf" onclick="window.print()">🖨️ طباعة PDF</button>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title">📑 سجل مصروفات وتوريدات الدرج</div>
-            <span class="badge badge-blue" id="pettyFilteredTotalBadge">الإجمالي: 0.00 ر.س</span>
-          </div>
-          <div class="filter-bar">
-            <div class="form-group">
-              <label>فلتر بالتاريخ</label>
-              <input type="date" id="fltPettyDate" onchange="renderPettyTable()" />
-            </div>
-            <div class="form-group">
-              <label>فلتر بالصيدلي / الموظف</label>
-              <select id="fltPettyPharm" onchange="renderPettyTable()"></select>
-            </div>
-            <div class="form-group">
-              <label>فلتر بنوع الحركة</label>
-              <select id="fltPettyCat" onchange="renderPettyTable()">
-                <option value="">الكل</option>
-                <option value="مصروفات نثرية">مصروفات نثرية</option>
-                <option value="صيانة وخدمات">صيانة وخدمات</option>
-                <option value="توريد جزئي للإدارة">توريد جزئي للإدارة</option>
-                <option value="أخرى">أخرى</option>
-              </select>
-            </div>
-            <div class="form-group" style="justify-content:flex-end;">
-              <button class="btn btn-outline" onclick="clearPettyFilters()">مسح الفلتر</button>
-            </div>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>وقت التوثيق</th>
-                  <th>التاريخ</th>
-                  <th>نوع الحركة</th>
-                  <th>المبلغ (ر.س)</th>
-                  <th>المستلم</th>
-                  <th>سبب الصرف</th>
-                  <th>الصيدلي المسؤول</th>
-                  <th class="no-print">حذف</th>
-                </tr>
-              </thead>
-              <tbody id="pettyTbody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <div id="sub-credit" style="display:none;">
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title">⏳ تسجيل فاتورة آجلة / تحت التحصيل (دليفري أو ذمم)</div>
-            <span class="badge badge-blue">يوضح أثر التحصيل في التقفيلة</span>
-          </div>
-          <div class="form-grid">
-            <div class="form-group">
-              <label>التاريخ</label>
-              <input type="date" id="credDate" />
-            </div>
-            <div class="form-group">
-              <label>نوع الحساب</label>
-              <select id="credType">
-                <option value="دليفري تحت التحصيل">دليفري تحت التحصيل</option>
-                <option value="آجل / ذمم عملاء">آجل / ذمم عملاء</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>رقم الفاتورة</label>
-              <input type="text" id="credInvNo" placeholder="مثال: INV-504" />
-            </div>
-            <div class="form-group">
-              <label>اسم العميل / السائق</label>
-              <input type="text" id="credCustomer" placeholder="اسم العميل أو مندوب التوصيل" />
-            </div>
-            <div class="form-group">
-              <label>المبلغ المستحق (ر.س)</label>
-              <input type="number" id="credAmount" step="0.01" min="0" placeholder="0.00" />
-            </div>
-            <div class="form-group">
-              <label>حالة السداد</label>
-              <select id="credStatus">
-                <option value="unpaid">غير مسدد (قيد التحصيل)</option>
-                <option value="paid">تم التحصيل</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>الصيدلي / الموظف المسؤول</label>
-              <select id="credPharm" class="pharm-select"></select>
-            </div>
-            <div class="form-group full">
-              <label>ملاحظات</label>
-              <input type="text" id="credNotes" placeholder="مثال: توصيل حي الجامعة / سداد نهاية الأسبوع..." />
-            </div>
-          </div>
-          <div class="btn-row">
-            <button class="btn btn-primary" onclick="addCreditInvoice()">➕ حفظ الفاتورة الآجلة</button>
-            <button class="btn btn-excel" onclick="exportCreditExcel()">📊 تصدير Excel</button>
-            <button class="btn btn-pdf" onclick="window.print()">🖨️ طباعة PDF</button>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title">📑 سجل الفواتير الآجلة وتحت التحصيل</div>
-            <span class="badge badge-red" id="creditUnpaidBadge">غير مسدد: 0.00 ر.س</span>
-          </div>
-          <div class="filter-bar">
-            <div class="form-group">
-              <label>فلتر بالتاريخ</label>
-              <input type="date" id="fltCredDate" onchange="renderCreditTable()" />
-            </div>
-            <div class="form-group">
-              <label>حالة السداد</label>
-              <select id="fltCredStatus" onchange="renderCreditTable()">
-                <option value="">الكل</option>
-                <option value="unpaid">غير مسدد</option>
-                <option value="paid">تم التحصيل</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>بحث برقم الفاتورة / العميل</label>
-              <input type="text" id="fltCredSearch" placeholder="بحث..." oninput="renderCreditTable()" />
-            </div>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>التاريخ</th>
-                  <th>النوع</th>
-                  <th>رقم الفاتورة</th>
-                  <th>العميل / السائق</th>
-                  <th>المبلغ (ر.س)</th>
-                  <th>حالة السداد</th>
-                  <th>الصيدلي المسؤول</th>
-                  <th>ملاحظات</th>
-                  <th class="no-print">إجراء</th>
-                </tr>
-              </thead>
-              <tbody id="creditTbody"></tbody>
-            </table>
-          </div>
-        </div>
-      <div id="sub-returns" style="display:none;">
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title">↩️ تسجيل مرتجعات العملاء</div>
-          </div>
-          <div class="form-grid">
-            <div class="form-group">
-              <label>1. تاريخ المرتجع</label>
-              <input type="date" id="retDate" />
-            </div>
-            <div class="form-group">
-              <label>2. وقت العملية</label>
-              <input type="time" id="retTime" />
-            </div>
-            <div class="form-group">
-              <label>3. رقم فاتورة المرتجع</label>
-              <input type="text" id="retInvNo" placeholder="RET-001" />
-            </div>
-            <div class="form-group">
-              <label>4. رقم الفاتورة الأصلية</label>
-              <input type="text" id="retOrigInvNo" placeholder="INV-100" />
-            </div>
-            <div class="form-group full">
-              <label>5. تفاصيل المرتجع وكميته</label>
-              <input type="text" id="retDetails" placeholder="مثال: بنادول إكسترا - عدد 2 علبة" />
-            </div>
-            <div class="form-group">
-              <label>6. إجمالي قيمة المرتجع (ر.س)</label>
-              <input type="number" id="retVal" step="0.01" placeholder="0.00" oninput="calcReturnRem()" />
-            </div>
-            <div class="form-group">
-              <label>7. إجمالي قيمة الفاتورة الأصلية (ر.س)</label>
-              <input type="number" id="retOrigVal" step="0.01" placeholder="0.00" oninput="calcReturnRem()" />
-            </div>
-            <div class="form-group">
-              <label>8. الباقي من الفاتورة (تلقائي)</label>
-              <input type="text" id="retRemaining" readonly value="0.00" />
-            </div>
-            <div class="form-group">
-              <label>9. طريقة رد المبلغ</label>
-              <select id="retMethod">
-                <option value="نقدي">نقدي (من الخزينة)</option>
-                <option value="مدى">مدى (استرجاع شبكة)</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>10. رقم العملية / المرجع الإلكتروني (إن وجد)</label>
-              <input type="text" id="retRef" placeholder="اختياري لمدى" />
-            </div>
-            <div class="form-group">
-              <label>11. سبب المرتجع</label>
-              <input type="text" id="retReason" placeholder="مثال: تغيير وصفة / خطأ صرف" />
-            </div>
-            <div class="form-group">
-              <label>12. اسم أو رقم الكاشير / الموظف</label>
-              <select id="retCashier" class="pharm-select"></select>
-            </div>
-          </div>
-          <div class="btn-row">
-            <button class="btn btn-primary" onclick="addReturn()">➕ حفظ المرتجع</button>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title">📋 سجل المرتجعات</div>
-          </div>
-          <div class="filter-bar">
-            <div class="form-group">
-              <label>فلتر بالتاريخ</label>
-              <input type="date" id="fltRetDate" onchange="renderReturnsTable()" />
-            </div>
-            <div class="form-group">
-              <label>طريقة الرد</label>
-              <select id="fltRetMethod" onchange="renderReturnsTable()">
-                <option value="">الكل</option>
-                <option value="نقدي">نقدي</option>
-                <option value="مدى">مدى</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>بحث برقم الفاتورة / الصنف</label>
-              <input type="text" id="fltRetSearch" placeholder="بحث..." oninput="renderReturnsTable()" />
-            </div>
-          </div>
-          <div class="btn-row" style="margin-bottom:10px;">
-            <button class="btn btn-excel" onclick="exportReturnsExcel()">📊 تصدير Excel</button>
-            <button class="btn btn-pdf" onclick="window.print()">🖨️ طباعة PDF</button>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>التاريخ والوقت</th>
-                  <th>فاتورة المرتجع</th>
-                  <th>الفاتورة الأصلية</th>
-                  <th>التفاصيل والكمية</th>
-                  <th>قيمة المرتجع</th>
-                  <th>قيمة الأصلية</th>
-                  <th>الباقي</th>
-                  <th>طريقة الرد</th>
-                  <th>المرجع</th>
-                  <th>السبب</th>
-                  <th>الاسم والوظيفة</th>
-                  <th class="no-print">حذف</th>
-                </tr>
-              </thead>
-              <tbody id="retTbody"></tbody>
-            </table>
-          </div>
+          <div class="detail-box" id="woDetailBox"></div>
         </div>
       </div>
     </section>
@@ -1372,6 +1102,23 @@
         </div>
 
         <div class="card">
+          <div class="edit-staff-box" id="editCashBox" style="margin-top:0; margin-bottom:12px;">
+            <div style="font-weight:800; font-size:0.86rem; color:var(--primary-dark); margin-bottom:8px;">✏️ تعديل سجل جرد الكاش:</div>
+            <input type="hidden" id="editCashId" />
+            <div class="form-grid">
+              <div class="form-group"><label>الاسم والوظيفة</label><select id="editCashPharm" class="pharm-select"></select></div>
+              <div class="form-group"><label>تاريخ بدء الشيفت</label><input type="date" id="editCashStartDate" /></div>
+              <div class="form-group"><label>تاريخ الانصراف</label><input type="date" id="editCashEndDate" /></div>
+              <div class="form-group"><label>إجمالي الدرج (ر.س)</label><input type="number" id="editCashGross" step="0.01" /></div>
+              <div class="form-group"><label>العهدة (ر.س)</label><input type="number" id="editCashCustody" step="0.01" /></div>
+              <div class="form-group"><label>مبيعات النظام POS (ر.س)</label><input type="number" id="editCashPos" step="0.01" /></div>
+              <div class="form-group full"><label>ملاحظات</label><input type="text" id="editCashNotes" /></div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary btn-sm" onclick="saveEditedCashLog()">💾 حفظ التعديل</button>
+              <button class="btn btn-outline btn-sm" onclick="cancelEditCashLog()">إلغاء</button>
+            </div>
+          </div>
           <div class="card-header">
             <div class="card-title">📑 سجل جرد الكاش ولقطات الكاشير</div>
           </div>
@@ -1418,12 +1165,13 @@
                   <th>مبيعات النظام</th>
                   <th>الفرق</th>
                   <th>ملاحظات</th>
-                  <th class="no-print">حذف</th>
+                  <th class="no-print">إجراء</th>
                 </tr>
               </thead>
               <tbody id="cashTbody"></tbody>
             </table>
           </div>
+          <div class="detail-box" id="cashRowDetailBox"></div>
         </div>
       </div>
 
@@ -1460,6 +1208,395 @@
             </div>
             <div class="change-amount" id="changeAmountDisplay">0.00 ر.س</div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-expenses" class="page">
+      <div class="page-dropdown-bar">
+        <label for="pageExpensesSwitcher">📂 اختر القسم المطلوب عرضه في هذه الصفحة:</label>
+        <select id="pageExpensesSwitcher" onchange="switchPageExpensesSub(this.value)">
+          <option value="petty">💸 مصروفات وتوريدات من الدرج</option>
+          <option value="credit">⏳ فواتير آجلة / تحت التحصيل</option>
+          <option value="returns">↩️ المرتجعات</option>
+        </select>
+      </div>
+
+      <div id="sub-petty">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">💸 تسجيل مصروفات وتوريدات من الدرج</div>
+            <span class="badge badge-amber">يُخصم تلقائياً من كاش التقفيلة</span>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>التاريخ</label>
+              <input type="date" id="pettyDate" />
+            </div>
+            <div class="form-group">
+              <label>نوع الحركة</label>
+              <select id="pettyCategory">
+                <option value="مصروفات نثرية">مصروفات نثرية (ماء، أكياس، مستلزمات...)</option>
+                <option value="صيانة وخدمات">صيانة سريعة / خدمات</option>
+                <option value="توريد جزئي للإدارة">توريد جزئي للإدارة / الخزينة</option>
+                <option value="أخرى">مصروف أخرى</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>المبلغ المصروف / المورّد (ر.س)</label>
+              <input type="number" id="pettyAmount" step="0.01" min="0" placeholder="0.00" />
+            </div>
+            <div class="form-group">
+              <label>المستلم / الجهة المستفيدة</label>
+              <input type="text" id="pettyRecipient" placeholder="مثال: مندوب التوصيل، الإدارة، بقالة..." />
+            </div>
+            <div class="form-group">
+              <label>الصيدلي / الموظف المسؤول</label>
+              <select id="pettyPharm" class="pharm-select"></select>
+            </div>
+            <div class="form-group full">
+              <label>سبب الصرف / التفاصيل</label>
+              <input type="text" id="pettyReason" placeholder="مثال: شراء أكياس صيدلية + كرتون ماء / توريد نقدي للإدارة" />
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="addPettyCash()">➕ حفظ المصروف / التوريد</button>
+            <button class="btn btn-excel" onclick="exportPettyExcel()">📊 تصدير Excel</button>
+            <button class="btn btn-pdf" onclick="window.print()">🖨️ طباعة PDF</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="edit-staff-box" id="editPettyBox" style="margin-top:0; margin-bottom:12px;">
+            <div style="font-weight:800; font-size:0.86rem; color:var(--primary-dark); margin-bottom:8px;">✏️ تعديل مصروف / توريد من الدرج:</div>
+            <input type="hidden" id="editPettyId" />
+            <div class="form-grid">
+              <div class="form-group"><label>التاريخ</label><input type="date" id="editPettyDate" /></div>
+              <div class="form-group"><label>نوع الحركة</label><select id="editPettyCategory"><option value="مصروفات نثرية">مصروفات نثرية</option><option value="صيانة وخدمات">صيانة وخدمات</option><option value="توريد جزئي للإدارة">توريد جزئي للإدارة</option><option value="أخرى">أخرى</option></select></div>
+              <div class="form-group"><label>المبلغ (ر.س)</label><input type="number" id="editPettyAmount" step="0.01" /></div>
+              <div class="form-group"><label>المستلم</label><input type="text" id="editPettyRecipient" /></div>
+              <div class="form-group"><label>الصيدلي / الموظف</label><select id="editPettyPharm" class="pharm-select"></select></div>
+              <div class="form-group full"><label>سبب الصرف</label><input type="text" id="editPettyReason" /></div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary btn-sm" onclick="saveEditedPetty()">💾 حفظ التعديل</button>
+              <button class="btn btn-outline btn-sm" onclick="cancelEditPetty()">إلغاء</button>
+            </div>
+          </div>
+          <div class="card-header">
+            <div class="card-title">📑 سجل مصروفات وتوريدات الدرج</div>
+            <span class="badge badge-blue" id="pettyFilteredTotalBadge">الإجمالي: 0.00 ر.س</span>
+          </div>
+          <div class="filter-bar">
+            <div class="form-group">
+              <label>فلتر بالتاريخ</label>
+              <input type="date" id="fltPettyDate" onchange="renderPettyTable()" />
+            </div>
+            <div class="form-group">
+              <label>فلتر بالصيدلي / الموظف</label>
+              <select id="fltPettyPharm" onchange="renderPettyTable()"></select>
+            </div>
+            <div class="form-group">
+              <label>فلتر بنوع الحركة</label>
+              <select id="fltPettyCat" onchange="renderPettyTable()">
+                <option value="">الكل</option>
+                <option value="مصروفات نثرية">مصروفات نثرية</option>
+                <option value="صيانة وخدمات">صيانة وخدمات</option>
+                <option value="توريد جزئي للإدارة">توريد جزئي للإدارة</option>
+                <option value="أخرى">أخرى</option>
+              </select>
+            </div>
+            <div class="form-group" style="justify-content:flex-end;">
+              <button class="btn btn-outline" onclick="clearPettyFilters()">مسح الفلتر</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>وقت التوثيق</th>
+                  <th>التاريخ</th>
+                  <th>نوع الحركة</th>
+                  <th>المبلغ (ر.س)</th>
+                  <th>المستلم</th>
+                  <th>سبب الصرف</th>
+                  <th>الصيدلي المسؤول</th>
+                  <th class="no-print">إجراء</th>
+                </tr>
+              </thead>
+              <tbody id="pettyTbody"></tbody>
+            </table>
+          </div>
+          <div class="detail-box" id="pettyDetailBox"></div>
+        </div>
+      </div>
+
+      <div id="sub-credit" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">⏳ تسجيل فاتورة آجلة / تحت التحصيل (دليفري أو ذمم)</div>
+            <span class="badge badge-blue">يوضح أثر التحصيل في التقفيلة</span>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>التاريخ</label>
+              <input type="date" id="credDate" />
+            </div>
+            <div class="form-group">
+              <label>نوع الحساب</label>
+              <select id="credType">
+                <option value="دليفري تحت التحصيل">دليفري تحت التحصيل</option>
+                <option value="آجل / ذمم عملاء">آجل / ذمم عملاء</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>رقم الفاتورة</label>
+              <input type="text" id="credInvNo" placeholder="مثال: INV-504" />
+            </div>
+            <div class="form-group">
+              <label>اسم العميل / السائق</label>
+              <input type="text" id="credCustomer" placeholder="اسم العميل أو مندوب التوصيل" />
+            </div>
+            <div class="form-group">
+              <label>المبلغ المستحق (ر.س)</label>
+              <input type="number" id="credAmount" step="0.01" min="0" placeholder="0.00" />
+            </div>
+            <div class="form-group">
+              <label>حالة السداد</label>
+              <select id="credStatus">
+                <option value="unpaid">غير مسدد (قيد التحصيل)</option>
+                <option value="paid">تم التحصيل</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>الصيدلي / الموظف المسؤول</label>
+              <select id="credPharm" class="pharm-select"></select>
+            </div>
+            <div class="form-group full">
+              <label>ملاحظات</label>
+              <input type="text" id="credNotes" placeholder="مثال: توصيل حي الجامعة / سداد نهاية الأسبوع..." />
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="addCreditInvoice()">➕ حفظ الفاتورة الآجلة</button>
+            <button class="btn btn-excel" onclick="exportCreditExcel()">📊 تصدير Excel</button>
+            <button class="btn btn-pdf" onclick="window.print()">🖨️ طباعة PDF</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="edit-staff-box" id="editCreditBox" style="margin-top:0; margin-bottom:12px;">
+            <div style="font-weight:800; font-size:0.86rem; color:var(--primary-dark); margin-bottom:8px;">✏️ تعديل فاتورة آجلة / تحت التحصيل:</div>
+            <input type="hidden" id="editCreditId" />
+            <div class="form-grid">
+              <div class="form-group"><label>التاريخ</label><input type="date" id="editCreditDate" /></div>
+              <div class="form-group"><label>النوع</label><select id="editCreditType"><option value="دليفري تحت التحصيل">دليفري تحت التحصيل</option><option value="آجل / ذمم عملاء">آجل / ذمم عملاء</option></select></div>
+              <div class="form-group"><label>رقم الفاتورة</label><input type="text" id="editCreditInvNo" /></div>
+              <div class="form-group"><label>العميل / السائق</label><input type="text" id="editCreditCustomer" /></div>
+              <div class="form-group"><label>المبلغ (ر.س)</label><input type="number" id="editCreditAmount" step="0.01" /></div>
+              <div class="form-group"><label>حالة السداد</label><select id="editCreditStatus"><option value="unpaid">غير مسدد</option><option value="paid">تم التحصيل</option></select></div>
+              <div class="form-group"><label>الصيدلي / الموظف</label><select id="editCreditPharm" class="pharm-select"></select></div>
+              <div class="form-group full"><label>ملاحظات</label><input type="text" id="editCreditNotes" /></div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary btn-sm" onclick="saveEditedCredit()">💾 حفظ التعديل</button>
+              <button class="btn btn-outline btn-sm" onclick="cancelEditCredit()">إلغاء</button>
+            </div>
+          </div>
+          <div class="card-header">
+            <div class="card-title">📑 سجل الفواتير الآجلة وتحت التحصيل</div>
+            <span class="badge badge-red" id="creditUnpaidBadge">غير مسدد: 0.00 ر.س</span>
+          </div>
+          <div class="filter-bar">
+            <div class="form-group">
+              <label>فلتر بالتاريخ</label>
+              <input type="date" id="fltCredDate" onchange="renderCreditTable()" />
+            </div>
+            <div class="form-group">
+              <label>حالة السداد</label>
+              <select id="fltCredStatus" onchange="renderCreditTable()">
+                <option value="">الكل</option>
+                <option value="unpaid">غير مسدد</option>
+                <option value="paid">تم التحصيل</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>بحث برقم الفاتورة / العميل</label>
+              <input type="text" id="fltCredSearch" placeholder="بحث..." oninput="renderCreditTable()" />
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>التاريخ</th>
+                  <th>النوع</th>
+                  <th>رقم الفاتورة</th>
+                  <th>العميل / السائق</th>
+                  <th>المبلغ (ر.س)</th>
+                  <th>حالة السداد</th>
+                  <th>الصيدلي المسؤول</th>
+                  <th>ملاحظات</th>
+                  <th class="no-print">إجراء</th>
+                </tr>
+              </thead>
+              <tbody id="creditTbody"></tbody>
+            </table>
+          </div>
+          <div class="detail-box" id="creditDetailBox"></div>
+        </div>
+      <div id="sub-returns" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">↩️ تسجيل مرتجعات العملاء</div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>1. تاريخ المرتجع</label>
+              <input type="date" id="retDate" />
+            </div>
+            <div class="form-group">
+              <label>2. وقت العملية</label>
+              <input type="time" id="retTime" />
+            </div>
+            <div class="form-group">
+              <label>3. رقم فاتورة المرتجع</label>
+              <input type="text" id="retInvNo" placeholder="RET-001" />
+            </div>
+            <div class="form-group">
+              <label>4. رقم الفاتورة الأصلية</label>
+              <input type="text" id="retOrigInvNo" placeholder="INV-100" />
+            </div>
+            <div class="form-group full">
+              <label>5. تفاصيل المرتجع وكميته</label>
+              <input type="text" id="retDetails" placeholder="مثال: بنادول إكسترا - عدد 2 علبة" />
+            </div>
+            <div class="form-group">
+              <label>6. إجمالي قيمة المرتجع (ر.س)</label>
+              <input type="number" id="retVal" step="0.01" placeholder="0.00" oninput="calcReturnRem()" />
+            </div>
+            <div class="form-group">
+              <label>7. إجمالي قيمة الفاتورة الأصلية (ر.س)</label>
+              <input type="number" id="retOrigVal" step="0.01" placeholder="0.00" oninput="calcReturnRem()" />
+            </div>
+            <div class="form-group">
+              <label>8. الباقي من الفاتورة (تلقائي)</label>
+              <input type="text" id="retRemaining" readonly value="0.00" />
+            </div>
+            <div class="form-group">
+              <label>9. طريقة رد المبلغ</label>
+              <select id="retMethod">
+                <option value="نقدي">نقدي (من الخزينة)</option>
+                <option value="مدى">مدى (استرجاع شبكة)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>10. رقم العملية / المرجع الإلكتروني (إن وجد)</label>
+              <input type="text" id="retRef" placeholder="اختياري لمدى" />
+            </div>
+            <div class="form-group">
+              <label>11. سبب المرتجع</label>
+              <input type="text" id="retReason" placeholder="مثال: تغيير وصفة / خطأ صرف" />
+            </div>
+            <div class="form-group">
+              <label>12. اسم أو رقم الكاشير / الموظف</label>
+              <select id="retCashier" class="pharm-select"></select>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="addReturn()">➕ حفظ المرتجع</button>
+          </div>
+          <div class="edit-staff-box" id="editReturnBox">
+            <div style="font-weight:800; font-size:0.86rem; color:var(--primary-dark); margin-bottom:8px;">✏️ تعديل سجل مرتجع:</div>
+            <input type="hidden" id="editRetId" />
+            <div class="form-grid">
+              <div class="form-group"><label>التاريخ</label><input type="date" id="editRetDate" /></div>
+              <div class="form-group"><label>الوقت</label><input type="time" id="editRetTime" /></div>
+              <div class="form-group"><label>فاتورة المرتجع</label><input type="text" id="editRetInvNo" /></div>
+              <div class="form-group"><label>الفاتورة الأصلية</label><input type="text" id="editRetOrigInvNo" /></div>
+              <div class="form-group full"><label>التفاصيل والكمية</label><input type="text" id="editRetDetails" /></div>
+              <div class="form-group"><label>قيمة المرتجع (ر.س)</label><input type="number" id="editRetVal" step="0.01" oninput="calcEditReturnRem()" /></div>
+              <div class="form-group"><label>قيمة الفاتورة الأصلية (ر.س)</label><input type="number" id="editRetOrigVal" step="0.01" oninput="calcEditReturnRem()" /></div>
+              <div class="form-group"><label>الباقي (تلقائي)</label><input type="text" id="editRetRemaining" readonly /></div>
+              <div class="form-group"><label>طريقة الرد</label><select id="editRetMethod"><option value="نقدي">نقدي</option><option value="مدى">مدى</option></select></div>
+              <div class="form-group"><label>المرجع الإلكتروني</label><input type="text" id="editRetRef" /></div>
+              <div class="form-group"><label>السبب</label><input type="text" id="editRetReason" /></div>
+              <div class="form-group"><label>الكاشير / الموظف</label><select id="editRetCashier" class="pharm-select"></select></div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary btn-sm" onclick="saveEditedReturn()">💾 حفظ التعديل</button>
+              <button class="btn btn-outline btn-sm" onclick="cancelEditReturn()">إلغاء</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📋 سجل المرتجعات وتفاصيلها</div>
+            <span class="badge badge-blue" id="retFilteredCountBadge">0 سجل</span>
+          </div>
+          <div class="kpi-grid" id="retSummaryKpis" style="margin-bottom:12px;">
+            <div class="kpi-box">
+              <div class="kpi-label">إجمالي قيمة المرتجعات</div>
+              <div class="kpi-val" style="color:var(--danger);" id="retSumTotal">0.00 ر.س</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">المرتجع نقدي</div>
+              <div class="kpi-val" style="color:var(--warning);" id="retSumCash">0.00 ر.س</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">المرتجع مدى</div>
+              <div class="kpi-val" style="color:var(--info);" id="retSumMada">0.00 ر.س</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">إجمالي الباقي من الفواتير</div>
+              <div class="kpi-val" style="color:var(--success);" id="retSumRem">0.00 ر.س</div>
+            </div>
+          </div>
+          <div class="filter-bar">
+            <div class="form-group">
+              <label>فلتر بالتاريخ</label>
+              <input type="date" id="fltRetDate" onchange="renderReturnsTable()" />
+            </div>
+            <div class="form-group">
+              <label>طريقة الرد</label>
+              <select id="fltRetMethod" onchange="renderReturnsTable()">
+                <option value="">الكل</option>
+                <option value="نقدي">نقدي</option>
+                <option value="مدى">مدى</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>بحث برقم الفاتورة / الصنف</label>
+              <input type="text" id="fltRetSearch" placeholder="بحث..." oninput="renderReturnsTable()" />
+            </div>
+          </div>
+          <div class="btn-row" style="margin-bottom:10px;">
+            <button class="btn btn-excel" onclick="exportReturnsExcel()">📊 تصدير Excel</button>
+            <button class="btn btn-pdf" onclick="window.print()">🖨️ طباعة PDF</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>التاريخ والوقت</th>
+                  <th>فاتورة المرتجع</th>
+                  <th>الفاتورة الأصلية</th>
+                  <th>التفاصيل والكمية</th>
+                  <th>قيمة المرتجع</th>
+                  <th>قيمة الأصلية</th>
+                  <th>الباقي</th>
+                  <th>طريقة الرد</th>
+                  <th>المرجع</th>
+                  <th>السبب</th>
+                  <th>الاسم والوظيفة</th>
+                  <th class="no-print">إجراء</th>
+                </tr>
+              </thead>
+              <tbody id="retTbody"></tbody>
+            </table>
+          </div>
+          <div class="detail-box" id="retDetailBox"></div>
         </div>
       </div>
     </section>
@@ -1524,7 +1661,28 @@
       </div>
 
       <div class="card">
-        <div class="card-header">
+        <div class="edit-staff-box" id="editEpayBox" style="margin-top:0; margin-bottom:12px;">
+          <div style="font-weight:800; font-size:0.86rem; color:var(--primary-dark); margin-bottom:8px;">✏️ تعديل عملية مدى / سداد:</div>
+          <input type="hidden" id="editEpayId" />
+          <div class="form-grid">
+            <div class="form-group"><label>التاريخ</label><input type="date" id="editEpayDate" /></div>
+            <div class="form-group"><label>الوقت</label><input type="time" id="editEpayTime" /></div>
+            <div class="form-group"><label>النوع</label><select id="editEpayType"><option value="Mada">مدى (Mada)</option><option value="SADAD">سداد (SADAD)</option></select></div>
+            <div class="form-group"><label>المبلغ (SAR)</label><input type="number" id="editEpayAmount" step="0.01" /></div>
+            <div class="form-group"><label>المرجع (RRN)</label><input type="text" id="editEpayRef" /></div>
+            <div class="form-group"><label>التفويض</label><input type="text" id="editEpayAuth" /></div>
+            <div class="form-group"><label>آخر 4 أرقام</label><input type="text" id="editEpayCard4" maxlength="4" /></div>
+            <div class="form-group"><label>فاتورة سداد</label><input type="text" id="editEpaySadadBill" /></div>
+            <div class="form-group"><label>رمز المفوتر</label><input type="text" id="editEpayBillerCode" /></div>
+            <div class="form-group"><label>الصيدلي / الموظف</label><select id="editEpayPharm" class="pharm-select"></select></div>
+            <div class="form-group full"><label>ملاحظات</label><input type="text" id="editEpayNotes" /></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary btn-sm" onclick="saveEditedEpay()">💾 حفظ التعديل</button>
+            <button class="btn btn-outline btn-sm" onclick="cancelEditEpay()">إلغاء</button>
+          </div>
+        </div>
+          <div class="card-header">
           <div class="card-title">🧾 سجل مدى وسداد (مع التدقيق اليدوي للإيصالات)</div>
         </div>
         <div class="filter-bar">
@@ -1574,12 +1732,13 @@
                 <th>الاسم والوظيفة</th>
                 <th>التدقيق اليدوي</th>
                 <th>ملاحظات</th>
-                <th class="no-print">حذف</th>
+                <th class="no-print">إجراء</th>
               </tr>
             </thead>
             <tbody id="epayTbody"></tbody>
           </table>
         </div>
+          <div class="detail-box" id="epayDetailBox"></div>
       </div>
     </section>
 
@@ -1653,7 +1812,28 @@
       </div>
 
       <div class="card">
-        <div class="card-header">
+        <div class="edit-staff-box" id="editInsBox" style="margin-top:0; margin-bottom:12px;">
+          <div style="font-weight:800; font-size:0.86rem; color:var(--primary-dark); margin-bottom:8px;">✏️ تعديل فاتورة تعاقد تأميني:</div>
+          <input type="hidden" id="editInsId" />
+          <div class="form-grid">
+            <div class="form-group"><label>التاريخ</label><input type="date" id="editInsDate" /></div>
+            <div class="form-group"><label>رقم الفاتورة</label><input type="text" id="editInsInvNo" /></div>
+            <div class="form-group"><label>جهة التعاقد</label><input type="text" id="editInsCompany" /></div>
+            <div class="form-group"><label>رقم العضوية</label><input type="text" id="editInsMemberId" /></div>
+            <div class="form-group"><label>المستفيد</label><input type="text" id="editInsPatient" /></div>
+            <div class="form-group"><label>إجمالي الفاتورة</label><input type="number" id="editInsTotal" step="0.01" /></div>
+            <div class="form-group"><label>التغطية</label><input type="number" id="editInsCoverage" step="0.01" /></div>
+            <div class="form-group"><label>التحمل</label><input type="number" id="editInsCopay" step="0.01" /></div>
+            <div class="form-group"><label>طريقة الدفع</label><select id="editInsPayMethod"><option value="نقدي">نقدي</option><option value="مدى">مدى</option></select></div>
+            <div class="form-group"><label>رقم العملية</label><input type="text" id="editInsEpayRef" /></div>
+            <div class="form-group"><label>الكاشير / الموظف</label><select id="editInsCashier" class="pharm-select"></select></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary btn-sm" onclick="saveEditedIns()">💾 حفظ التعديل</button>
+            <button class="btn btn-outline btn-sm" onclick="cancelEditIns()">إلغاء</button>
+          </div>
+        </div>
+          <div class="card-header">
           <div class="card-title">📑 سجل التعاقدات التأمينية</div>
         </div>
         <div class="filter-bar">
@@ -1693,12 +1873,13 @@
                 <th>طريقة الدفع</th>
                 <th>رقم العملية</th>
                 <th>الاسم والوظيفة</th>
-                <th class="no-print">حذف</th>
+                <th class="no-print">إجراء</th>
               </tr>
             </thead>
             <tbody id="insTbody"></tbody>
           </table>
         </div>
+          <div class="detail-box" id="insDetailBox"></div>
       </div>
     </section>
 
@@ -2008,13 +2189,13 @@
       <span class="ico">📅</span>
       <span>الدوام/الفرع</span>
     </button>
-    <button class="nav-btn" onclick="goPage('expenses', this)">
-      <span class="ico">💸</span>
-      <span>المنصرف</span>
-    </button>
     <button class="nav-btn" onclick="goPage('2', this)">
       <span class="ico">💵</span>
       <span>عدّاد الكاش</span>
+    </button>
+    <button class="nav-btn" onclick="goPage('expenses', this)">
+      <span class="ico">💸</span>
+      <span>المنصرف</span>
     </button>
     <button class="nav-btn" onclick="goPage('3', this)">
       <span class="ico">💳</span>
@@ -2676,26 +2857,7 @@
       renderPettyTable();
     }
 
-    function renderPettyTable() {
-      const rows = getFilteredPettyCash();
-      const total = rows.reduce((a, b) => a + (Number(b.amount) || 0), 0);
-      const badgeEl = document.getElementById('pettyFilteredTotalBadge');
-      if (badgeEl) badgeEl.textContent = `الإجمالي: ${fmtMoney(total)} ر.س`;
 
-      const tbody = document.getElementById('pettyTbody');
-      tbody.innerHTML = rows.map(p => `
-        <tr>
-          <td>${p.timestamp}</td>
-          <td>${p.date}</td>
-          <td><span class="badge badge-amber">${p.category}</span></td>
-          <td><strong style="color:var(--danger);">${fmtMoney(p.amount)}</strong></td>
-          <td>${p.recipient || '-'}</td>
-          <td>${p.reason || '-'}</td>
-          <td>${p.pharmacist}</td>
-          <td class="no-print"><button class="btn btn-danger btn-sm" onclick="deletePettyCash(${p.id})">حذف</button></td>
-        </tr>
-      `).join('');
-    }
 
     function exportPettyExcel() {
       const rows = getFilteredPettyCash().map(p => ({
@@ -2762,34 +2924,7 @@
       });
     }
 
-    function renderCreditTable() {
-      const rows = getFilteredCreditInvoices();
-      const unpaidSum = rows.filter(r => r.status !== 'paid').reduce((a, b) => a + (Number(b.amount) || 0), 0);
-      const badge = document.getElementById('creditUnpaidBadge');
-      if (badge) badge.textContent = `غير مسدد: ${fmtMoney(unpaidSum)} ر.س`;
 
-      const tbody = document.getElementById('creditTbody');
-      tbody.innerHTML = rows.map(cr => {
-        const isPaid = cr.status === 'paid';
-        return `
-          <tr>
-            <td>${cr.date}</td>
-            <td><span class="badge badge-blue">${cr.type}</span></td>
-            <td><strong>${cr.invNo || '-'}</strong></td>
-            <td>${cr.customer || '-'}</td>
-            <td><strong>${fmtMoney(cr.amount)}</strong></td>
-            <td>
-              <button class="btn btn-sm ${isPaid ? 'badge-green' : 'badge-red'}" onclick="toggleCreditStatus(${cr.id})" title="اضغط لتغيير حالة السداد">
-                ${isPaid ? '✅ تم التحصيل' : '⏳ غير مسدد'}
-              </button>
-            </td>
-            <td>${cr.pharmacist}</td>
-            <td>${cr.notes || '-'}</td>
-            <td class="no-print"><button class="btn btn-danger btn-sm" onclick="deleteCreditInvoice(${cr.id})">حذف</button></td>
-          </tr>
-        `;
-      }).join('');
-    }
 
     function exportCreditExcel() {
       const rows = getFilteredCreditInvoices().map(cr => ({
@@ -2974,66 +3109,7 @@
       renderCashTable();
     }
 
-    function renderCashTable() {
-      const rows = getFilteredCashLogs();
-      const tbody = document.getElementById('cashTbody');
-      tbody.innerHTML = rows.map(r => {
-        const isSnap = r.entryType === 'snapshot';
-        const typeBadge = isSnap
-          ? `<span class="badge badge-blue">📸 لقطة كاشير</span>`
-          : `<span class="badge badge-green">💾 تقفيل وردية</span>`;
-        const diffBadge = isSnap
-          ? `<span class="badge badge-amber">مرجع فقط</span>`
-          : (Math.abs(r.diff) < 0.01
-              ? `<span class="badge badge-green">مطابق 0.00</span>`
-              : (r.diff < 0
-                  ? `<span class="badge badge-red">عجز ${fmtMoney(r.diff)}</span>`
-                  : `<span class="badge badge-amber">زيادة +${fmtMoney(r.diff)}</span>`));
 
-        const breakdownItems = getCashBreakdownItems(r);
-        const isOpen = expandedCashBreakdowns.has(Number(r.id));
-        const detailBtnText = isOpen ? '🔼 إخفاء التفاصيل' : '🔍 تفاصيل';
-        const breakdownPanel = isOpen
-          ? `<div class="cash-breakdown-box">
-               <div style="font-weight:700; color:var(--primary-dark);">تفاصيل الفئات والعملات (الإجمالي: ${fmtMoney(r.gross)} ر.س):</div>
-               ${
-                 breakdownItems.length
-                   ? `<div class="cash-breakdown-chips">${
-                       breakdownItems.map(it =>
-                         `<span class="cash-denom-chip">${it.label} × ${it.count} = ${fmtMoney(it.subtotal)} ر.س</span>`
-                       ).join('')
-                     }</div>`
-                   : `<div style="color:var(--muted); margin-top:4px;">لا توجد فئات مسجلة لهذا السجل</div>`
-               }
-             </div>`
-          : '';
-
-        const notesAndDetails = `
-          <div>${r.notes || '-'}</div>
-          <div class="no-print" style="margin-top:6px;">
-            <button type="button" class="btn btn-sm denom-details-btn ${isOpen ? 'active' : ''}" onclick="toggleCashBreakdownDetails(${r.id})">${detailBtnText}</button>
-          </div>
-          ${breakdownPanel}
-        `;
-
-        return `
-          <tr>
-            <td>${r.timestamp}</td>
-            <td>${typeBadge}</td>
-            <td><strong>${r.pharmacist}</strong></td>
-            <td>${r.startDate}</td>
-            <td>${r.endDate} ${r.endDate !== r.startDate ? '<span class="badge badge-blue">ممتد</span>' : ''}</td>
-            <td>${fmtMoney(r.gross)}</td>
-            <td>${fmtMoney(r.custody)}</td>
-            <td><strong>${fmtMoney(r.net)}</strong></td>
-            <td>${isSnap ? '-' : fmtMoney(r.pos)}</td>
-            <td>${diffBadge}</td>
-            <td>${notesAndDetails}</td>
-            <td class="no-print"><button class="btn btn-danger btn-sm" onclick="deleteCashLog(${r.id})">حذف</button></td>
-          </tr>
-        `;
-      }).join('');
-    }
 
     function exportCashExcel() {
       const rows = getFilteredCashLogs().map(r => ({
@@ -3160,34 +3236,7 @@
       });
     }
 
-    function renderEpayTable() {
-      const rows = getFilteredEpays();
-      const tbody = document.getElementById('epayTbody');
-      tbody.innerHTML = rows.map(e => {
-        const auditBadge = e.auditStatus === 'verified'
-          ? `<button class="btn btn-sm badge-green" onclick="cycleAuditStatus(${e.id})">✅ مطابق للإيصال</button>`
-          : (e.auditStatus === 'mismatch'
-              ? `<button class="btn btn-sm badge-red" onclick="cycleAuditStatus(${e.id})">⚠️ يوجد فرق</button>`
-              : `<button class="btn btn-sm badge-amber" onclick="cycleAuditStatus(${e.id})">⏳ بانتظار التدقيق</button>`);
-        const authCard = [e.auth ? `تفويض: ${e.auth}` : '', e.card4 ? `بطاقة: *${e.card4}` : ''].filter(Boolean).join(' | ') || '-';
-        const sadadInfo = [e.sadadBill ? `فاتورة: ${e.sadadBill}` : '', e.billerCode ? `مفوتر: ${e.billerCode}` : ''].filter(Boolean).join(' | ') || '-';
-        return `
-          <tr>
-            <td>${e.entryTimestamp || '-'}</td>
-            <td>${e.date} ${e.time || ''}</td>
-            <td><span class="badge badge-blue">${e.type}</span></td>
-            <td><strong>${fmtMoney(e.amount)}</strong></td>
-            <td>${e.ref || '-'}</td>
-            <td>${authCard}</td>
-            <td>${sadadInfo}</td>
-            <td>${e.pharmacist}</td>
-            <td>${auditBadge}</td>
-            <td>${e.notes || '-'}</td>
-            <td class="no-print"><button class="btn btn-danger btn-sm" onclick="deleteEpay(${e.id})">حذف</button></td>
-          </tr>
-        `;
-      }).join('');
-    }
+
 
     function exportEpayExcel() {
       const rows = getFilteredEpays().map(e => ({
@@ -3263,26 +3312,7 @@
       });
     }
 
-    function renderReturnsTable() {
-      const rows = getFilteredReturns();
-      const tbody = document.getElementById('retTbody');
-      tbody.innerHTML = rows.map(r => `
-        <tr>
-          <td>${r.date} ${r.time || ''}</td>
-          <td><strong>${r.retInvNo || '-'}</strong></td>
-          <td>${r.origInvNo || '-'}</td>
-          <td>${r.details || '-'}</td>
-          <td><strong style="color:var(--danger);">${fmtMoney(r.retVal)}</strong></td>
-          <td>${fmtMoney(r.origVal)}</td>
-          <td>${fmtMoney(r.remaining)}</td>
-          <td><span class="badge ${r.method === 'نقدي' ? 'badge-amber' : 'badge-blue'}">${r.method}</span></td>
-          <td>${r.ref || '-'}</td>
-          <td>${r.reason || '-'}</td>
-          <td>${r.cashier}</td>
-          <td class="no-print"><button class="btn btn-danger btn-sm" onclick="deleteReturn(${r.id})">حذف</button></td>
-        </tr>
-      `).join('');
-    }
+
 
     function exportReturnsExcel() {
       const rows = getFilteredReturns().map(r => ({
@@ -3358,26 +3388,7 @@
       });
     }
 
-    function renderInsTable() {
-      const rows = getFilteredInsurances();
-      const tbody = document.getElementById('insTbody');
-      tbody.innerHTML = rows.map(i => `
-        <tr>
-          <td>${i.date}</td>
-          <td><strong>${i.invNo || '-'}</strong></td>
-          <td>${i.company}</td>
-          <td>${i.memberId || '-'}</td>
-          <td>${i.patient || '-'}</td>
-          <td>${fmtMoney(i.total)}</td>
-          <td>${fmtMoney(i.coverage)}</td>
-          <td><strong>${fmtMoney(i.copay)}</strong></td>
-          <td><span class="badge ${i.payMethod === 'نقدي' ? 'badge-green' : 'badge-blue'}">${i.payMethod}</span></td>
-          <td>${i.epayRef || '-'}</td>
-          <td>${i.cashier}</td>
-          <td class="no-print"><button class="btn btn-danger btn-sm" onclick="deleteInsurance(${i.id})">حذف</button></td>
-        </tr>
-      `).join('');
-    }
+
 
     function exportInsExcel() {
       const rows = getFilteredInsurances().map(i => ({
@@ -4011,6 +4022,7 @@
               </button>
             </td>
             <td class="no-print" style="white-space:nowrap;">
+              <button class="btn btn-info btn-sm" onclick="viewWorkOrgDetails(${w.id})" title="تفاصيل">🔍</button>
               <button class="btn btn-info btn-sm" onclick="duplicateWorkOrgNextDay(${w.id})" title="نسخ لليوم التالي">📋</button>
               <button class="btn btn-warning btn-sm" onclick="openEditWorkOrg(${w.id})" title="تعديل">✏️</button>
               <button class="btn btn-danger btn-sm" onclick="deleteWorkOrg(${w.id})" title="حذف">×</button>
@@ -4036,6 +4048,658 @@
         };
       });
       exportToXlsx(rows, 'توزيع_تنظيم_الشغل_في_الصيدلية');
+    }
+
+
+    function renderDetailBox(boxId, title, items) {
+      const box = document.getElementById(boxId);
+      if (!box) return;
+      box.style.display = 'block';
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div style="font-weight:800; font-size:0.88rem; color:var(--primary-dark);">${title}</div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeDetailBox('${boxId}')">إغلاق</button>
+        </div>
+        <div class="detail-grid">
+          ${items.map(it => `
+            <div class="detail-item">
+              <div class="detail-item-lbl">${it.label}</div>
+              <div class="detail-item-val">${it.value || '-'}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function closeDetailBox(boxId) {
+      const box = document.getElementById(boxId);
+      if (box) {
+        box.style.display = 'none';
+        box.innerHTML = '';
+      }
+    }
+
+    function buildRowActionsHtml(dupFn, editFn, detailFn, delFn, id) {
+      return `
+        <td class="no-print" style="white-space:nowrap;">
+          <div class="action-group">
+            <button type="button" class="btn btn-info btn-sm" onclick="${detailFn}(${id})" title="تفاصيل السجل">🔍</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="${dupFn}(${id})" title="نسخ السجل">📋</button>
+            <button type="button" class="btn btn-warning btn-sm" onclick="${editFn}(${id})" title="تعديل السجل">✏️</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="${delFn}(${id})" title="حذف السجل">×</button>
+          </div>
+        </td>
+      `;
+    }
+
+    // --- Petty Cash Actions ---
+    function viewPettyDetails(id) {
+      const p = state.pettyCash.find(x => x.id === id);
+      if (!p) return;
+      renderDetailBox('pettyDetailBox', '🔍 تفاصيل حركة الدرج (مصروف / توريد)', [
+        { label: 'وقت التوثيق', value: p.timestamp },
+        { label: 'التاريخ', value: p.date },
+        { label: 'نوع الحركة', value: p.category },
+        { label: 'المبلغ (ر.س)', value: fmtMoney(p.amount) + ' ر.س' },
+        { label: 'المستلم', value: p.recipient || '-' },
+        { label: 'سبب الصرف', value: p.reason || '-' },
+        { label: 'الصيدلي المسؤول', value: p.pharmacist || '-' }
+      ]);
+    }
+    function duplicatePetty(id) {
+      const src = state.pettyCash.find(x => x.id === id);
+      if (!src) return;
+      state.pettyCash.unshift({ ...src, id: Date.now(), timestamp: nowFullTimestamp() });
+      saveState();
+      renderPettyTable();
+    }
+    function openEditPetty(id) {
+      const p = state.pettyCash.find(x => x.id === id);
+      if (!p) return;
+      syncPharmacistDropdowns();
+      document.getElementById('editPettyId').value = id;
+      document.getElementById('editPettyDate').value = p.date || todayISO();
+      document.getElementById('editPettyCategory').value = p.category || 'مصروفات نثرية';
+      document.getElementById('editPettyAmount').value = p.amount || 0;
+      document.getElementById('editPettyRecipient').value = p.recipient || '';
+      document.getElementById('editPettyPharm').value = p.pharmacist || '';
+      document.getElementById('editPettyReason').value = p.reason || '';
+      document.getElementById('editPettyBox').style.display = 'block';
+    }
+    function cancelEditPetty() {
+      const box = document.getElementById('editPettyBox');
+      if (box) box.style.display = 'none';
+    }
+    function saveEditedPetty() {
+      const id = Number(document.getElementById('editPettyId').value);
+      const p = state.pettyCash.find(x => x.id === id);
+      if (!p) return;
+      const amt = parseFloat(document.getElementById('editPettyAmount').value);
+      if (!amt || amt <= 0) return alert('يرجى إدخال مبلغ صحيح');
+      p.date = document.getElementById('editPettyDate').value || p.date;
+      p.category = document.getElementById('editPettyCategory').value;
+      p.amount = amt;
+      p.recipient = document.getElementById('editPettyRecipient').value.trim();
+      p.pharmacist = document.getElementById('editPettyPharm').value;
+      p.reason = document.getElementById('editPettyReason').value.trim();
+      saveState();
+      cancelEditPetty();
+      renderPettyTable();
+    }
+    function renderPettyTable() {
+      const rows = getFilteredPettyCash();
+      const total = rows.reduce((a, b) => a + (Number(b.amount) || 0), 0);
+      const badgeEl = document.getElementById('pettyFilteredTotalBadge');
+      if (badgeEl) badgeEl.textContent = `الإجمالي: ${fmtMoney(total)} ر.س`;
+
+      const tbody = document.getElementById('pettyTbody');
+      tbody.innerHTML = rows.map(p => `
+        <tr>
+          <td>${p.timestamp}</td>
+          <td>${p.date}</td>
+          <td><span class="badge badge-amber">${p.category}</span></td>
+          <td><strong style="color:var(--danger);">${fmtMoney(p.amount)}</strong></td>
+          <td>${p.recipient || '-'}</td>
+          <td>${p.reason || '-'}</td>
+          <td>${p.pharmacist}</td>
+          ${buildRowActionsHtml('duplicatePetty', 'openEditPetty', 'viewPettyDetails', 'deletePettyCash', p.id)}
+        </tr>
+      `).join('');
+    }
+
+    // --- Credit Invoices Actions ---
+    function viewCreditDetails(id) {
+      const cr = state.creditInvoices.find(x => x.id === id);
+      if (!cr) return;
+      renderDetailBox('creditDetailBox', '🔍 تفاصيل الفاتورة الآجلة / تحت التحصيل', [
+        { label: 'التاريخ', value: cr.date },
+        { label: 'النوع', value: cr.type },
+        { label: 'رقم الفاتورة', value: cr.invNo || '-' },
+        { label: 'العميل / السائق', value: cr.customer || '-' },
+        { label: 'المبلغ (ر.س)', value: fmtMoney(cr.amount) + ' ر.س' },
+        { label: 'حالة السداد', value: cr.status === 'paid' ? 'تم التحصيل' : 'غير مسدد' },
+        { label: 'الصيدلي المسؤول', value: cr.pharmacist || '-' },
+        { label: 'ملاحظات', value: cr.notes || '-' }
+      ]);
+    }
+    function duplicateCredit(id) {
+      const src = state.creditInvoices.find(x => x.id === id);
+      if (!src) return;
+      state.creditInvoices.unshift({ ...src, id: Date.now() });
+      saveState();
+      renderCreditTable();
+    }
+    function openEditCredit(id) {
+      const cr = state.creditInvoices.find(x => x.id === id);
+      if (!cr) return;
+      syncPharmacistDropdowns();
+      document.getElementById('editCreditId').value = id;
+      document.getElementById('editCreditDate').value = cr.date || todayISO();
+      document.getElementById('editCreditType').value = cr.type || 'دليفري تحت التحصيل';
+      document.getElementById('editCreditInvNo').value = cr.invNo || '';
+      document.getElementById('editCreditCustomer').value = cr.customer || '';
+      document.getElementById('editCreditAmount').value = cr.amount || 0;
+      document.getElementById('editCreditStatus').value = cr.status === 'paid' ? 'paid' : 'unpaid';
+      document.getElementById('editCreditPharm').value = cr.pharmacist || '';
+      document.getElementById('editCreditNotes').value = cr.notes || '';
+      document.getElementById('editCreditBox').style.display = 'block';
+    }
+    function cancelEditCredit() {
+      const box = document.getElementById('editCreditBox');
+      if (box) box.style.display = 'none';
+    }
+    function saveEditedCredit() {
+      const id = Number(document.getElementById('editCreditId').value);
+      const cr = state.creditInvoices.find(x => x.id === id);
+      if (!cr) return;
+      const amt = parseFloat(document.getElementById('editCreditAmount').value);
+      if (!amt || amt <= 0) return alert('يرجى إدخال مبلغ صحيح');
+      cr.date = document.getElementById('editCreditDate').value || cr.date;
+      cr.type = document.getElementById('editCreditType').value;
+      cr.invNo = document.getElementById('editCreditInvNo').value.trim();
+      cr.customer = document.getElementById('editCreditCustomer').value.trim();
+      cr.amount = amt;
+      cr.status = document.getElementById('editCreditStatus').value === 'paid' ? 'paid' : 'unpaid';
+      cr.pharmacist = document.getElementById('editCreditPharm').value;
+      cr.notes = document.getElementById('editCreditNotes').value.trim();
+      saveState();
+      cancelEditCredit();
+      renderCreditTable();
+    }
+    function renderCreditTable() {
+      const rows = getFilteredCreditInvoices();
+      const unpaidSum = rows.filter(r => r.status !== 'paid').reduce((a, b) => a + (Number(b.amount) || 0), 0);
+      const badge = document.getElementById('creditUnpaidBadge');
+      if (badge) badge.textContent = `غير مسدد: ${fmtMoney(unpaidSum)} ر.س`;
+
+      const tbody = document.getElementById('creditTbody');
+      tbody.innerHTML = rows.map(cr => {
+        const isPaid = cr.status === 'paid';
+        return `
+          <tr>
+            <td>${cr.date}</td>
+            <td><span class="badge badge-blue">${cr.type}</span></td>
+            <td><strong>${cr.invNo || '-'}</strong></td>
+            <td>${cr.customer || '-'}</td>
+            <td><strong>${fmtMoney(cr.amount)}</strong></td>
+            <td>
+              <button class="btn btn-sm ${isPaid ? 'badge-green' : 'badge-red'}" onclick="toggleCreditStatus(${cr.id})" title="اضغط لتغيير حالة السداد">
+                ${isPaid ? '✅ تم التحصيل' : '⏳ غير مسدد'}
+              </button>
+            </td>
+            <td>${cr.pharmacist}</td>
+            <td>${cr.notes || '-'}</td>
+            ${buildRowActionsHtml('duplicateCredit', 'openEditCredit', 'viewCreditDetails', 'deleteCreditInvoice', cr.id)}
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // --- Returns Actions & Details ---
+    function calcEditReturnRem() {
+      const retVal = parseFloat(document.getElementById('editRetVal').value) || 0;
+      const origVal = parseFloat(document.getElementById('editRetOrigVal').value) || 0;
+      document.getElementById('editRetRemaining').value = fmtMoney(Math.max(0, origVal - retVal));
+    }
+    function viewReturnDetails(id) {
+      const r = state.returns.find(x => x.id === id);
+      if (!r) return;
+      renderDetailBox('retDetailBox', `🔍 تفاصيل المرتجع رقم: ${r.retInvNo || '-'}`, [
+        { label: '1. تاريخ المرتجع', value: r.date || '-' },
+        { label: '2. وقت العملية', value: r.time || '-' },
+        { label: '3. رقم فاتورة المرتجع', value: r.retInvNo || '-' },
+        { label: '4. رقم الفاتورة الأصلية', value: r.origInvNo || '-' },
+        { label: '5. تفاصيل المرتجع وكميته', value: r.details || '-' },
+        { label: '6. إجمالي قيمة المرتجع', value: fmtMoney(r.retVal) + ' ر.س' },
+        { label: '7. إجمالي قيمة الفاتورة الأصلية', value: fmtMoney(r.origVal) + ' ر.س' },
+        { label: '8. الباقي من الفاتورة', value: fmtMoney(r.remaining) + ' ر.س' },
+        { label: '9. طريقة رد المبلغ', value: r.method || '-' },
+        { label: '10. رقم العملية / المرجع الإلكتروني', value: r.ref || '-' },
+        { label: '11. سبب المرتجع', value: r.reason || '-' },
+        { label: '12. اسم أو رقم الكاشير / الموظف', value: r.cashier || '-' }
+      ]);
+    }
+    function duplicateReturn(id) {
+      const src = state.returns.find(x => x.id === id);
+      if (!src) return;
+      state.returns.unshift({ ...src, id: Date.now(), time: nowTimeISO() });
+      saveState();
+      renderReturnsTable();
+    }
+    function openEditReturn(id) {
+      const r = state.returns.find(x => x.id === id);
+      if (!r) return;
+      syncPharmacistDropdowns();
+      document.getElementById('editRetId').value = id;
+      document.getElementById('editRetDate').value = r.date || todayISO();
+      document.getElementById('editRetTime').value = r.time || nowTimeISO();
+      document.getElementById('editRetInvNo').value = r.retInvNo || '';
+      document.getElementById('editRetOrigInvNo').value = r.origInvNo || '';
+      document.getElementById('editRetDetails').value = r.details || '';
+      document.getElementById('editRetVal').value = r.retVal || 0;
+      document.getElementById('editRetOrigVal').value = r.origVal || 0;
+      document.getElementById('editRetRemaining').value = fmtMoney(r.remaining || 0);
+      document.getElementById('editRetMethod').value = r.method || 'نقدي';
+      document.getElementById('editRetRef').value = r.ref || '';
+      document.getElementById('editRetReason').value = r.reason || '';
+      document.getElementById('editRetCashier').value = r.cashier || '';
+      document.getElementById('editReturnBox').style.display = 'block';
+    }
+    function cancelEditReturn() {
+      const box = document.getElementById('editReturnBox');
+      if (box) box.style.display = 'none';
+    }
+    function saveEditedReturn() {
+      const id = Number(document.getElementById('editRetId').value);
+      const r = state.returns.find(x => x.id === id);
+      if (!r) return;
+      const retVal = parseFloat(document.getElementById('editRetVal').value);
+      if (!retVal || retVal <= 0) return alert('يرجى إدخال قيمة مرتجع صحيحة');
+      const origVal = parseFloat(document.getElementById('editRetOrigVal').value) || 0;
+      r.date = document.getElementById('editRetDate').value || r.date;
+      r.time = document.getElementById('editRetTime').value || r.time;
+      r.retInvNo = document.getElementById('editRetInvNo').value.trim();
+      r.origInvNo = document.getElementById('editRetOrigInvNo').value.trim();
+      r.details = document.getElementById('editRetDetails').value.trim();
+      r.retVal = retVal;
+      r.origVal = origVal;
+      r.remaining = Math.max(0, origVal - retVal);
+      r.method = document.getElementById('editRetMethod').value;
+      r.ref = document.getElementById('editRetRef').value.trim();
+      r.reason = document.getElementById('editRetReason').value.trim();
+      r.cashier = document.getElementById('editRetCashier').value;
+      saveState();
+      cancelEditReturn();
+      renderReturnsTable();
+    }
+    function renderReturnsTable() {
+      const rows = getFilteredReturns();
+      const totalRet = rows.reduce((s, r) => s + (Number(r.retVal) || 0), 0);
+      const cashRet = rows.filter(r => r.method === 'نقدي').reduce((s, r) => s + (Number(r.retVal) || 0), 0);
+      const madaRet = rows.filter(r => r.method === 'مدى').reduce((s, r) => s + (Number(r.retVal) || 0), 0);
+      const remTotal = rows.reduce((s, r) => s + (Number(r.remaining) || 0), 0);
+
+      const cntBadge = document.getElementById('retFilteredCountBadge');
+      if (cntBadge) cntBadge.textContent = `${rows.length} سجل`;
+      const elTotal = document.getElementById('retSumTotal');
+      if (elTotal) elTotal.textContent = fmtMoney(totalRet) + ' ر.س';
+      const elCash = document.getElementById('retSumCash');
+      if (elCash) elCash.textContent = fmtMoney(cashRet) + ' ر.س';
+      const elMada = document.getElementById('retSumMada');
+      if (elMada) elMada.textContent = fmtMoney(madaRet) + ' ر.س';
+      const elRem = document.getElementById('retSumRem');
+      if (elRem) elRem.textContent = fmtMoney(remTotal) + ' ر.س';
+
+      const tbody = document.getElementById('retTbody');
+      tbody.innerHTML = rows.map(r => `
+        <tr>
+          <td>${r.date} ${r.time || ''}</td>
+          <td><strong>${r.retInvNo || '-'}</strong></td>
+          <td>${r.origInvNo || '-'}</td>
+          <td>${r.details || '-'}</td>
+          <td><strong style="color:var(--danger);">${fmtMoney(r.retVal)}</strong></td>
+          <td>${fmtMoney(r.origVal)}</td>
+          <td>${fmtMoney(r.remaining)}</td>
+          <td><span class="badge ${r.method === 'نقدي' ? 'badge-amber' : 'badge-blue'}">${r.method}</span></td>
+          <td>${r.ref || '-'}</td>
+          <td>${r.reason || '-'}</td>
+          <td>${r.cashier}</td>
+          ${buildRowActionsHtml('duplicateReturn', 'openEditReturn', 'viewReturnDetails', 'deleteReturn', r.id)}
+        </tr>
+      `).join('');
+    }
+
+    // --- Cash Logs Actions ---
+    function viewCashLogDetails(id) {
+      const r = state.cashLogs.find(x => x.id === id);
+      if (!r) return;
+      const items = getCashBreakdownItems(r);
+      const denomText = items.length ? items.map(it => `${it.label} × ${it.count} (${fmtMoney(it.subtotal)})`).join(' | ') : 'لا توجد فئات مسجلة';
+      renderDetailBox('cashRowDetailBox', `🔍 تفاصيل جرد الكاش (${r.pharmacist})`, [
+        { label: 'وقت التوثيق', value: r.timestamp },
+        { label: 'النوع', value: r.entryType === 'snapshot' ? 'لقطة كاشير' : 'تقفيل وردية' },
+        { label: 'تاريخ بدء الشيفت', value: r.startDate },
+        { label: 'تاريخ الانصراف', value: r.endDate },
+        { label: 'إجمالي الدرج', value: fmtMoney(r.gross) + ' ر.س' },
+        { label: 'العهدة', value: fmtMoney(r.custody) + ' ر.س' },
+        { label: 'صافي الكاش', value: fmtMoney(r.net) + ' ر.س' },
+        { label: 'مبيعات النظام', value: r.entryType === 'snapshot' ? '-' : fmtMoney(r.pos) + ' ر.س' },
+        { label: 'الفرق', value: r.entryType === 'snapshot' ? 'مرجع فقط' : fmtMoney(r.diff) + ' ر.س' },
+        { label: 'الفئات النقدية', value: denomText },
+        { label: 'ملاحظات', value: r.notes || '-' }
+      ]);
+    }
+    function duplicateCashLog(id) {
+      const src = state.cashLogs.find(x => x.id === id);
+      if (!src) return;
+      state.cashLogs.unshift({ ...src, id: Date.now(), timestamp: nowFullTimestamp() });
+      saveState();
+      renderCashTable();
+      runDashboard();
+    }
+    function openEditCashLog(id) {
+      const r = state.cashLogs.find(x => x.id === id);
+      if (!r) return;
+      syncPharmacistDropdowns();
+      document.getElementById('editCashId').value = id;
+      document.getElementById('editCashPharm').value = r.pharmacist || '';
+      document.getElementById('editCashStartDate').value = r.startDate || todayISO();
+      document.getElementById('editCashEndDate').value = r.endDate || todayISO();
+      document.getElementById('editCashGross').value = r.gross || 0;
+      document.getElementById('editCashCustody').value = r.custody || 0;
+      document.getElementById('editCashPos').value = r.pos || 0;
+      document.getElementById('editCashNotes').value = r.notes || '';
+      document.getElementById('editCashBox').style.display = 'block';
+    }
+    function cancelEditCashLog() {
+      const box = document.getElementById('editCashBox');
+      if (box) box.style.display = 'none';
+    }
+    function saveEditedCashLog() {
+      const id = Number(document.getElementById('editCashId').value);
+      const r = state.cashLogs.find(x => x.id === id);
+      if (!r) return;
+      const gross = parseFloat(document.getElementById('editCashGross').value) || 0;
+      const custody = parseFloat(document.getElementById('editCashCustody').value) || 0;
+      const pos = parseFloat(document.getElementById('editCashPos').value) || 0;
+      const net = gross - custody;
+      r.pharmacist = document.getElementById('editCashPharm').value;
+      r.startDate = document.getElementById('editCashStartDate').value || r.startDate;
+      r.endDate = document.getElementById('editCashEndDate').value || r.endDate;
+      r.gross = gross;
+      r.custody = custody;
+      r.net = net;
+      r.pos = pos;
+      r.diff = net - pos;
+      r.notes = document.getElementById('editCashNotes').value.trim();
+      saveState();
+      cancelEditCashLog();
+      renderCashTable();
+      runDashboard();
+    }
+    function renderCashTable() {
+      const rows = getFilteredCashLogs();
+      const tbody = document.getElementById('cashTbody');
+      tbody.innerHTML = rows.map(r => {
+        const isSnap = r.entryType === 'snapshot';
+        const typeBadge = isSnap
+          ? `<span class="badge badge-blue">📸 لقطة كاشير</span>`
+          : `<span class="badge badge-green">💾 تقفيل وردية</span>`;
+        const diffBadge = isSnap
+          ? `<span class="badge badge-amber">مرجع فقط</span>`
+          : (Math.abs(r.diff) < 0.01
+              ? `<span class="badge badge-green">مطابق 0.00</span>`
+              : (r.diff < 0
+                  ? `<span class="badge badge-red">عجز ${fmtMoney(r.diff)}</span>`
+                  : `<span class="badge badge-amber">زيادة +${fmtMoney(r.diff)}</span>`));
+
+        const breakdownItems = getCashBreakdownItems(r);
+        const isOpen = expandedCashBreakdowns.has(Number(r.id));
+        const detailBtnText = isOpen ? '🔼 إخفاء التفاصيل' : '🔍 الفئات';
+        const breakdownPanel = isOpen
+          ? `<div class="cash-breakdown-box">
+               <div style="font-weight:700; color:var(--primary-dark);">تفاصيل الفئات والعملات (الإجمالي: ${fmtMoney(r.gross)} ر.س):</div>
+               ${
+                 breakdownItems.length
+                   ? `<div class="cash-breakdown-chips">${
+                       breakdownItems.map(it =>
+                         `<span class="cash-denom-chip">${it.label} × ${it.count} = ${fmtMoney(it.subtotal)} ر.س</span>`
+                       ).join('')
+                     }</div>`
+                   : `<div style="color:var(--muted); margin-top:4px;">لا توجد فئات مسجلة لهذا السجل</div>`
+               }
+             </div>`
+          : '';
+
+        const notesAndDetails = `
+          <div>${r.notes || '-'}</div>
+          <div class="no-print" style="margin-top:6px;">
+            <button type="button" class="btn btn-sm denom-details-btn ${isOpen ? 'active' : ''}" onclick="toggleCashBreakdownDetails(${r.id})">${detailBtnText}</button>
+          </div>
+          ${breakdownPanel}
+        `;
+
+        return `
+          <tr>
+            <td>${r.timestamp}</td>
+            <td>${typeBadge}</td>
+            <td><strong>${r.pharmacist}</strong></td>
+            <td>${r.startDate}</td>
+            <td>${r.endDate} ${r.endDate !== r.startDate ? '<span class="badge badge-blue">ممتد</span>' : ''}</td>
+            <td>${fmtMoney(r.gross)}</td>
+            <td>${fmtMoney(r.custody)}</td>
+            <td><strong>${fmtMoney(r.net)}</strong></td>
+            <td>${isSnap ? '-' : fmtMoney(r.pos)}</td>
+            <td>${diffBadge}</td>
+            <td>${notesAndDetails}</td>
+            ${buildRowActionsHtml('duplicateCashLog', 'openEditCashLog', 'viewCashLogDetails', 'deleteCashLog', r.id)}
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // --- Epay Actions ---
+    function viewEpayDetails(id) {
+      const e = state.epays.find(x => x.id === id);
+      if (!e) return;
+      renderDetailBox('epayDetailBox', `🔍 تفاصيل عملية ${e.type}`, [
+        { label: 'وقت الإدخال الفعلي', value: e.entryTimestamp || '-' },
+        { label: 'تاريخ العملية', value: e.date || '-' },
+        { label: 'وقت العملية', value: e.time || '-' },
+        { label: 'النوع', value: e.type || '-' },
+        { label: 'المبلغ (SAR)', value: fmtMoney(e.amount) + ' SAR' },
+        { label: 'المرجع (RRN)', value: e.ref || '-' },
+        { label: 'رقم التفويض', value: e.auth || '-' },
+        { label: 'آخر 4 أرقام', value: e.card4 || '-' },
+        { label: 'فاتورة سداد', value: e.sadadBill || '-' },
+        { label: 'رمز المفوتر', value: e.billerCode || '-' },
+        { label: 'الصيدلي / الموظف', value: e.pharmacist || '-' },
+        { label: 'ملاحظات', value: e.notes || '-' }
+      ]);
+    }
+    function duplicateEpay(id) {
+      const src = state.epays.find(x => x.id === id);
+      if (!src) return;
+      state.epays.unshift({ ...src, id: Date.now(), entryTimestamp: nowFullTimestamp() });
+      saveState();
+      renderEpayTable();
+    }
+    function openEditEpay(id) {
+      const e = state.epays.find(x => x.id === id);
+      if (!e) return;
+      syncPharmacistDropdowns();
+      document.getElementById('editEpayId').value = id;
+      document.getElementById('editEpayDate').value = e.date || todayISO();
+      document.getElementById('editEpayTime').value = e.time || nowTimeISO();
+      document.getElementById('editEpayType').value = e.type || 'Mada';
+      document.getElementById('editEpayAmount').value = e.amount || 0;
+      document.getElementById('editEpayRef').value = e.ref || '';
+      document.getElementById('editEpayAuth').value = e.auth || '';
+      document.getElementById('editEpayCard4').value = e.card4 || '';
+      document.getElementById('editEpaySadadBill').value = e.sadadBill || '';
+      document.getElementById('editEpayBillerCode').value = e.billerCode || '';
+      document.getElementById('editEpayPharm').value = e.pharmacist || '';
+      document.getElementById('editEpayNotes').value = e.notes || '';
+      document.getElementById('editEpayBox').style.display = 'block';
+    }
+    function cancelEditEpay() {
+      const box = document.getElementById('editEpayBox');
+      if (box) box.style.display = 'none';
+    }
+    function saveEditedEpay() {
+      const id = Number(document.getElementById('editEpayId').value);
+      const e = state.epays.find(x => x.id === id);
+      if (!e) return;
+      const amt = parseFloat(document.getElementById('editEpayAmount').value);
+      if (!amt || amt <= 0) return alert('يرجى إدخال مبلغ صحيح');
+      e.date = document.getElementById('editEpayDate').value || e.date;
+      e.time = document.getElementById('editEpayTime').value || e.time;
+      e.type = document.getElementById('editEpayType').value;
+      e.amount = amt;
+      e.ref = document.getElementById('editEpayRef').value.trim();
+      e.auth = document.getElementById('editEpayAuth').value.trim();
+      e.card4 = document.getElementById('editEpayCard4').value.trim();
+      e.sadadBill = document.getElementById('editEpaySadadBill').value.trim();
+      e.billerCode = document.getElementById('editEpayBillerCode').value.trim();
+      e.pharmacist = document.getElementById('editEpayPharm').value;
+      e.notes = document.getElementById('editEpayNotes').value.trim();
+      saveState();
+      cancelEditEpay();
+      renderEpayTable();
+    }
+    function renderEpayTable() {
+      const rows = getFilteredEpays();
+      const tbody = document.getElementById('epayTbody');
+      tbody.innerHTML = rows.map(e => {
+        const auditBadge = e.auditStatus === 'verified'
+          ? `<button class="btn btn-sm badge-green" onclick="cycleAuditStatus(${e.id})">✅ مطابق للإيصال</button>`
+          : (e.auditStatus === 'mismatch'
+              ? `<button class="btn btn-sm badge-red" onclick="cycleAuditStatus(${e.id})">⚠️ يوجد فرق</button>`
+              : `<button class="btn btn-sm badge-amber" onclick="cycleAuditStatus(${e.id})">⏳ بانتظار التدقيق</button>`);
+        const authCard = [e.auth ? `تفويض: ${e.auth}` : '', e.card4 ? `بطاقة: *${e.card4}` : ''].filter(Boolean).join(' | ') || '-';
+        const sadadInfo = [e.sadadBill ? `فاتورة: ${e.sadadBill}` : '', e.billerCode ? `مفوتر: ${e.billerCode}` : ''].filter(Boolean).join(' | ') || '-';
+        return `
+          <tr>
+            <td>${e.entryTimestamp || '-'}</td>
+            <td>${e.date} ${e.time || ''}</td>
+            <td><span class="badge badge-blue">${e.type}</span></td>
+            <td><strong>${fmtMoney(e.amount)}</strong></td>
+            <td>${e.ref || '-'}</td>
+            <td>${authCard}</td>
+            <td>${sadadInfo}</td>
+            <td>${e.pharmacist}</td>
+            <td>${auditBadge}</td>
+            <td>${e.notes || '-'}</td>
+            ${buildRowActionsHtml('duplicateEpay', 'openEditEpay', 'viewEpayDetails', 'deleteEpay', e.id)}
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // --- Insurance Actions ---
+    function viewInsDetails(id) {
+      const i = state.insurances.find(x => x.id === id);
+      if (!i) return;
+      renderDetailBox('insDetailBox', `🔍 تفاصيل فاتورة التعاقد: ${i.invNo || i.company}`, [
+        { label: 'التاريخ', value: i.date || '-' },
+        { label: 'رقم الفاتورة', value: i.invNo || '-' },
+        { label: 'جهة التعاقد', value: i.company || '-' },
+        { label: 'رقم العضوية', value: i.memberId || '-' },
+        { label: 'المستفيد', value: i.patient || '-' },
+        { label: 'إجمالي الفاتورة', value: fmtMoney(i.total) + ' ر.س' },
+        { label: 'التغطية', value: fmtMoney(i.coverage) + ' ر.س' },
+        { label: 'التحمل', value: fmtMoney(i.copay) + ' ر.س' },
+        { label: 'طريقة الدفع', value: i.payMethod || '-' },
+        { label: 'رقم العملية', value: i.epayRef || '-' },
+        { label: 'الكاشير / الموظف', value: i.cashier || '-' }
+      ]);
+    }
+    function duplicateIns(id) {
+      const src = state.insurances.find(x => x.id === id);
+      if (!src) return;
+      state.insurances.unshift({ ...src, id: Date.now() });
+      saveState();
+      renderInsTable();
+    }
+    function openEditIns(id) {
+      const i = state.insurances.find(x => x.id === id);
+      if (!i) return;
+      syncPharmacistDropdowns();
+      document.getElementById('editInsId').value = id;
+      document.getElementById('editInsDate').value = i.date || todayISO();
+      document.getElementById('editInsInvNo').value = i.invNo || '';
+      document.getElementById('editInsCompany').value = i.company || '';
+      document.getElementById('editInsMemberId').value = i.memberId || '';
+      document.getElementById('editInsPatient').value = i.patient || '';
+      document.getElementById('editInsTotal').value = i.total || 0;
+      document.getElementById('editInsCoverage').value = i.coverage || 0;
+      document.getElementById('editInsCopay').value = i.copay || 0;
+      document.getElementById('editInsPayMethod').value = i.payMethod || 'نقدي';
+      document.getElementById('editInsEpayRef').value = i.epayRef || '';
+      document.getElementById('editInsCashier').value = i.cashier || '';
+      document.getElementById('editInsBox').style.display = 'block';
+    }
+    function cancelEditIns() {
+      const box = document.getElementById('editInsBox');
+      if (box) box.style.display = 'none';
+    }
+    function saveEditedIns() {
+      const id = Number(document.getElementById('editInsId').value);
+      const i = state.insurances.find(x => x.id === id);
+      if (!i) return;
+      i.date = document.getElementById('editInsDate').value || i.date;
+      i.invNo = document.getElementById('editInsInvNo').value.trim();
+      i.company = document.getElementById('editInsCompany').value.trim() || 'تأمين';
+      i.memberId = document.getElementById('editInsMemberId').value.trim();
+      i.patient = document.getElementById('editInsPatient').value.trim();
+      i.total = parseFloat(document.getElementById('editInsTotal').value) || 0;
+      i.coverage = parseFloat(document.getElementById('editInsCoverage').value) || 0;
+      i.copay = parseFloat(document.getElementById('editInsCopay').value) || 0;
+      i.payMethod = document.getElementById('editInsPayMethod').value;
+      i.epayRef = document.getElementById('editInsEpayRef').value.trim();
+      i.cashier = document.getElementById('editInsCashier').value;
+      saveState();
+      cancelEditIns();
+      renderInsTable();
+    }
+    function renderInsTable() {
+      const rows = getFilteredInsurances();
+      const tbody = document.getElementById('insTbody');
+      tbody.innerHTML = rows.map(i => `
+        <tr>
+          <td>${i.date}</td>
+          <td><strong>${i.invNo || '-'}</strong></td>
+          <td>${i.company}</td>
+          <td>${i.memberId || '-'}</td>
+          <td>${i.patient || '-'}</td>
+          <td>${fmtMoney(i.total)}</td>
+          <td>${fmtMoney(i.coverage)}</td>
+          <td><strong>${fmtMoney(i.copay)}</strong></td>
+          <td><span class="badge ${i.payMethod === 'نقدي' ? 'badge-green' : 'badge-blue'}">${i.payMethod}</span></td>
+          <td>${i.epayRef || '-'}</td>
+          <td>${i.cashier}</td>
+          ${buildRowActionsHtml('duplicateIns', 'openEditIns', 'viewInsDetails', 'deleteInsurance', i.id)}
+        </tr>
+      `).join('');
+    }
+
+    // --- WorkOrg Details Add-on ---
+    function viewWorkOrgDetails(id) {
+      const w = state.workOrg.find(x => x.id === id);
+      if (!w) return;
+      const diffInfo = computeWorkOrgTimeDiff(w);
+      renderDetailBox('woDetailBox', `🔍 تفاصيل مهمة تنظيم الشغل: ${w.task || '-'}`, [
+        { label: 'التاريخ', value: w.date || '-' },
+        { label: 'اليوم', value: w.day || getArabicDayName(w.date) },
+        { label: 'الاسم', value: w.name || '-' },
+        { label: 'المهمة', value: w.task || '-' },
+        { label: 'وقت التنفيذ', value: format12h(w.execTime) || '-' },
+        { label: 'وقت المخطط للانتهاء', value: w.plannedEnd ? format12h(w.plannedEnd) : '-' },
+        { label: 'وقت للانتهاء الفعلي', value: w.actualEnd ? format12h(w.actualEnd) : '-' },
+        { label: 'الفرق', value: diffInfo.text },
+        { label: 'هل تم الانجاز', value: w.done ? 'نعم' : 'لا' }
+      ]);
     }
 
     function initApp() {
