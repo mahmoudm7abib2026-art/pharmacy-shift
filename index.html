@@ -1570,6 +1570,9 @@
               <label>بحث برقم الفاتورة / الصنف</label>
               <input type="text" id="fltRetSearch" placeholder="بحث..." oninput="renderReturnsTable()" />
             </div>
+            <div class="form-group" style="justify-content:flex-end;">
+              <button type="button" class="btn btn-outline" onclick="clearReturnsFilters()">مسح الفلتر</button>
+            </div>
           </div>
           <div class="btn-row" style="margin-bottom:10px;">
             <button class="btn btn-excel" onclick="exportReturnsExcel()">📊 تصدير Excel</button>
@@ -2477,6 +2480,8 @@
     }
 
     function switchPageExpensesSub(val) {
+      const sel = document.getElementById('pageExpensesSwitcher');
+      if (sel && sel.value !== val) sel.value = val;
       document.getElementById('sub-petty').style.display = val === 'petty' ? 'block' : 'none';
       document.getElementById('sub-credit').style.display = val === 'credit' ? 'block' : 'none';
       document.getElementById('sub-returns').style.display = val === 'returns' ? 'block' : 'none';
@@ -4257,6 +4262,12 @@
     }
 
     // --- Returns Actions & Details ---
+    function clearReturnsFilters() {
+      document.getElementById('fltRetDate').value = '';
+      document.getElementById('fltRetMethod').value = '';
+      document.getElementById('fltRetSearch').value = '';
+      renderReturnsTable();
+    }
     function calcEditReturnRem() {
       const retVal = parseFloat(document.getElementById('editRetVal').value) || 0;
       const origVal = parseFloat(document.getElementById('editRetOrigVal').value) || 0;
@@ -4454,31 +4465,7 @@
                   ? `<span class="badge badge-red">عجز ${fmtMoney(r.diff)}</span>`
                   : `<span class="badge badge-amber">زيادة +${fmtMoney(r.diff)}</span>`));
 
-        const breakdownItems = getCashBreakdownItems(r);
-        const isOpen = expandedCashBreakdowns.has(Number(r.id));
-        const detailBtnText = isOpen ? '🔼 إخفاء التفاصيل' : '🔍 الفئات';
-        const breakdownPanel = isOpen
-          ? `<div class="cash-breakdown-box">
-               <div style="font-weight:700; color:var(--primary-dark);">تفاصيل الفئات والعملات (الإجمالي: ${fmtMoney(r.gross)} ر.س):</div>
-               ${
-                 breakdownItems.length
-                   ? `<div class="cash-breakdown-chips">${
-                       breakdownItems.map(it =>
-                         `<span class="cash-denom-chip">${it.label} × ${it.count} = ${fmtMoney(it.subtotal)} ر.س</span>`
-                       ).join('')
-                     }</div>`
-                   : `<div style="color:var(--muted); margin-top:4px;">لا توجد فئات مسجلة لهذا السجل</div>`
-               }
-             </div>`
-          : '';
-
-        const notesAndDetails = `
-          <div>${r.notes || '-'}</div>
-          <div class="no-print" style="margin-top:6px;">
-            <button type="button" class="btn btn-sm denom-details-btn ${isOpen ? 'active' : ''}" onclick="toggleCashBreakdownDetails(${r.id})">${detailBtnText}</button>
-          </div>
-          ${breakdownPanel}
-        `;
+        const notesAndDetails = `<div>${r.notes || '-'}</div>`;
 
         return `
           <tr>
