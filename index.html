@@ -639,7 +639,8 @@
       <div class="page-dropdown-bar">
         <label for="page1Switcher">📂 اختر القسم المطلوب عرضه في هذه الصفحة:</label>
         <select id="page1Switcher" onchange="switchPage1Sub(this.value)">
-          <option value="schedule">📅 جدول دوام الصيادلة والورديات (وتصدير Excel)</option>
+          <option value="schedule">جدول دوام الصيادلة</option>
+          <option value="workorg">توزيع تنظيم الشغل في الصيدلية</option>
           <option value="petty">💸 مصروفات وتوريدات من الدرج (تُخصم من التقفيلة تلقائياً)</option>
           <option value="credit">⏳ فواتير آجلة / تحت التحصيل (دليفري أو ذمم)</option>
         </select>
@@ -648,7 +649,7 @@
       <div id="sub-schedule">
         <div class="card">
           <div class="card-header">
-            <div class="card-title">📅 تسجيل جدول دوام الصيادلة</div>
+            <div class="card-title">📅 جدول دوام الصيادلة</div>
           </div>
           <div class="form-grid">
             <div class="form-group">
@@ -660,7 +661,7 @@
               <input type="text" id="schDay" readonly placeholder="يُحدد تلقائياً" />
             </div>
             <div class="form-group">
-              <label>اسم الصيدلي / عضو الطاقم</label>
+              <label>الاسم</label>
               <select id="schPharmacist" class="pharm-select"></select>
             </div>
             <div class="form-group">
@@ -706,6 +707,95 @@
                 </tr>
               </thead>
               <tbody id="scheduleTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="sub-workorg" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🗂️ توزيع تنظيم الشغل في الصيدلية</div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>التاريخ</label>
+              <input type="date" id="woDate" onchange="updateWorkOrgDayName()" />
+            </div>
+            <div class="form-group">
+              <label>اليوم</label>
+              <input type="text" id="woDay" readonly placeholder="يُحدد تلقائياً" />
+            </div>
+            <div class="form-group">
+              <label>الاسم</label>
+              <select id="woName" class="pharm-select"></select>
+            </div>
+            <div class="form-group">
+              <label>المهمة</label>
+              <input type="text" id="woTask" placeholder="مثال: جرد الثلاجة / مراجعة الصلاحيات / ترتيب الأرفف..." />
+            </div>
+            <div class="form-group">
+              <label>وقت التنفيذ</label>
+              <input type="time" id="woExecTime" />
+            </div>
+            <div class="form-group">
+              <label>هل تم الانجاز</label>
+              <select id="woDone">
+                <option value="no">لا (لم يتم بعد)</option>
+                <option value="yes">نعم (تم الإنجاز)</option>
+              </select>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="addWorkOrg()">➕ إضافة</button>
+            <button class="btn btn-excel" onclick="exportWorkOrgExcel()">📊 تصدير الجدول Excel (.xlsx)</button>
+            <button class="btn btn-pdf" onclick="window.print()">🖨️ طباعة</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📋 جدول توزيع تنظيم الشغل في الصيدلية</div>
+          </div>
+          <div class="filter-bar">
+            <div class="form-group">
+              <label>فلتر بالتاريخ</label>
+              <input type="date" id="fltWoDate" onchange="renderWorkOrgTable()" />
+            </div>
+            <div class="form-group">
+              <label>فلتر بالاسم</label>
+              <select id="fltWoName" onchange="renderWorkOrgTable()"></select>
+            </div>
+            <div class="form-group">
+              <label>فلتر بحالة الإنجاز</label>
+              <select id="fltWoDone" onchange="renderWorkOrgTable()">
+                <option value="">الكل</option>
+                <option value="yes">تم الإنجاز</option>
+                <option value="no">لم يتم الإنجاز</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>بحث بالمهمة</label>
+              <input type="text" id="fltWoSearch" placeholder="بحث..." oninput="renderWorkOrgTable()" />
+            </div>
+            <div class="form-group" style="justify-content:flex-end;">
+              <button class="btn btn-outline" onclick="clearWorkOrgFilters()">مسح الفلتر</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>التاريخ</th>
+                  <th>اليوم</th>
+                  <th>الاسم</th>
+                  <th>المهمة</th>
+                  <th>وقت التنفيذ</th>
+                  <th>هل تم الانجاز</th>
+                  <th class="no-print">إجراء</th>
+                </tr>
+              </thead>
+              <tbody id="workOrgTbody"></tbody>
             </table>
           </div>
         </div>
@@ -1788,6 +1878,7 @@
           notes: 'شيفت كامل'
         }
       ],
+      workOrg: [],
       pettyCash: [],
       creditInvoices: [],
       cashLogs: [],
@@ -1847,6 +1938,7 @@
           pharmacists: normalizePharmacists(parsed && parsed.settings && parsed.settings.pharmacists)
         },
         schedules: Array.isArray(parsed && parsed.schedules) ? parsed.schedules : state.schedules,
+        workOrg: Array.isArray(parsed && parsed.workOrg) ? parsed.workOrg : [],
         pettyCash: Array.isArray(parsed && parsed.pettyCash) ? parsed.pettyCash : [],
         creditInvoices: Array.isArray(parsed && parsed.creditInvoices) ? parsed.creditInvoices : [],
         cashLogs: Array.isArray(parsed && parsed.cashLogs) ? parsed.cashLogs.map(c => ({
@@ -1963,7 +2055,7 @@
       const lastSaved = (state.meta && state.meta.lastSavedAt) ? state.meta.lastSavedAt : 'حفظ تلقائي نشط';
       const lastBackup = (state.meta && state.meta.lastBackupAt) ? state.meta.lastBackupAt : 'لم يُثبّت يدوياً بعد';
       const staffCount = state.settings.pharmacists.length;
-      const logsCount = state.cashLogs.length + state.epays.length + state.returns.length + state.insurances.length + state.schedules.length + state.pettyCash.length + state.creditInvoices.length;
+      const logsCount = state.cashLogs.length + state.epays.length + state.returns.length + state.insurances.length + state.schedules.length + state.workOrg.length + state.pettyCash.length + state.creditInvoices.length;
 
       if (badge) {
         badge.textContent = 'علامة الحفظ مفعّلة';
@@ -1992,8 +2084,10 @@
 
     function switchPage1Sub(val) {
       document.getElementById('sub-schedule').style.display = val === 'schedule' ? 'block' : 'none';
+      document.getElementById('sub-workorg').style.display = val === 'workorg' ? 'block' : 'none';
       document.getElementById('sub-petty').style.display = val === 'petty' ? 'block' : 'none';
       document.getElementById('sub-credit').style.display = val === 'credit' ? 'block' : 'none';
+      if (val === 'workorg') renderWorkOrgTable();
     }
 
     function switchPage7Sub(val) {
@@ -2072,7 +2166,7 @@
         if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
       });
 
-      ['fltCashPharm', 'fltPettyPharm'].forEach(fltId => {
+      ['fltCashPharm', 'fltPettyPharm', 'fltWoName'].forEach(fltId => {
         const fltEl = document.getElementById(fltId);
         if (fltEl) {
           const curFlt = fltEl.value;
@@ -2196,6 +2290,7 @@
       cancelEditPharmacist();
       renderSettings();
       renderScheduleTable();
+      renderWorkOrgTable();
       renderPettyTable();
       renderCreditTable();
       renderCashTable();
@@ -2296,8 +2391,8 @@
           <td><span class="badge badge-blue">${s.hours}</span></td>
           <td>${s.notes || '-'}</td>
           <td class="no-print" style="white-space:nowrap;">
-            <button class="btn btn-info btn-sm" onclick="duplicateScheduleNextDay(${s.id})" title="نسخ نفس الوردية لليوم التالي">📋 لليوم التالي</button>
-            <button class="btn btn-danger btn-sm" onclick="deleteSchedule(${s.id})">حذف</button>
+            <button class="btn btn-info btn-sm" onclick="duplicateScheduleNextDay(${s.id})" title="نسخ لليوم التالي">📋</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteSchedule(${s.id})" title="حذف">✏️</button>
           </td>
         </tr>
       `).join('');
@@ -3285,6 +3380,109 @@
       }
     }
 
+
+    function updateWorkOrgDayName() {
+      const val = document.getElementById('woDate').value;
+      if (!val) return;
+      document.getElementById('woDay').value = getArabicDayName(val);
+    }
+
+    function addWorkOrg() {
+      const date = document.getElementById('woDate').value || todayISO();
+      const day = document.getElementById('woDay').value || getArabicDayName(date);
+      const name = document.getElementById('woName').value;
+      const task = document.getElementById('woTask').value.trim();
+      const execTime = document.getElementById('woExecTime').value || nowTimeISO();
+      const done = document.getElementById('woDone').value === 'yes';
+
+      if (!task) return alert('يرجى إدخال المهمة');
+
+      state.workOrg.unshift({
+        id: Date.now(),
+        date,
+        day,
+        name,
+        task,
+        execTime,
+        done
+      });
+      saveState();
+      renderWorkOrgTable();
+      document.getElementById('woTask').value = '';
+      document.getElementById('woDone').value = 'no';
+    }
+
+    function toggleWorkOrgDone(id) {
+      const item = state.workOrg.find(x => x.id === id);
+      if (!item) return;
+      item.done = !item.done;
+      saveState();
+      renderWorkOrgTable();
+    }
+
+    function deleteWorkOrg(id) {
+      state.workOrg = state.workOrg.filter(x => x.id !== id);
+      saveState();
+      renderWorkOrgTable();
+    }
+
+    function getFilteredWorkOrg() {
+      const fDate = document.getElementById('fltWoDate').value;
+      const fName = document.getElementById('fltWoName').value;
+      const fDone = document.getElementById('fltWoDone').value;
+      const q = (document.getElementById('fltWoSearch').value || '').trim().toLowerCase();
+
+      return state.workOrg.filter(w => {
+        if (fDate && w.date !== fDate) return false;
+        if (fName && w.name !== fName) return false;
+        if (fDone === 'yes' && !w.done) return false;
+        if (fDone === 'no' && w.done) return false;
+        if (q && !`${w.task} ${w.name} ${w.day}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+    }
+
+    function clearWorkOrgFilters() {
+      document.getElementById('fltWoDate').value = '';
+      document.getElementById('fltWoName').value = '';
+      document.getElementById('fltWoDone').value = '';
+      document.getElementById('fltWoSearch').value = '';
+      renderWorkOrgTable();
+    }
+
+    function renderWorkOrgTable() {
+      const tbody = document.getElementById('workOrgTbody');
+      if (!tbody) return;
+      const rows = getFilteredWorkOrg();
+      tbody.innerHTML = rows.map(w => `
+        <tr>
+          <td>${w.date.split('-').reverse().join('/')}</td>
+          <td><strong>${w.day || getArabicDayName(w.date)}</strong></td>
+          <td>${w.name}</td>
+          <td>${w.task}</td>
+          <td>${format12h(w.execTime)}</td>
+          <td>
+            <button class="btn btn-sm ${w.done ? 'badge-green' : 'badge-amber'}" onclick="toggleWorkOrgDone(${w.id})">
+              ${w.done ? 'نعم' : 'لا'}
+            </button>
+          </td>
+          <td class="no-print"><button class="btn btn-danger btn-sm" onclick="deleteWorkOrg(${w.id})" title="حذف">✏️</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function exportWorkOrgExcel() {
+      const rows = getFilteredWorkOrg().map(w => ({
+        'التاريخ': w.date.split('-').reverse().join('/'),
+        'اليوم': w.day || getArabicDayName(w.date),
+        'الاسم': w.name,
+        'المهمة': w.task,
+        'وقت التنفيذ': format12h(w.execTime),
+        'هل تم الانجاز': w.done ? 'نعم' : 'لا'
+      }));
+      exportToXlsx(rows, 'توزيع_تنظيم_الشغل_في_الصيدلية');
+    }
+
     function initApp() {
       loadState();
       buildDenomInputs();
@@ -3293,17 +3491,18 @@
       const today = todayISO();
       const nowT = nowTimeISO();
 
-      ['schDate', 'pettyDate', 'credDate', 'cashStartDate', 'cashEndDate', 'epayDate', 'retDate', 'insDate', 'dashDate', 'overviewDashDate'].forEach(id => {
+      ['schDate', 'woDate', 'fltWoDate', 'pettyDate', 'credDate', 'cashStartDate', 'cashEndDate', 'epayDate', 'retDate', 'insDate', 'dashDate', 'overviewDashDate'].forEach(id => {
         const el = document.getElementById(id);
         if (el && !el.value) el.value = today;
       });
 
-      ['epayTime', 'retTime'].forEach(id => {
+      ['woExecTime', 'epayTime', 'retTime'].forEach(id => {
         const el = document.getElementById(id);
         if (el && !el.value) el.value = nowT;
       });
 
       updateDayName();
+      updateWorkOrgDayName();
       calcShiftHours();
       toggleEpayFields();
       calcCash();
