@@ -4380,6 +4380,10 @@
       if (elRem) elRem.textContent = fmtMoney(remTotal) + ' ر.س';
 
       const tbody = document.getElementById('retTbody');
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="12" style="text-align:center; padding:18px; color:var(--muted); font-weight:700;">لا توجد مرتجعات مطابقة للفلتر أو مسجلة بعد — يمكنك إضافة مرتجع جديد من النموذج بالأعلى</td></tr>`;
+        return;
+      }
       tbody.innerHTML = rows.map(r => `
         <tr>
           <td>${r.date} ${r.time || ''}</td>
