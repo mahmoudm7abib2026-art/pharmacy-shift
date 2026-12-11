@@ -1,82 +1,85 @@
-const CACHE_NAME = 'muath-pharmacy-pos-cache-v15';
-const STATIC_ASSETS = [
+const CACHE_NAME = 'muath-pharmacy-pos-v2026-12-11-delivery';
+
+const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './icon-192.png',
-  './icon-512.png',
-  'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap',
-  'https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js'
+  './icon-192.png'
 ];
 
+// تثبيت الـ Service Worker وتخزين الملفات الأساسية فوراً
 self.addEventListener('install', (event) => {
+  self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => Promise.allSettled(STATIC_ASSETS.map((asset) => cache.add(asset))))
-      .then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then((cache) => {
+      return cache.addAll(CORE_ASSETS).catch((err) => {
+        console.warn('Cache addAll warning:', err);
+      });
+    })
   );
 });
 
+// تفعيل النسخة الجديدة وحذف أي كاش قديم فوراً
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys()
-      .then((keys) =>
-        Promise.all(
-          keys
-            .filter((key) => key !== CACHE_NAME)
-            .map((key) => caches.delete(key))
-        )
-      )
-      .then(() => self.clients.claim())
+    caches.keys().then((keys) => {
+      return Promise.all(
+        keys
+          .filter((key) => key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
+      );
+    }).then(() => self.clients.claim())
   );
 });
 
+// استراتيجية Network-First لملفات التطبيق لضمان ظهور أحدث تعديل دائماً عند توفر الإنترنت
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
-  const reqUrl = new URL(event.request.url);
-  const isSameOrigin = reqUrl.origin === self.location.origin;
+  const url = new URL(event.request.url);
 
-  if (isSameOrigin && (reqUrl.pathname.endsWith('/index.html') || reqUrl.pathname.endsWith('/'))) {
+  // تجاهل الروابط غير المدعومة مثل chrome-extension
+  if (!url.protocol.startsWith('http')) return;
+
+  // لملفات التطبيق المحلية (HTML / JS / Manifest / Icons): الشبكة أولاً ثم الكاش
+  if (url.origin === self.location.origin) {
     event.respondWith(
       fetch(event.request)
-        .then((networkRes) => {
-          if (networkRes && networkRes.ok) {
-            const copy = networkRes.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200) {
+            const responseClone = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(event.request, responseClone);
+            });
           }
-          return networkRes;
+          return networkResponse;
         })
-        .catch(() =>
-          caches.match(event.request).then((cached) => cached || caches.match('./index.html'))
-        )
+        .catch(() => {
+          return caches.match(event.request).then((cached) => {
+            return cached || caches.match('./index.html');
+          });
+        })
     );
     return;
   }
 
+  // للموارد الخارجية (خطوط Google Fonts ومكتبة SheetJS Excel): الكاش أولاً ثم الشبكة
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) {
-        return cached;
+    caches.match(event.request).then((cachedResponse) => {
+      if (cachedResponse) {
+        return cachedResponse;
       }
       return fetch(event.request)
-        .then((networkRes) => {
-          if (
-            networkRes &&
-            networkRes.status === 200 &&
-            (networkRes.type === 'basic' || networkRes.type === 'cors')
-          ) {
-            const copy = networkRes.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200) {
+            const responseClone = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(event.request, responseClone);
+            });
           }
-          return networkRes;
+          return networkResponse;
         })
-        .catch(() => {
-          if (event.request.mode === 'navigate') {
-            return caches.match('./index.html');
-          }
-          return new Response('', { status: 503, statusText: 'Offline' });
-        });
+        .catch(() => new Response('', { status: 408, statusText: 'Offline' }));
     })
   );
 });
